@@ -1999,7 +1999,26 @@ function abcSequencia(ranking, produtos, cestos, byAddr){
     rows.push({ ordem:rows.length + 1, cod, nome:principal ? principal.nome : '', q, de:colmeias.sort(), para, sai,
       tipo:!para.length ? 'sem' : noLugar ? 'ok' : colmeias.length ? 'mover' : 'novo' });
   });
-  return { rows, usadas:prox, total:slots.length };
+  // Para onde vai quem está no destino hoje: produto da curva A vai para a posição nova dele; o resto (de uma mesma
+  // colmeia, junto) vai para uma colmeia que fica vazia com a mudança e, depois, para as já vazias (menor esforço antes).
+  const destino = new Map(rows.filter(s => s.para.length).map(s => [s.cod, s.para]));
+  const usados = new Set(rows.flatMap(s => s.para));
+  const porEsforco = (a, b) => (byAddr[a].peso || 0) - (byAddr[b].peso || 0) || a.localeCompare(b);
+  const livres = [...new Set(rows.filter(s => s.para.length).flatMap(s => s.de))]
+    .filter(a => !usados.has(a) && byAddr[a].tipo === 'C' && [...ocupantes.get(a)].every(k => destino.has(k)))
+    .sort(porEsforco);
+  // se não bastarem, completa com as colmeias que já estão vazias no cadastro
+  livres.push(...cestos.filter(c => c.tipo === 'C' && !usados.has(c.addr) && !ocupantes.has(c.addr)).map(c => c.addr).sort(porEsforco));
+  let saem = 0;
+  rows.forEach(s => {
+    const partes = s.sai.filter(k => destino.has(k)).map(k => `${k} -> ${destino.get(k).join(' / ')}`);
+    s.para.forEach(a => {
+      const fora = [...(ocupantes.get(a) || [])].filter(k => !destino.has(k));
+      if (fora.length) partes.push(`${fora.join(' + ')} (de ${a}) -> ${livres[saem++] || 'SEM LUGAR'}`);
+    });
+    s.vaiPara = partes.join(' | ');
+  });
+  return { rows, usadas:prox, total:slots.length, saem, semLugar:Math.max(0, saem - livres.length) };
 }
 function abcDesenhar(){
   const X = abcRes, el = $('abOut'), pc = v => (v * 100).toFixed(1).replace('.', ',') + '%', nf = v => Math.round(v).toLocaleString('pt-BR');
@@ -2018,7 +2037,7 @@ function abcDesenhar(){
   const sqNome = s => s.nome || X.S.nomes.get(s.cod) || '(sem nome)', sqN = t => SQ.rows.filter(s => s.tipo === t).length;
   const sqEnd = l => l.length ? (l.length > 2 ? l[0] + ' a ' + l[l.length - 1] : l.join(', ')) : '—';
   h += `<details open><summary><b>Sequência por venda (A → E)</b> <span class="tiny">(${SQ.rows.length} produtos A)</span></summary>
-    <div class="tiny">O mais vendido começa em A001 e os outros vêm na ordem. Cabem <b>${SQ.rows.length - sqN('sem')}</b> produtos em ${SQ.usadas} de ${SQ.total} colmeias${sqN('sem') ? ` · <b style="color:var(--red)">${sqN('sem')} ficam de fora por falta de espaço</b>` : ''} · já no lugar: <b>${sqN('ok')}</b>. É uma sugestão: nada muda no cadastro.</div>
+    <div class="tiny">O mais vendido começa em A001 e os outros vêm na ordem. Cabem <b>${SQ.rows.length - sqN('sem')}</b> produtos em ${SQ.usadas} de ${SQ.total} colmeias${sqN('sem') ? ` · <b style="color:var(--red)">${sqN('sem')} ficam de fora por falta de espaço</b>` : ''} · já no lugar: <b>${sqN('ok')}</b>. É uma sugestão: nada muda no cadastro.${SQ.saem ? ` Para abrir espaço, o conteúdo que não é da curva A sai de <b>${SQ.saem}</b> colmeias${SQ.semLugar ? ` · <b style="color:var(--red)">${SQ.semLugar} ficam sem lugar definido</b>` : ''}; o destino está no CSV.` : ''}</div>
     <div class="alist">${SQ.rows.slice(0, 100).map(s => `<div class="al" data-a="${esc(s.para[0] || s.de[0] || '')}"><b>${s.ordem}.</b> <code>${esc(s.cod)}</code> ${esc(sqNome(s).slice(0, 40))} <span class="tiny">(${nf(s.q)} un)</span><br>
       ${s.tipo === 'sem' ? '<span style="color:var(--red)">⚠ sem espaço em A–E</span>' : s.tipo === 'ok' ? `✅ já está em <b>${esc(sqEnd(s.para))}</b>` : `de <b>${esc(sqEnd(s.de))}</b> → <b style="color:var(--ok)">${esc(sqEnd(s.para))}</b>`}</div>`).join('')}</div>
     <div class="row2"><button class="tab" id="abCsv4">⬇ Sequência completa (CSV)</button></div></details>`;
@@ -2048,9 +2067,9 @@ function abcDesenhar(){
   $('abCsv2').onclick = () => baixarCsv('curva-A-posicao-ideal.csv', [['ordem', 'codigo', 'produto', 'quantidade_vendida', 'posicao_atual', 'posicao_ideal (A–E)', 'acao', 'produto_que_sai_do_destino', 'nome_do_que_sai', 'ele_vai_para', 'posicao_atual_aproximada']]
     .concat(X.plano.map((m, i) => [i + 1, m.p.cod, m.p.nome, Math.round(m.p.vendas), m.de ? m.de.addr : (m.p.loc || ''), m.para ? m.para.addr : '',
       { ok:'ja esta em A-E', vaga:'mover para vaga', troca:'trocar de lugar', sem:'sem espaco em A-E' }[m.tipo], m.outro ? m.outro.cod : '', m.outro ? m.outro.nome : '', m.outro && m.de ? m.de.addr : '', m.p.origem === 'parecido' ? 'sim' : ''])));
-  $('abCsv4').onclick = () => baixarCsv('sequencia-por-venda.csv', [['ordem', 'codigo', 'produto', 'quantidade_vendida', 'posicao_atual', 'posicao_nova', 'acao', 'codigos_que_estao_no_destino_hoje']]
+  $('abCsv4').onclick = () => baixarCsv('sequencia-por-venda.csv', [['ordem', 'codigo', 'produto', 'quantidade_vendida', 'posicao_atual', 'posicao_nova', 'acao', 'codigos_que_estao_no_destino_hoje', 'para_onde_vai_quem_sai']]
     .concat(SQ.rows.map(s => [s.ordem, s.cod, sqNome(s), Math.round(s.q), s.de.join(' / '), s.para.join(' / '),
-      { ok:'ja esta no lugar', mover:'mover', novo:'sem colmeia hoje', sem:'sem espaco em A-E' }[s.tipo], s.sai.join(' / ')])));
+      { ok:'ja esta no lugar', mover:'mover', novo:'sem colmeia hoje', sem:'sem espaco em A-E' }[s.tipo], s.sai.join(' / '), s.vaiPara])));
   $('abCsv3').onclick =() => baixarCsv('vendidos-sem-posicao.csv', [['codigo', 'produto', 'quantidade_vendida', 'colmeia (preencher)']].concat(X.semPos.map(s => [s.cod, s.nome, s.q, ''])));
 }
 function baixarCsv(nome, linhas){

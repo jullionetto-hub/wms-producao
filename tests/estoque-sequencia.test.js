@@ -29,6 +29,16 @@ test('segue a ordem de venda e mantém a quantidade de colmeias, sem contar VERT
   expect(r.total).toBe(4);   // a rua F não entra
 });
 
+test('diz para onde vai quem está no destino: curva A para a posição dela, o resto para colmeia que esvazia ou já vazia', () => {
+  const r = seq([['X', 100], ['Y', 50]], [prod('X', 'F001'), prod('Y', 'A001'), prod('FRACO', 'A001'), prod('OUTRO', 'A002')]);
+  // F001 esvazia (X sai); A001 não conta como livre porque é destino
+  expect(r.rows[0].vaiPara).toBe('Y -> A002 | FRACO (de A001) -> F001');
+  expect(r.rows[1].vaiPara).toBe('OUTRO (de A002) -> A003');
+  expect(r).toMatchObject({ saem: 2, semLugar: 0 });   // A003 já estava vazia
+  const cheio = seq([['X', 100]], [prod('X', 'F001'), prod('FRACO', 'A001', 'F001')]);
+  expect(cheio.rows[0].vaiPara).toBe('FRACO (de A001) -> A002');   // F001 não esvazia: FRACO continua lá
+});
+
 test('-BRINDESITE é o mesmo produto: não ocupa colmeia a mais nem aparece como quem sai', () => {
   const r = seq([['X', 100]], [prod('X-BRINDESITE', 'A001'), prod('X', 'A001')]);
   expect(r.rows[0]).toMatchObject({ nome: 'Produto X', tipo: 'ok', sai: [] });
