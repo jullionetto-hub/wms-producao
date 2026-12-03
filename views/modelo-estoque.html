@@ -1393,25 +1393,40 @@ function corDe(c){
   return -1;
 }
 const giroDaPlanilha = () => typeof abcRes !== 'undefined' && !!abcRes;
+// Escolha de cores na legenda: nada marcado = todas. Com alguma marcada, o resto fica escuro e neutro, para não confundir.
+const APAGADO = 0x23272e;
+let coresSel = new Set(), coresModo = '';
+const corVisivel = h => !coresSel.size || coresSel.has(h) ? h : APAGADO;
 function recolorir(){
+  if (coresModo !== modo) { coresModo = modo; coresSel = new Set(); }
   aplicarToggles();
   if (modo === 'off') { overlay.visible = false; overlayV.visible = false; renderLegenda(); return; }
   if (giroDaPlanilha()) { const v = posicoes().map(c => c.vendasPos || 0).filter(x => x > 0).sort((a, b) => a - b); giroMax = Math.max(1, v.length ? v[Math.floor(v.length * .95)] : 1); }   // escala até o percentil 95 para um campeão não apagar o resto
   else giroMax = Math.max(1, ...Object.values(giroPorEnd).map(g => g.linhas));
   const col = new THREE.Color();
-  cestos.forEach((c, i) => { const h = corDe(c); if (h < 0) overlay.setMatrixAt(i, ovZero); else { overlay.setMatrixAt(i, ovMats[i]); overlay.setColorAt(i, col.setHex(h)); } });
+  cestos.forEach((c, i) => { const h = corVisivel(corDe(c)); if (h < 0) overlay.setMatrixAt(i, ovZero); else { overlay.setMatrixAt(i, ovMats[i]); overlay.setColorAt(i, col.setHex(h)); } });
   overlay.instanceMatrix.needsUpdate = true; if (overlay.instanceColor) overlay.instanceColor.needsUpdate = true;
   overlay.visible = true;
   const zeroV = new THREE.Matrix4().makeScale(0, 0, 0);
-  overlayV.userData.recs.forEach((c, i) => { const h = corDe(c); if (h < 0) overlayV.setMatrixAt(i, zeroV); else { _p.set(c.x, c.y, c.z); _q.setFromEuler(_e.set(0, c.rotM, 0)); _s.set(1, 1, 1); overlayV.setMatrixAt(i, _m.compose(_p, _q, _s)); overlayV.setColorAt(i, col.setHex(h)); } });
+  overlayV.userData.recs.forEach((c, i) => { const h = corVisivel(corDe(c)); if (h < 0) overlayV.setMatrixAt(i, zeroV); else { _p.set(c.x, c.y, c.z); _q.setFromEuler(_e.set(0, c.rotM, 0)); _s.set(1, 1, 1); overlayV.setMatrixAt(i, _m.compose(_p, _q, _s)); overlayV.setColorAt(i, col.setHex(h)); } });
   overlayV.instanceMatrix.needsUpdate = true; if (overlayV.instanceColor) overlayV.instanceColor.needsUpdate = true;
   overlayV.userData.pronto = true; aplicarToggles(); renderLegenda();
 }
 function renderLegenda(){
-  const M = MODOS[modo]; let h = M.leg.map(([c, t]) => `<div><i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}</div>`).join('');
+  const M = MODOS[modo], escolhe = modo !== 'off' && modo !== 'giro';      // giro é um degradê, não dá para separar por cor
+  const itens = M.leg.map(([c, t]) => { const i = `<i style="background:#${c.toString(16).padStart(6, '0')}"></i>${t}`;
+    return escolhe ? `<div><label style="cursor:pointer"><input type="checkbox" data-cor="${c}"${coresSel.has(c) ? ' checked' : ''}> ${i}</label></div>` : `<div>${i}</div>`; }).join('');
+  const dica = escolhe ? `<div class="tiny">Marque a cor que quer enxergar (pode marcar mais de uma). Sem nada marcado, aparecem todas.${coresSel.size ? ' <button class="tab" data-todas style="padding:1px 8px">Mostrar todas</button>' : ''}</div>` : '';
+  let h = dica + itens;
   if (modo === 'saldo' || modo === 'estado') h += `<div class="tiny">Baixo = saldo do produto ≤ ${limBaixo}. O WMS guarda o saldo do produto, não por posição.</div>`;
   if (modo === 'giro') h += giroDaPlanilha() ? `<div class="tiny"><b>Fonte: planilha de vendas</b> (período escolhido na aba Curva ABC). Quantidade vendida por posição; cor máxima a partir de ${Math.round(giroMax).toLocaleString('pt-BR')} un.</div>` : `<div class="tiny"><b>Fonte: separações registradas no WMS</b> nos últimos ${live ? live.dias : '—'} dias (o WMS ainda não registra todas as vendas). Suba a planilha de vendas na aba Curva ABC para usar as vendas reais.</div>`;
-  $('opLeg').innerHTML = h;
+  // a mesma legenda aparece na aba Curva ABC, logo abaixo de "Pintar curva ABC"
+  [$('opLeg'), $('abLeg')].forEach(el => {
+    if (!el) return;
+    el.innerHTML = el.id === 'abLeg' ? (M.abc ? dica + itens : '') : h;
+    el.querySelectorAll('[data-cor]').forEach(b => b.onchange = () => { const c = +b.dataset.cor; if (b.checked) coresSel.add(c); else coresSel.delete(c); recolorir(); });
+    const t = el.querySelector('[data-todas]'); if (t) t.onclick = () => { coresSel = new Set(); recolorir(); };
+  });
 }
 
 /* — status e resumo — */
@@ -2028,7 +2043,7 @@ function abcDesenhar(){
   <table class="abt"><tr><th>Classe</th><th>Produtos</th><th>% das vendas</th></tr>${['A', 'B', 'C', 'P'].map(linhaCls).join('')}</table>
   <div class="tiny"><b>Posição das vendas:</b> cadastro ${pc(O.cadastro / ot)} · vínculo manual ${pc(O.vinculo / ot)} · produto parecido ${pc(O.parecido / ot)} · <b style="color:${O.sem / ot > .1 ? 'var(--red)' : 'inherit'}">sem posição ${pc(O.sem / ot)}</b></div>`;
   const efTot = produtos.concat(X.virtuais).reduce((s, p) => { const ps = posDe(p); return s + (ps.length && p.vendas ? p.vendas * Math.min(...ps.map(c => c.peso)) : 0); }, 0), gan = X.plano.reduce((s, m) => s + m.ganho, 0);
-  h += `<div class="row2"><button class="tab" data-m="abc">🎨 Pintar curva ABC</button><button class="tab" data-m="abcAjuste">🎯 Ver ajustes</button>${X.prev ? '<button class="tab" data-m="abcMuda">↔ Ver mudanças</button>' : ''}</div>`;
+  h += `<div class="row2"><button class="tab" data-m="abc">🎨 Pintar curva ABC</button><button class="tab" data-m="abcAjuste">🎯 Ver ajustes</button>${X.prev ? '<button class="tab" data-m="abcMuda">↔ Ver mudanças</button>' : ''}</div><div id="abLeg" class="leg"></div>`;
   if (X.prev) { const T = {}, cls = ['A', 'B', 'C', 'P'], cod = new Set([...X.R.cls.keys(), ...X.prev.cls.keys()]), cat = new Map(); produtos.forEach(p => cat.set(normCod(p.cod), p));
     cod.forEach(k => { const a = X.prev.cls.get(k), b = X.R.cls.get(k), key = (a ? a.classe : 'P') + '>' + (b ? b.classe : 'P'); T[key] = (T[key] || 0) + 1; });
     h += `<details open><summary><b>Mudança de classe</b> <span class="tiny">(linha = antes, coluna = agora)</span></summary><table class="abt"><tr><th></th>${cls.map(c => `<th>${c}</th>`).join('')}</tr>${cls.map(a => `<tr><th>${a}</th>${cls.map(b => `<td class="${a === b ? 'ig' : (ORDEM_CLASSE[b] < ORDEM_CLASSE[a] ? 'up' : 'dn')}">${T[a + '>' + b] || 0}</td>`).join('')}</tr>`).join('')}</table></details>`; }
