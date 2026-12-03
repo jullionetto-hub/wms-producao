@@ -1974,6 +1974,33 @@ function abcPlano(){
   });
   return rows.sort((a, b) => { const o = { vaga:0, troca:1, sem:2, ok:3 }; return (o[a.tipo] - o[b.tipo]) || (b.p.vendas - a.p.vendas); });
 }
+// Sequência por venda: o 1º mais vendido começa em A001 e os seguintes vêm logo depois, rua por rua até a E.
+// Cada produto mantém a quantidade de colmeias que tem hoje (mínimo 1), em endereços seguidos. Caixas VERT não mudam.
+// É só uma sugestão: nada é gravado no WMS. "-BRINDESITE" é o mesmo produto do código original.
+function abcSequencia(ranking, produtos, cestos, byAddr){
+  const slots = cestos.filter(c => 'ABCDE'.includes(c.corr) && c.tipo === 'C').sort((a, b) => a.corr.localeCompare(b.corr) || a.num - b.num);
+  const cat = new Map(), ocupantes = new Map();
+  produtos.forEach(p => {
+    const k = codeKey(p.cod).k; if (!cat.has(k)) cat.set(k, []); cat.get(k).push(p);
+    p.locs.forEach(l => { if (!ocupantes.has(l)) ocupantes.set(l, new Set()); ocupantes.get(l).add(k); });
+  });
+  const rows = []; let prox = 0, cheio = false;
+  ranking.forEach(([cod, q]) => {
+    const itens = cat.get(cod) || [], locs = [...new Set(itens.flatMap(p => p.locs))].filter(l => byAddr[l]);
+    const colmeias = locs.filter(l => !byAddr[l].crate && !byAddr[l].ar);
+    if (!colmeias.length && locs.some(l => byAddr[l].ar)) return;              // roupa de arara não vai para colmeia
+    const principal = itens.find(p => !codeKey(p.cod).brinde) || itens[0];
+    const n = Math.max(1, colmeias.length);
+    if (prox + n > slots.length) cheio = true;                                 // a fila não pula ninguém: daqui em diante não cabe
+    const para = cheio ? [] : slots.slice(prox, prox + n).map(c => c.addr);
+    if (!cheio) prox += n;
+    const noLugar = para.length && para.length === colmeias.length && para.every(a => colmeias.includes(a));
+    const sai = [...new Set(para.flatMap(a => [...(ocupantes.get(a) || [])]))].filter(k => k !== cod);
+    rows.push({ ordem:rows.length + 1, cod, nome:principal ? principal.nome : '', q, de:colmeias.sort(), para, sai,
+      tipo:!para.length ? 'sem' : noLugar ? 'ok' : colmeias.length ? 'mover' : 'novo' });
+  });
+  return { rows, usadas:prox, total:slots.length };
+}
 function abcDesenhar(){
   const X = abcRes, el = $('abOut'), pc = v => (v * 100).toFixed(1).replace('.', ',') + '%', nf = v => Math.round(v).toLocaleString('pt-BR');
   const totalQ = X.R.total, linhaCls = k => `<tr><td><b class="cb c${k}">${k}</b> ${NOMES_CLASSE[k]}</td><td>${X.resumo[k].n.toLocaleString('pt-BR')}</td><td>${k === 'P' ? '—' : pc(totalQ ? X.resumo[k].q / totalQ : 0)}</td></tr>`;
@@ -1987,7 +2014,15 @@ function abcDesenhar(){
     cod.forEach(k => { const a = X.prev.cls.get(k), b = X.R.cls.get(k), key = (a ? a.classe : 'P') + '>' + (b ? b.classe : 'P'); T[key] = (T[key] || 0) + 1; });
     h += `<details open><summary><b>Mudança de classe</b> <span class="tiny">(linha = antes, coluna = agora)</span></summary><table class="abt"><tr><th></th>${cls.map(c => `<th>${c}</th>`).join('')}</tr>${cls.map(a => `<tr><th>${a}</th>${cls.map(b => `<td class="${a === b ? 'ig' : (ORDEM_CLASSE[b] < ORDEM_CLASSE[a] ? 'up' : 'dn')}">${T[a + '>' + b] || 0}</td>`).join('')}</tr>`).join('')}</table></details>`; }
   const PL = X.plano, cont = t => PL.filter(m => m.tipo === t).length, movs = PL.filter(m => m.tipo === 'vaga' || m.tipo === 'troca');
-  h += `<details open><summary><b>Curva A nas ruas A–E</b> <span class="tiny">(${PL.length} produtos A)</span></summary>
+  const SQ = abcSequencia(X.R.lista.filter(([cod]) => X.R.cls.get(cod).classe === 'A').map(([cod, q]) => [cod, q]), produtos, cestos, byAddr);
+  const sqNome = s => s.nome || X.S.nomes.get(s.cod) || '(sem nome)', sqN = t => SQ.rows.filter(s => s.tipo === t).length;
+  const sqEnd = l => l.length ? (l.length > 2 ? l[0] + ' a ' + l[l.length - 1] : l.join(', ')) : '—';
+  h += `<details open><summary><b>Sequência por venda (A → E)</b> <span class="tiny">(${SQ.rows.length} produtos A)</span></summary>
+    <div class="tiny">O mais vendido começa em A001 e os outros vêm na ordem. Cabem <b>${SQ.rows.length - sqN('sem')}</b> produtos em ${SQ.usadas} de ${SQ.total} colmeias${sqN('sem') ? ` · <b style="color:var(--red)">${sqN('sem')} ficam de fora por falta de espaço</b>` : ''} · já no lugar: <b>${sqN('ok')}</b>. É uma sugestão: nada muda no cadastro.</div>
+    <div class="alist">${SQ.rows.slice(0, 100).map(s => `<div class="al" data-a="${esc(s.para[0] || s.de[0] || '')}"><b>${s.ordem}.</b> <code>${esc(s.cod)}</code> ${esc(sqNome(s).slice(0, 40))} <span class="tiny">(${nf(s.q)} un)</span><br>
+      ${s.tipo === 'sem' ? '<span style="color:var(--red)">⚠ sem espaço em A–E</span>' : s.tipo === 'ok' ? `✅ já está em <b>${esc(sqEnd(s.para))}</b>` : `de <b>${esc(sqEnd(s.de))}</b> → <b style="color:var(--ok)">${esc(sqEnd(s.para))}</b>`}</div>`).join('')}</div>
+    <div class="row2"><button class="tab" id="abCsv4">⬇ Sequência completa (CSV)</button></div></details>`;
+  h += `<details><summary><b>Curva A nas ruas A–E</b> <span class="tiny">(${PL.length} produtos A)</span></summary>
     <div class="tiny">✅ já em A–E: <b>${cont('ok')}</b> · ➡ mover para vaga: <b>${cont('vaga')}</b> · 🔁 trocar de lugar: <b>${cont('troca')}</b> · ⚠ sem espaço em A–E: <b>${cont('sem')}</b>.
       ${efTot ? 'Ganho estimado: −' + pc(movs.reduce((s, m) => s + m.ganho, 0) / efTot) + ' do esforço de separação.' : ''}</div>
     <div class="tiny"><b>Como ler:</b> “mover” = leve o produto A para a vaga indicada. “Trocar” = o produto que está na posição de destino (não é A) <i>sai de lá e vai para a posição de onde o A saiu</i>.</div>
@@ -2013,7 +2048,10 @@ function abcDesenhar(){
   $('abCsv2').onclick = () => baixarCsv('curva-A-posicao-ideal.csv', [['ordem', 'codigo', 'produto', 'quantidade_vendida', 'posicao_atual', 'posicao_ideal (A–E)', 'acao', 'produto_que_sai_do_destino', 'nome_do_que_sai', 'ele_vai_para', 'posicao_atual_aproximada']]
     .concat(X.plano.map((m, i) => [i + 1, m.p.cod, m.p.nome, Math.round(m.p.vendas), m.de ? m.de.addr : (m.p.loc || ''), m.para ? m.para.addr : '',
       { ok:'ja esta em A-E', vaga:'mover para vaga', troca:'trocar de lugar', sem:'sem espaco em A-E' }[m.tipo], m.outro ? m.outro.cod : '', m.outro ? m.outro.nome : '', m.outro && m.de ? m.de.addr : '', m.p.origem === 'parecido' ? 'sim' : ''])));
-  $('abCsv3').onclick = () => baixarCsv('vendidos-sem-posicao.csv', [['codigo', 'produto', 'quantidade_vendida', 'colmeia (preencher)']].concat(X.semPos.map(s => [s.cod, s.nome, s.q, ''])));
+  $('abCsv4').onclick = () => baixarCsv('sequencia-por-venda.csv', [['ordem', 'codigo', 'produto', 'quantidade_vendida', 'posicao_atual', 'posicao_nova', 'acao', 'codigos_que_estao_no_destino_hoje']]
+    .concat(SQ.rows.map(s => [s.ordem, s.cod, sqNome(s), Math.round(s.q), s.de.join(' / '), s.para.join(' / '),
+      { ok:'ja esta no lugar', mover:'mover', novo:'sem colmeia hoje', sem:'sem espaco em A-E' }[s.tipo], s.sai.join(' / ')])));
+  $('abCsv3').onclick =() => baixarCsv('vendidos-sem-posicao.csv', [['codigo', 'produto', 'quantidade_vendida', 'colmeia (preencher)']].concat(X.semPos.map(s => [s.cod, s.nome, s.q, ''])));
 }
 function baixarCsv(nome, linhas){
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
