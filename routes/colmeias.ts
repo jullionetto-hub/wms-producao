@@ -82,6 +82,24 @@ router.get('/colmeias/produto', requerPerfil('supervisor', 'gestor'), async (req
   } catch (e) { res.status(500).json({ erro: e.message }); }
 });
 
+// Pedidos que formam a coluna Pendente de um código (mesmo filtro da soma em GET /colmeias).
+router.get('/colmeias/pendentes', requerPerfil('supervisor', 'gestor'), async (req, res) => {
+  const codigo = String(req.query.codigo || '').trim().toUpperCase();
+  if (!codigo) return res.status(400).json({ erro: 'Informe o código do produto' });
+  try {
+    res.json(await db.all(`
+      SELECT p.numero_pedido, p.status, p.aguardando_desde,
+        SUM(i.quantidade - COALESCE(i.qtd_falta, 0))::int AS quantidade
+      FROM itens_pedido i
+      JOIN pedidos p ON p.id = i.pedido_id
+      WHERE UPPER(TRIM(i.codigo)) = $1
+        AND p.status NOT IN ('concluido', 'cancelado')
+        AND i.status IN ('pendente', 'encontrado', 'parcial')
+      GROUP BY p.id, p.numero_pedido, p.status, p.aguardando_desde
+      ORDER BY p.numero_pedido`, [codigo]));
+  } catch (e) { res.status(500).json({ erro: e.message }); }
+});
+
 router.post('/colmeias', requerPerfil('supervisor', 'gestor'), async (req, res) => {
   const { codigo, descricao, endereco, quantidade, estoque_minimo } = req.body;
   const qtd = parseInt(quantidade);

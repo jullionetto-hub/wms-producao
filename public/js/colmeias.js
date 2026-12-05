@@ -97,6 +97,23 @@ function renderizarPagColmeias() {
     </div>
   </div>
 
+  <!-- MODAL: Pedidos pendentes -->
+  <div id="modal-colmeia-pendentes" class="modal-overlay">
+    <div class="modal-card" style="max-width:520px;text-align:left">
+      <div class="modal-hd">Pedidos pendentes</div>
+      <div id="colmeia-pendentes-sub" class="modal-body" style="text-align:left;margin-bottom:12px"></div>
+      <div class="tabela-wrap" style="max-height:50vh;overflow:auto;margin-bottom:22px">
+        <table>
+          <thead><tr><th>PEDIDO</th><th>SITUAÇÃO</th><th>AGUARDANDO DESDE</th><th style="text-align:right">QTD.</th></tr></thead>
+          <tbody id="colmeia-pendentes-tbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="fecharModalPendentes()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Abastecer -->
   <div id="modal-colmeia-abastecer" class="modal-overlay">
     <div class="modal-card" style="max-width:360px;text-align:left">
@@ -260,7 +277,9 @@ function renderTabelaColmeias() {
         <span style="color:var(--text3)">${c.estoque_minimo > 0 ? c.estoque_minimo.toLocaleString('pt-BR') : '—'}</span>
         <button onclick="abrirModalMinimo(${c.id},'${c.codigo}',${c.estoque_minimo})" class="btn btn-outline btn-sm" title="Editar estoque mínimo" style="padding:3px 6px;margin-left:4px"><i class="ti ti-pencil" aria-hidden="true"></i></button>
       </td>
-      <td style="color:${c.cobre_pendente ? 'var(--text2)' : 'var(--red)'};font-weight:${c.cobre_pendente ? 400 : 700}"${c.cobre_pendente ? '' : ' title="O saldo não cobre os pedidos pendentes"'}>${c.pendente.toLocaleString('pt-BR')}</td>
+      <td style="color:${c.cobre_pendente ? 'var(--text2)' : 'var(--red)'};font-weight:${c.cobre_pendente ? 400 : 700}">${c.pendente > 0
+        ? `<button onclick="abrirModalPendentes(${c.id})" class="btn btn-outline btn-sm" title="${c.cobre_pendente ? 'Ver os pedidos' : 'O saldo não cobre — ver os pedidos'}" style="padding:3px 8px;color:inherit;font-weight:inherit">${c.pendente.toLocaleString('pt-BR')}</button>`
+        : '0'}</td>
       <td style="color:var(--text2)">${c.media_dia ? c.media_dia.toLocaleString('pt-BR') : '—'}</td>
       <td${c.dias_cobertura !== null ? ` title="${c.dias_cobertura} dia(s) útil(eis) além do pendente"` : ''}>${_dataPrevisao(c.dura_ate, c)}</td>
       <td>${c.minimo_codigo > 0 ? _dataPrevisao(c.repor_em, c) : '—'}</td>
@@ -306,6 +325,38 @@ async function buscarProdutoColmeia() {
   }
   _preencherAuto('colmeia-endereco', r.endereco);
   _preencherAuto('colmeia-descricao', r.descricao);
+}
+
+// Lista os pedidos que somam o número da coluna Pendente.
+let _pendentesCodigo = null;
+
+async function abrirModalPendentes(id) {
+  const c = _colmeias.find(x => x.id === id);
+  if (!c) return;
+  _pendentesCodigo = c.codigo;
+  const sub = document.getElementById('colmeia-pendentes-sub');
+  const tbody = document.getElementById('colmeia-pendentes-tbody');
+  sub.textContent = `${c.codigo} — carregando...`;
+  tbody.innerHTML = '';
+  document.getElementById('modal-colmeia-pendentes').style.display = 'flex';
+
+  const lista = await apiFetch(`/colmeias/pendentes?codigo=${encodeURIComponent(c.codigo)}`);
+  if (_pendentesCodigo !== c.codigo) return;   // abriu outro código enquanto carregava
+  if (!lista || lista.erro) { sub.textContent = 'Erro ao carregar os pedidos.'; return; }
+  const total = lista.reduce((s, p) => s + p.quantidade, 0);
+  sub.textContent = `${c.codigo} — ${total.toLocaleString('pt-BR')} unidade(s) em ${lista.length} pedido(s)`;
+  tbody.innerHTML = lista.map(p => `
+    <tr>
+      <td style="font-family:'Space Mono',monospace">${escHtml(p.numero_pedido)}</td>
+      <td>${escHtml(p.status)}</td>
+      <td>${escHtml(p.aguardando_desde || '—')}</td>
+      <td style="text-align:right;font-weight:700">${p.quantidade.toLocaleString('pt-BR')}</td>
+    </tr>`).join('');
+}
+
+function fecharModalPendentes() {
+  _pendentesCodigo = null;
+  document.getElementById('modal-colmeia-pendentes').style.display = 'none';
 }
 
 function abrirModalNovaColmeia() {

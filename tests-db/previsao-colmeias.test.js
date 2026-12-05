@@ -70,3 +70,9 @@ test('cadastro: o código traz descrição e endereço, sem as posições VERT',
   const nada = await agent.get('/colmeias/produto?codigo=NAO-EXISTE');
   expect(nada.body).toEqual({ encontrado: false, descricao: '', endereco: '' });
 });
+
+test('lista de pendentes soma o mesmo que a coluna Pendente', async () => {
+  const r = await agent.get(`/colmeias/pendentes?codigo=${COD.toLowerCase()}`);
+  expect(r.status).toBe(200);
+  expect(r.body.map(p => [p.numero_pedido, p.quantidade])).toEqual([[`P${S}3`, 50], [`P${S}4`, 30]]);
+});
