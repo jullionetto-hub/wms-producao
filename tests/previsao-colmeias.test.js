@@ -1,11 +1,11 @@
 /**
  * Previsão de cobertura das colmeias (lib/previsao-colmeias.js — lógica pura).
  */
-const { calcularPrevisoes, somarDiasUteis, inicioDaJanela } = require('../lib/previsao-colmeias');
+const { calcularPrevisoes, demandaPorDia, somarDiasUteis, inicioDaJanela } = require('../lib/previsao-colmeias');
 
 const HOJE = '2026-12-04'; // sexta-feira
 const colmeia = (extra = {}) => ({ id: 1, codigo: 'PKC208-50', quantidade_total: 720, estoque_minimo: 240, criado_em: '2026-12-01T12:00:00Z', ...extra });
-const mov = (extra = {}) => ({ codigo: 'PKC208-50', consumido: 0, pendente: 0, saidas_periodo: 1170, ...extra });
+const mov = (extra = {}) => ({ codigo: 'PKC208-50', consumido: 0, pendente: 0, demanda_periodo: 1170, ...extra });
 
 describe('datas', () => {
   test('conta só dias úteis, pulando o fim de semana', () => {
@@ -16,6 +16,31 @@ describe('datas', () => {
   });
   test('janela de 30 dias corridos', () => {
     expect(inicioDaJanela(HOJE)).toBe('2026-11-04');
+  });
+});
+
+describe('demandaPorDia', () => {
+  const pedidos = [
+    { dia: '2026-11-10', pedidos: 3 },     // sobra antiga: não conta como dia de operação
+    { dia: '2026-12-02', pedidos: 400 },
+    { dia: '2026-12-03', pedidos: 500 },
+    { dia: '2026-11-28', pedidos: 100 },   // sábado: conta na segunda 30/11
+    { dia: '2026-11-30', pedidos: 350 },
+    { dia: HOJE, pedidos: 450 },           // hoje: dia incompleto
+  ];
+  const itens = [
+    { codigo: 'l053', dia: '2026-11-10', unidades: 999 },
+    { codigo: 'L053', dia: '2026-11-28', unidades: 30 },
+    { codigo: 'L053', dia: '2026-12-03', unidades: 90 },
+    { codigo: 'L053', dia: HOJE, unidades: 500 },
+  ];
+  test('conta chegadas por dia útil, sem sobras antigas nem o dia de hoje', () => {
+    const r = demandaPorDia(pedidos, itens, inicioDaJanela(HOJE), HOJE);
+    expect(r.dias).toBe(3);                // 30/11, 02/12, 03/12
+    expect(r.porCodigo.get('L053')).toBe(120);
+  });
+  test('sem pedidos: zero dias', () => {
+    expect(demandaPorDia([], [], inicioDaJanela(HOJE), HOJE).dias).toBe(0);
   });
 });
 
@@ -34,7 +59,7 @@ describe('calcularPrevisoes', () => {
   });
 
   test('pendente maior que o saldo: não cobre, acaba hoje, mesmo sem histórico', () => {
-    const [c] = calcularPrevisoes([colmeia()], [mov({ pendente: 800, saidas_periodo: 0 })], 0, HOJE);
+    const [c] = calcularPrevisoes([colmeia()], [mov({ pendente: 800, demanda_periodo: 0 })], 0, HOJE);
     expect(c).toMatchObject({ cobre_pendente: false, media_dia: null, dura_ate: HOJE, repor_em: HOJE });
   });
 

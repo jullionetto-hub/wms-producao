@@ -19,9 +19,10 @@ function diaUtilAnterior() {
   return d.toISOString().slice(0, 10);
 }
 
-async function pedido(n, status, qtd, { concluidoEm = '', statusItem = 'encontrado', codigo = COD } = {}) {
+async function pedido(n, status, qtd, { concluidoEm = '', statusItem = 'encontrado', codigo = COD, chegou = '' } = {}) {
   const r = await pool.query(
-    `INSERT INTO pedidos (numero_pedido, status, concluido_em) VALUES ($1,$2,$3) RETURNING id`, [`P${S}${n}`, status, concluidoEm]);
+    `INSERT INTO pedidos (numero_pedido, status, concluido_em, aguardando_desde, data_pedido) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+    [`P${S}${n}`, status, concluidoEm, chegou ? `${chegou.split('-').reverse().join('/')} 10:00` : '', dataHoraLocal().data]);
   await pool.query(
     `INSERT INTO itens_pedido (pedido_id, codigo, quantidade, status) VALUES ($1,$2,$3,$4)`, [r.rows[0].id, codigo, qtd, statusItem]);
 }
@@ -41,7 +42,7 @@ beforeAll(async () => {
     [COD.toUpperCase()]);
   const ontem = `${diaUtilAnterior()}T10:00:00`;
   const agora = dataHoraLocal();
-  await pedido(1, 'concluido', 100, { concluidoEm: ontem });                           // histórico, antes da colmeia
+  await pedido(1, 'concluido', 100, { concluidoEm: ontem, chegou: diaUtilAnterior() }); // demanda do dia anterior; concluído antes da colmeia
   await pedido(2, 'concluido', 20, { concluidoEm: `${agora.data}T${agora.hora}` });     // abate o saldo
   await pedido(3, 'pendente', 50, { statusItem: 'pendente' });                          // pendente
   await pedido(4, 'separando', 30, { codigo: COD.toLowerCase() });                      // pendente, outra caixa

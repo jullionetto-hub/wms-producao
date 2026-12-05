@@ -41,7 +41,7 @@ function renderizarPagColmeias() {
               <th>SALDO</th>
               <th>MÍNIMO</th>
               <th title="Unidades em pedidos importados e ainda não concluídos">PENDENTE</th>
-              <th title="Média por dia útil nos últimos 30 dias">MÉDIA/DIA</th>
+              <th title="Unidades pedidas por dia útil, pelos pedidos que chegaram nos últimos 30 dias">MÉDIA/DIA</th>
               <th title="Quando o saldo acaba, já descontado o pendente (segunda a sexta)">DURA ATÉ</th>
               <th title="Quando o saldo chega ao estoque mínimo">REPOR EM</th>
               <th>SITUAÇÃO</th>
@@ -239,7 +239,7 @@ function _situacaoColmeia(c) {
 
 // Datas da previsão (AAAA-MM-DD → DD/MM). Sem média de saída não há como prever: mostra "—".
 function _dataPrevisao(iso, c) {
-  if (!iso) return '<span style="color:var(--text3)" title="Sem saídas nos últimos 30 dias">—</span>';
+  if (!iso) return '<span style="color:var(--text3)" title="Sem pedidos deste código nos dias anteriores">—</span>';
   const [, mes, dia] = iso.split('-');
   const aviso = c.estimativa && c.media_dia
     ? `<div style="font-size:10px;color:var(--text3)" title="Só ${c.dias_historico} dia(s) útil(eis) de histórico">estimativa</div>` : '';

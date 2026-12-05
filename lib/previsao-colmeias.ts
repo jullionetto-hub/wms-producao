@@ -8,7 +8,7 @@ export const JANELA_DIAS = 30;          // dias corridos de histórico usados na
 export const MIN_DIAS_CONFIAVEL = 10;   // com menos dias úteis de histórico, a data é só uma estimativa
 
 export interface ColmeiaBase { codigo: string; quantidade_total: number; estoque_minimo: number; criado_em: Date | string }
-export interface MovimentoCodigo { codigo: string; consumido: number; pendente: number; saidas_periodo: number }
+export interface MovimentoCodigo { codigo: string; consumido: number; pendente: number; demanda_periodo: number }
 
 export interface Previsao {
   consumido: number;
@@ -50,6 +50,37 @@ export function inicioDaJanela(hoje: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+export const FRACAO_DIA_VALIDO = 0.2; // dia com menos que isso da mediana de pedidos é sobra, não um dia de operação
+
+export interface PedidosNoDia { dia: string; pedidos: number }
+export interface UnidadesNoDia { codigo: string; dia: string; unidades: number }
+
+/**
+ * Demanda pela data em que os pedidos chegaram (concluídos ou não). Fim de semana conta na segunda seguinte.
+ * Dias com pouquíssimos pedidos (restos antigos que ficaram no sistema) não entram, senão puxam a média
+ * para baixo. O dia de hoje, ainda incompleto, também não entra.
+ */
+export function demandaPorDia(pedidos: PedidosNoDia[], itens: UnidadesNoDia[], inicio: string, hoje: string) {
+  const operacional = (dia: string) => somarDiasUteis(dia, 0);
+  const porDia = new Map<string, number>();
+  for (const p of pedidos) {
+    if (!p.dia || p.dia < inicio) continue;
+    const d = operacional(p.dia);
+    if (d < hoje) porDia.set(d, (porDia.get(d) || 0) + p.pedidos);
+  }
+  const ordenado = [...porDia.values()].sort((a, b) => a - b);
+  const meio = Math.floor(ordenado.length / 2);
+  const mediana = !ordenado.length ? 0 : ordenado.length % 2 ? ordenado[meio] : (ordenado[meio - 1] + ordenado[meio]) / 2;
+  const validos = new Set([...porDia].filter(([, n]) => n >= mediana * FRACAO_DIA_VALIDO).map(([d]) => d));
+
+  const porCodigo = new Map<string, number>();
+  for (const i of itens) {
+    if (!i.dia || i.dia < inicio || !validos.has(operacional(i.dia))) continue;
+    porCodigo.set(chave(i.codigo), (porCodigo.get(chave(i.codigo)) || 0) + i.unidades);
+  }
+  return { dias: validos.size, porCodigo };
+}
+
 export function calcularPrevisoes<T extends ColmeiaBase>(
   colmeias: T[], movimentos: MovimentoCodigo[], diasHistorico: number, hoje: string
 ): (T & Previsao)[] {
@@ -69,7 +100,7 @@ export function calcularPrevisoes<T extends ColmeiaBase>(
     const minimo = linhas.reduce((s, c) => s + (c.estoque_minimo || 0), 0);
     const saldo = total - consumido;
 
-    const media = diasHistorico > 0 && m && m.saidas_periodo > 0 ? m.saidas_periodo / diasHistorico : null;
+    const media = diasHistorico > 0 && m && m.demanda_periodo > 0 ? m.demanda_periodo / diasHistorico : null;
     const livre = saldo - pendente;   // o que sobra depois de atender os pedidos já importados
     const dataEm = (sobra: number) => sobra <= 0 ? somarDiasUteis(hoje, 0)
       : media ? somarDiasUteis(hoje, Math.ceil(sobra / media)) : null;

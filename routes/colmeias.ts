@@ -3,7 +3,7 @@ const router = express.Router();
 import { db, pool } from '../lib/db';
 import { requerPerfil } from '../lib/auth';
 import { dataHoraLocal } from '../lib/helpers';
-import { calcularPrevisoes, inicioDaJanela, type MovimentoCodigo } from '../lib/previsao-colmeias';
+import { calcularPrevisoes, demandaPorDia, inicioDaJanela, type MovimentoCodigo, type PedidosNoDia, type UnidadesNoDia } from '../lib/previsao-colmeias';
 import type { Linha } from '../types/db';
 
 // Lista colmeias ativas com saldo e previsão calculados ao vivo: quantidade cadastrada menos o que já
@@ -17,9 +17,8 @@ router.get('/colmeias', requerPerfil('supervisor', 'gestor'), async (req, res) =
     const colmeias = await db.all<Linha<'colmeias'>>(`SELECT * FROM colmeias WHERE status = 'ativo' ORDER BY criado_em DESC`);
     if (!colmeias.length) return res.json([]);
 
-    // consumido: concluído desde a colmeia · pendente: pedidos importados ainda não concluídos ·
-    // saidas_periodo: concluído em dias úteis da janela, sem contar hoje (dia ainda incompleto)
-    const movimentos = await db.all<MovimentoCodigo>(`
+    // consumido: concluído desde a colmeia · pendente: pedidos importados ainda não concluídos
+    const saldos = await db.all<Omit<MovimentoCodigo, 'demanda_periodo'>>(`
       WITH ativas AS (
         SELECT UPPER(TRIM(codigo)) AS codigo, MIN(criado_em) AS desde
         FROM colmeias WHERE status = 'ativo' GROUP BY 1
@@ -35,20 +34,41 @@ router.get('/colmeias', requerPerfil('supervisor', 'gestor'), async (req, res) =
         COALESCE(SUM(qtd) FILTER (WHERE status_pedido = 'concluido' AND status_item IN ('encontrado', 'parcial')
           AND concluido AT TIME ZONE 'America/Sao_Paulo' >= desde), 0)::int AS consumido,
         COALESCE(SUM(qtd) FILTER (WHERE status_pedido NOT IN ('concluido', 'cancelado')
-          AND status_item IN ('pendente', 'encontrado', 'parcial')), 0)::int AS pendente,
-        COALESCE(SUM(qtd) FILTER (WHERE status_pedido = 'concluido' AND status_item IN ('encontrado', 'parcial')
-          AND concluido >= $1::date AND concluido < $2::date AND EXTRACT(ISODOW FROM concluido) < 6), 0)::int AS saidas_periodo
+          AND status_item IN ('pendente', 'encontrado', 'parcial')), 0)::int AS pendente
       FROM mov
       GROUP BY codigo
-    `, [desde, hoje]);
+    `);
 
-    const historico = await db.get<{ dias: number }>(`
-      SELECT COUNT(DISTINCT concluido::date)::int AS dias
-      FROM (SELECT NULLIF(concluido_em, '')::timestamp AS concluido FROM pedidos WHERE status = 'concluido') p
-      WHERE concluido >= $1::date AND concluido < $2::date AND EXTRACT(ISODOW FROM concluido) < 6
-    `, [desde, hoje]);
+    // Média pela chegada dos pedidos (aguardando_desde: texto DD/MM/AAAA ou número de data do Excel; sem
+    // isso, a data da importação). data_pedido >= início limita a busca: nunca é anterior à chegada.
+    const chegada = `
+      SELECT p.id, (CASE
+          WHEN p.aguardando_desde ~ '^[0-9]{2}/[0-9]{2}/[0-9]{4}' THEN TO_DATE(LEFT(p.aguardando_desde, 10), 'DD/MM/YYYY')
+          WHEN p.aguardando_desde ~ '^[0-9]{5}([.][0-9]+)?$' THEN DATE '1899-12-30' + FLOOR(p.aguardando_desde::numeric)::int
+          ELSE NULLIF(p.data_pedido, '')::date
+        END)::text AS dia
+      FROM pedidos p
+      WHERE p.status <> 'cancelado' AND p.data_pedido >= $1`;
+    const pedidosDia = await db.all<PedidosNoDia>(
+      `SELECT dia, COUNT(*)::int AS pedidos FROM (${chegada}) c GROUP BY dia`, [desde]);
+    const itensDia = await db.all<UnidadesNoDia>(`
+      SELECT UPPER(TRIM(i.codigo)) AS codigo, c.dia, SUM(i.quantidade)::int AS unidades
+      FROM (${chegada}) c
+      JOIN itens_pedido i ON i.pedido_id = c.id
+      WHERE UPPER(TRIM(i.codigo)) IN (SELECT UPPER(TRIM(codigo)) FROM colmeias WHERE status = 'ativo')
+      GROUP BY 1, 2`, [desde]);
 
-    res.json(calcularPrevisoes(colmeias, movimentos, historico?.dias || 0, hoje));
+    const demanda = demandaPorDia(pedidosDia, itensDia, desde, hoje);
+    const porCodigo = new Map(saldos.map(s => [s.codigo, s]));
+    const codigos = new Set([...porCodigo.keys(), ...demanda.porCodigo.keys()]);
+    const movimentos: MovimentoCodigo[] = [...codigos].map(codigo => ({
+      codigo,
+      consumido: porCodigo.get(codigo)?.consumido || 0,
+      pendente: porCodigo.get(codigo)?.pendente || 0,
+      demanda_periodo: demanda.porCodigo.get(codigo) || 0,
+    }));
+
+    res.json(calcularPrevisoes(colmeias, movimentos, demanda.dias, hoje));
   } catch (e) { res.status(500).json({ erro: e.message }); }
 });
 
