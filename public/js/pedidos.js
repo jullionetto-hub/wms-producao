@@ -1477,13 +1477,14 @@ function _msgImportacao(importados, repetidos, diferentes) {
   return partes.join(' ');
 }
 
-/* Depois de importar: avisa quais colmeias não cobrem os pedidos pendentes ou vão ficar no mínimo.
+/* Depois de importar: avisa quais colmeias não atendem os pedidos ou vão ficar no mínimo.
    Só informa; se a consulta falhar (ou o perfil não puder ver colmeias), a importação segue normal. */
 function _colmeiasEmRisco(colmeias) {
   const porCodigo = new Map();   // várias linhas do mesmo código têm os mesmos totais: avisa uma vez
   for (const c of colmeias) {
-    const noMinimo = c.minimo_codigo > 0 && c.saldo_codigo - c.pendente <= c.minimo_codigo;
-    if (c.pendente > 0 && (!c.cobre_pendente || noMinimo)) porCodigo.set(String(c.codigo).toUpperCase(), c);
+    const sobra = c.saldo_codigo - c.pendente;
+    const noMinimo = c.minimo_codigo > 0 && sobra <= c.minimo_codigo;
+    if (c.pendente > 0 && (sobra <= 0 || noMinimo)) porCodigo.set(String(c.codigo).toUpperCase(), c);
   }
   return [...porCodigo.values()];
 }
@@ -1501,7 +1502,7 @@ async function _avisarColmeiasAposImportacao(idStatus) {
     el.id = idAviso;
     el.setAttribute('style', 'margin-top:8px;padding:10px;border-radius:8px;font-size:12px;background:rgba(201,82,79,.15);border:1px solid rgba(201,82,79,.35);color:var(--red)');
     el.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Colmeias para repor</div>' + risco.map(c =>
-      `<div>${escHtml(c.codigo)}: saldo ${c.saldo_codigo.toLocaleString('pt-BR')}, pendente ${c.pendente.toLocaleString('pt-BR')} — ${c.cobre_pendente ? 'vai ficar no mínimo' : 'NÃO cobre os pedidos'}</div>`
+      `<div>${escHtml(c.codigo)}: na colmeia ${c.saldo_codigo.toLocaleString('pt-BR')}, a sair ${c.pendente.toLocaleString('pt-BR')} — ${c.saldo_codigo < c.pendente ? `FALTA ${(c.pendente - c.saldo_codigo).toLocaleString('pt-BR')}` : 'repor'}</div>`
     ).join('');
     status.insertAdjacentElement('afterend', el);
   } catch (e) { /* aviso é opcional */ }

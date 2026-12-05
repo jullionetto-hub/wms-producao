@@ -1,9 +1,8 @@
 /* ══ WMS — Colmeias ══
-   Estoque manual por SKU (bancadas/colmeias pré-abastecidas). Cada colmeia
-   guarda quanto foi abastecido de um código; o saldo é calculado ao vivo no
-   backend (quantidade abastecida menos o que já saiu em pedidos concluídos
-   daquele código desde o abastecimento) — ver routes/colmeias.js. Quando o
-   saldo cai até o estoque mínimo cadastrado, a colmeia entra em alerta.
+   Responde uma pergunta: o que está na colmeia atende os pedidos? Para cada código:
+   Abastecido (o que foi colocado) − Pedidos (a sair + já saídos desde o cadastro) = Sobra.
+   Os números vêm calculados ao vivo de routes/colmeias.js. Quando a sobra chega ao
+   estoque mínimo a situação vira "Repor"; abaixo de zero, "Falta".
 ══════════════════════════════════════════════════════════════════════ */
 
 'use strict';
@@ -36,20 +35,16 @@ function renderizarPagColmeias() {
               <th>CÓDIGO</th>
               <th>ENDEREÇO</th>
               <th>DESCRIÇÃO</th>
-              <th>CADASTRADO</th>
-              <th>CONSUMIDO</th>
-              <th>SALDO</th>
+              <th>ABASTECIDO</th>
+              <th title="Unidades pedidas: a sair + já saídas desde o cadastro">PEDIDOS</th>
+              <th title="Abastecido menos pedidos">SOBRA</th>
               <th>MÍNIMO</th>
-              <th title="Unidades em pedidos importados e ainda não concluídos">PENDENTE</th>
-              <th title="Unidades pedidas por dia útil, pelos pedidos que chegaram nos últimos 30 dias">MÉDIA/DIA</th>
-              <th title="Quando o saldo acaba, já descontado o pendente (segunda a sexta)">DURA ATÉ</th>
-              <th title="Quando o saldo chega ao estoque mínimo">REPOR EM</th>
               <th>SITUAÇÃO</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="colmeias-tbody">
-            <tr><td colspan="13" style="padding:32px;text-align:center;color:var(--text3)">Carregando...</td></tr>
+            <tr><td colspan="9" style="padding:32px;text-align:center;color:var(--text3)">Carregando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -87,7 +82,7 @@ function renderizarPagColmeias() {
           <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">ESTOQUE MÍNIMO (ALERTA)</div>
           <input id="colmeia-minimo" type="number" min="0" placeholder="ex: 50" class="input"
             style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
-          <div style="font-size:11px;color:var(--text3);margin-top:4px">Quando o saldo cair pra esse valor ou menos, a colmeia entra em alerta.</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">Quando a sobra (abastecido menos pedidos) chegar a esse valor, a situação vira "Repor".</div>
         </div>
       </div>
       <div class="modal-actions">
@@ -100,7 +95,7 @@ function renderizarPagColmeias() {
   <!-- MODAL: Pedidos pendentes -->
   <div id="modal-colmeia-pendentes" class="modal-overlay">
     <div class="modal-card" style="max-width:520px;text-align:left">
-      <div class="modal-hd">Pedidos pendentes</div>
+      <div class="modal-hd">Pedidos a sair</div>
       <div id="colmeia-pendentes-sub" class="modal-body" style="text-align:left;margin-bottom:12px"></div>
       <div class="tabela-wrap" style="max-height:50vh;overflow:auto;margin-bottom:22px">
         <table>
@@ -173,7 +168,7 @@ async function carregarColmeias() {
   const tbody = document.getElementById('colmeias-tbody');
   const dados = await apiFetch('/colmeias');
   if (!dados || dados.erro) {
-    if (tbody) tbody.innerHTML = `<tr><td colspan="13" style="padding:32px;text-align:center;color:var(--red)">Erro ao carregar colmeias.</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="9" style="padding:32px;text-align:center;color:var(--red)">Erro ao carregar colmeias.</td></tr>`;
     return;
   }
   _colmeias = dados;
@@ -182,24 +177,32 @@ async function carregarColmeias() {
   renderTabelaColmeias();
 }
 
-// Em alerta = saldo já bateu (ou passou) o estoque mínimo cadastrado. Colmeia
-// sem mínimo definido (0) nunca entra aqui, só quando esgota de fato.
-function _emAlerta(c) {
-  return c.estoque_minimo > 0 && c.saldo <= c.estoque_minimo;
+// Os totais são por código: o mesmo produto pode ter mais de uma linha de colmeia.
+function _sobra(c) { return c.saldo_codigo - c.pendente; }
+
+function _situacaoColmeia(c) {
+  const sobra = _sobra(c);
+  if (sobra < 0) return { label: `Falta ${(-sobra).toLocaleString('pt-BR')}`, cls: 'badge-danger', cor: 'var(--red)' };
+  if (sobra === 0 || (c.minimo_codigo > 0 && sobra <= c.minimo_codigo)) return { label: 'Repor', cls: 'badge-warning', cor: 'var(--amber)' };
+  return { label: 'Atende', cls: 'badge-success', cor: 'var(--green)' };
+}
+
+function _umaPorCodigo() {
+  return [...new Map(_colmeias.map(c => [String(c.codigo).toUpperCase(), c])).values()];
 }
 
 function renderAlertaColmeias() {
   const wrap = document.getElementById('colmeias-alerta');
   if (!wrap) return;
-  const emAlerta = _colmeias.filter(_emAlerta);
-  if (!emAlerta.length) { wrap.innerHTML = ''; return; }
+  const repor = _umaPorCodigo().filter(c => _situacaoColmeia(c).label !== 'Atende');
+  if (!repor.length) { wrap.innerHTML = ''; return; }
 
   wrap.innerHTML = `
     <div style="background:rgba(201,82,79,.1);border:1px solid rgba(201,82,79,.35);border-radius:var(--r-sm);padding:12px 16px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start">
       <i class="ti ti-alert-triangle" aria-hidden="true" style="color:var(--red);font-size:18px;margin-top:1px"></i>
       <div>
-        <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:4px">${emAlerta.length} colmeia${emAlerta.length > 1 ? 's' : ''} no estoque mínimo</div>
-        <div style="font-size:12px;color:var(--text2)">${emAlerta.map(c => `${c.codigo} (saldo ${c.saldo.toLocaleString('pt-BR')} / mín. ${c.estoque_minimo.toLocaleString('pt-BR')})`).join(' · ')}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:4px">${repor.length} código${repor.length > 1 ? 's' : ''} para repor</div>
+        <div style="font-size:12px;color:var(--text2)">${repor.map(c => `${escHtml(c.codigo)} (${_sobra(c) < 0 ? _situacaoColmeia(c).label.toLowerCase() : `sobra ${_sobra(c).toLocaleString('pt-BR')}`})`).join(' · ')}</div>
       </div>
     </div>`;
 }
@@ -207,19 +210,18 @@ function renderAlertaColmeias() {
 function renderResumoColmeias() {
   const wrap = document.getElementById('colmeias-resumo');
   if (!wrap) return;
-  const totalCadastrado = _colmeias.reduce((s, c) => s + c.quantidade_total, 0);
-  const totalConsumido  = _colmeias.reduce((s, c) => s + c.consumido, 0);
-  const totalSaldo      = totalCadastrado - totalConsumido;
-  const esgotadas       = _colmeias.filter(c => c.saldo <= 0).length;
-  const emAlerta        = _colmeias.filter(_emAlerta).length;
+  const codigos = _umaPorCodigo();
+  const abastecido = _colmeias.reduce((s, c) => s + c.quantidade_total, 0);
+  const pedidos    = _colmeias.reduce((s, c) => s + c.consumido, 0) + codigos.reduce((s, c) => s + c.pendente, 0);
+  const faltando   = codigos.reduce((s, c) => s + Math.max(0, -_sobra(c)), 0);
+  const repor      = codigos.filter(c => _situacaoColmeia(c).label !== 'Atende').length;
 
   const cards = [
     ['Colmeias ativas', _colmeias.length, 'var(--text)'],
-    ['Total cadastrado', totalCadastrado.toLocaleString('pt-BR'), 'var(--text)'],
-    ['Total consumido', totalConsumido.toLocaleString('pt-BR'), 'var(--amber)'],
-    ['Saldo total', totalSaldo.toLocaleString('pt-BR'), totalSaldo > 0 ? 'var(--green)' : 'var(--red)'],
-    ['Em alerta', emAlerta, emAlerta > 0 ? 'var(--red)' : 'var(--text3)'],
-    ['Esgotadas', esgotadas, esgotadas > 0 ? 'var(--red)' : 'var(--text3)'],
+    ['Total abastecido', abastecido.toLocaleString('pt-BR'), 'var(--text)'],
+    ['Total pedido', pedidos.toLocaleString('pt-BR'), 'var(--amber)'],
+    ['Unidades faltando', faltando.toLocaleString('pt-BR'), faltando > 0 ? 'var(--red)' : 'var(--text3)'],
+    ['Códigos para repor', repor, repor > 0 ? 'var(--red)' : 'var(--text3)'],
   ];
   wrap.innerHTML = cards.map(([label, value, color]) => `
     <div class="stat-card">
@@ -228,62 +230,34 @@ function renderResumoColmeias() {
     </div>`).join('');
 }
 
-function _situacaoColmeia(c) {
-  if (c.saldo <= 0) return { label: 'Esgotado', cls: 'badge-danger' };
-  if (c.cobre_pendente === false) return { label: 'Não cobre', cls: 'badge-danger' };
-  if (_emAlerta(c))  return { label: 'Alerta', cls: 'badge-danger' };
-  const pct = c.quantidade_total > 0 ? c.saldo / c.quantidade_total : 0;
-  if (pct <= 0.2)   return { label: 'Baixo', cls: 'badge-warning' };
-  return { label: 'OK', cls: 'badge-success' };
-}
-
-// Datas da previsão (AAAA-MM-DD → DD/MM). Sem média de saída não há como prever: mostra "—".
-function _dataPrevisao(iso, c) {
-  if (!iso) return '<span style="color:var(--text3)" title="Sem pedidos deste código nos dias anteriores">—</span>';
-  const [, mes, dia] = iso.split('-');
-  const aviso = c.estimativa && c.media_dia
-    ? `<div style="font-size:10px;color:var(--text3)" title="Só ${c.dias_historico} dia(s) útil(eis) de histórico">estimativa</div>` : '';
-  return `${dia}/${mes}${aviso}`;
-}
-
 function renderTabelaColmeias() {
   const tbody = document.getElementById('colmeias-tbody');
   if (!tbody) return;
   if (!_colmeias.length) {
-    tbody.innerHTML = `<tr><td colspan="13" style="padding:40px;text-align:center;color:var(--text3)">Nenhuma colmeia cadastrada ainda.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="padding:40px;text-align:center;color:var(--text3)">Nenhuma colmeia cadastrada ainda.</td></tr>`;
     return;
   }
   tbody.innerHTML = _colmeias.map(c => {
     const sit = _situacaoColmeia(c);
-    const pct = c.quantidade_total > 0 ? Math.max(0, Math.min(100, c.saldo / c.quantidade_total * 100)) : 0;
-    const barColor = sit.cls === 'badge-danger' ? 'var(--red)' : sit.cls === 'badge-warning' ? 'var(--amber)' : 'var(--green)';
+    const pedidos = c.consumido + c.pendente;
     return `
     <tr>
-      <td style="font-weight:700;font-family:'Space Mono',monospace">${c.codigo}</td>
+      <td style="font-weight:700;font-family:'Space Mono',monospace;white-space:nowrap">${c.codigo}</td>
       <td>
         <span style="color:var(--text2)">${c.endereco || '—'}</span>
         <button onclick='abrirModalEndereco(${c.id},${JSON.stringify(c.codigo)},${JSON.stringify(c.endereco||"")})' class="btn btn-outline btn-sm" title="Editar endereço" style="padding:3px 6px;margin-left:4px"><i class="ti ti-pencil" aria-hidden="true"></i></button>
       </td>
       <td style="color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.descricao ? escHtml(c.descricao) : '—'}</td>
       <td>${c.quantidade_total.toLocaleString('pt-BR')}</td>
-      <td style="color:var(--amber)">${c.consumido.toLocaleString('pt-BR')}</td>
-      <td>
-        <div style="font-weight:700;margin-bottom:3px">${c.saldo.toLocaleString('pt-BR')}</div>
-        <div style="background:var(--surface2);border-radius:4px;height:5px;width:70px;overflow:hidden">
-          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:4px"></div>
-        </div>
-      </td>
+      <td>${c.pendente > 0
+        ? `<button onclick="abrirModalPendentes(${c.id})" class="btn btn-outline btn-sm" title="Ver os pedidos a sair" style="padding:3px 8px">${pedidos.toLocaleString('pt-BR')}</button>`
+        : pedidos.toLocaleString('pt-BR')}${c.consumido > 0 ? `<div style="font-size:10px;color:var(--text3)">${c.consumido.toLocaleString('pt-BR')} já saíram</div>` : ''}</td>
+      <td style="font-weight:700;font-size:15px;color:${sit.cor}">${_sobra(c).toLocaleString('pt-BR')}</td>
       <td>
         <span style="color:var(--text3)">${c.estoque_minimo > 0 ? c.estoque_minimo.toLocaleString('pt-BR') : '—'}</span>
         <button onclick="abrirModalMinimo(${c.id},'${c.codigo}',${c.estoque_minimo})" class="btn btn-outline btn-sm" title="Editar estoque mínimo" style="padding:3px 6px;margin-left:4px"><i class="ti ti-pencil" aria-hidden="true"></i></button>
       </td>
-      <td style="color:${c.cobre_pendente ? 'var(--text2)' : 'var(--red)'};font-weight:${c.cobre_pendente ? 400 : 700}">${c.pendente > 0
-        ? `<button onclick="abrirModalPendentes(${c.id})" class="btn btn-outline btn-sm" title="${c.cobre_pendente ? 'Ver os pedidos' : 'O saldo não cobre — ver os pedidos'}" style="padding:3px 8px;color:inherit;font-weight:inherit">${c.pendente.toLocaleString('pt-BR')}</button>`
-        : '0'}</td>
-      <td style="color:var(--text2)">${c.media_dia ? c.media_dia.toLocaleString('pt-BR') : '—'}</td>
-      <td${c.dias_cobertura !== null ? ` title="${c.dias_cobertura} dia(s) útil(eis) além do pendente"` : ''}>${_dataPrevisao(c.dura_ate, c)}</td>
-      <td>${c.minimo_codigo > 0 ? _dataPrevisao(c.repor_em, c) : '—'}</td>
-      <td><span class="badge ${sit.cls}">${sit.label}</span></td>
+      <td><span class="badge ${sit.cls}" style="white-space:nowrap">${sit.label}</span></td>
       <td style="text-align:right;white-space:nowrap">
         <button onclick="abrirModalAbastecer(${c.id},'${c.codigo}')" class="btn btn-outline btn-sm" title="Abastecer"><i class="ti ti-plus" aria-hidden="true"></i></button>
         <button onclick="excluirColmeia(${c.id},'${c.codigo}')" class="btn btn-outline btn-sm" title="Remover" style="color:var(--red)"><i class="ti ti-trash" aria-hidden="true"></i></button>
@@ -327,7 +301,7 @@ async function buscarProdutoColmeia() {
   _preencherAuto('colmeia-descricao', r.descricao);
 }
 
-// Lista os pedidos que somam o número da coluna Pendente.
+// Lista os pedidos ainda a sair que entram na coluna Pedidos.
 let _pendentesCodigo = null;
 
 async function abrirModalPendentes(id) {
