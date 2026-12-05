@@ -2,31 +2,53 @@ import express from 'express';
 const router = express.Router();
 import { db, pool } from '../lib/db';
 import { requerPerfil } from '../lib/auth';
+import { dataHoraLocal } from '../lib/helpers';
+import { calcularPrevisoes, inicioDaJanela, type MovimentoCodigo } from '../lib/previsao-colmeias';
 import type { Linha } from '../types/db';
 
-// Lista colmeias ativas com saldo calculado ao vivo: quantidade cadastrada
-// menos o que já saiu em pedidos concluídos desse código desde que a
-// colmeia foi criada. Calculado na consulta (não gravado numa coluna) pra
-// nunca ficar desincronizado se um pedido for cancelado/editado depois.
+// Lista colmeias ativas com saldo e previsão calculados ao vivo: quantidade cadastrada menos o que já
+// saiu em pedidos concluídos desse código desde que a primeira colmeia dele foi criada. Calculado na
+// consulta (não gravado numa coluna) pra nunca ficar desincronizado se um pedido for cancelado/editado
+// depois. As contas por código (e a previsão) estão em lib/previsao-colmeias.ts.
 router.get('/colmeias', requerPerfil('supervisor', 'gestor'), async (req, res) => {
   try {
-    const rows = await db.all(`
-      SELECT c.*,
-        COALESCE((
-          SELECT SUM(i.quantidade - COALESCE(i.qtd_falta, 0))
-          FROM itens_pedido i
-          JOIN pedidos p ON p.id = i.pedido_id
-          WHERE i.codigo = c.codigo
-            AND i.status IN ('encontrado', 'parcial')
-            AND p.status = 'concluido'
-            AND p.concluido_em <> ''
-            AND p.concluido_em::timestamp AT TIME ZONE 'America/Sao_Paulo' >= c.criado_em
-        ), 0)::int AS consumido
-      FROM colmeias c
-      WHERE c.status = 'ativo'
-      ORDER BY c.criado_em DESC
-    `);
-    res.json(rows.map(r => ({ ...r, saldo: r.quantidade_total - r.consumido })));
+    const { data: hoje } = dataHoraLocal();
+    const desde = inicioDaJanela(hoje);
+    const colmeias = await db.all<Linha<'colmeias'>>(`SELECT * FROM colmeias WHERE status = 'ativo' ORDER BY criado_em DESC`);
+    if (!colmeias.length) return res.json([]);
+
+    // consumido: concluído desde a colmeia · pendente: pedidos importados ainda não concluídos ·
+    // saidas_periodo: concluído em dias úteis da janela, sem contar hoje (dia ainda incompleto)
+    const movimentos = await db.all<MovimentoCodigo>(`
+      WITH ativas AS (
+        SELECT UPPER(TRIM(codigo)) AS codigo, MIN(criado_em) AS desde
+        FROM colmeias WHERE status = 'ativo' GROUP BY 1
+      ), mov AS (
+        SELECT a.codigo, a.desde, p.status AS status_pedido, i.status AS status_item,
+          i.quantidade - COALESCE(i.qtd_falta, 0) AS qtd,
+          NULLIF(p.concluido_em, '')::timestamp AS concluido
+        FROM ativas a
+        JOIN itens_pedido i ON UPPER(TRIM(i.codigo)) = a.codigo
+        JOIN pedidos p ON p.id = i.pedido_id
+      )
+      SELECT codigo,
+        COALESCE(SUM(qtd) FILTER (WHERE status_pedido = 'concluido' AND status_item IN ('encontrado', 'parcial')
+          AND concluido AT TIME ZONE 'America/Sao_Paulo' >= desde), 0)::int AS consumido,
+        COALESCE(SUM(qtd) FILTER (WHERE status_pedido NOT IN ('concluido', 'cancelado')
+          AND status_item IN ('pendente', 'encontrado', 'parcial')), 0)::int AS pendente,
+        COALESCE(SUM(qtd) FILTER (WHERE status_pedido = 'concluido' AND status_item IN ('encontrado', 'parcial')
+          AND concluido >= $1::date AND concluido < $2::date AND EXTRACT(ISODOW FROM concluido) < 6), 0)::int AS saidas_periodo
+      FROM mov
+      GROUP BY codigo
+    `, [desde, hoje]);
+
+    const historico = await db.get<{ dias: number }>(`
+      SELECT COUNT(DISTINCT concluido::date)::int AS dias
+      FROM (SELECT NULLIF(concluido_em, '')::timestamp AS concluido FROM pedidos WHERE status = 'concluido') p
+      WHERE concluido >= $1::date AND concluido < $2::date AND EXTRACT(ISODOW FROM concluido) < 6
+    `, [desde, hoje]);
+
+    res.json(calcularPrevisoes(colmeias, movimentos, historico?.dias || 0, hoje));
   } catch (e) { res.status(500).json({ erro: e.message }); }
 });
 

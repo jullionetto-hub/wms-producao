@@ -1477,6 +1477,36 @@ function _msgImportacao(importados, repetidos, diferentes) {
   return partes.join(' ');
 }
 
+/* Depois de importar: avisa quais colmeias não cobrem os pedidos pendentes ou vão ficar no mínimo.
+   Só informa; se a consulta falhar (ou o perfil não puder ver colmeias), a importação segue normal. */
+function _colmeiasEmRisco(colmeias) {
+  const porCodigo = new Map();   // várias linhas do mesmo código têm os mesmos totais: avisa uma vez
+  for (const c of colmeias) {
+    const noMinimo = c.minimo_codigo > 0 && c.saldo_codigo - c.pendente <= c.minimo_codigo;
+    if (c.pendente > 0 && (!c.cobre_pendente || noMinimo)) porCodigo.set(String(c.codigo).toUpperCase(), c);
+  }
+  return [...porCodigo.values()];
+}
+async function _avisarColmeiasAposImportacao(idStatus) {
+  const status = document.getElementById(idStatus);
+  if (!status) return;
+  const idAviso = `${idStatus}-colmeias`;
+  document.getElementById(idAviso)?.remove();
+  try {
+    const res = await fetch(`${API}/colmeias`, { credentials:'include' });
+    if (!res.ok) return;
+    const risco = _colmeiasEmRisco(await res.json());
+    if (!risco.length) return;
+    const el = document.createElement('div');
+    el.id = idAviso;
+    el.setAttribute('style', 'margin-top:8px;padding:10px;border-radius:8px;font-size:12px;background:rgba(201,82,79,.15);border:1px solid rgba(201,82,79,.35);color:var(--red)');
+    el.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Colmeias para repor</div>' + risco.map(c =>
+      `<div>${escHtml(c.codigo)}: saldo ${c.saldo_codigo.toLocaleString('pt-BR')}, pendente ${c.pendente.toLocaleString('pt-BR')} — ${c.cobre_pendente ? 'vai ficar no mínimo' : 'NÃO cobre os pedidos'}</div>`
+    ).join('');
+    status.insertAdjacentElement('afterend', el);
+  } catch (e) { /* aviso é opcional */ }
+}
+
 async function confirmarImportacao() {
   if (!pedidosImportar.length) return;
   mostrarStatus('⏳ Importando...', 'carregando');
@@ -1551,6 +1581,7 @@ async function confirmarImportacao() {
     pedidosImportar = [];
     document.getElementById('input-arquivo').value = '';
     toast(`${totalImportados} pedidos na fila!`, 'sucesso');
+    _avisarColmeiasAposImportacao('status-leitura');
   } catch(e) {
     mostrarStatus('Erro na importação!', 'erro');
   }
@@ -2174,6 +2205,7 @@ async function confirmarImportacaoModal() {
     document.getElementById('modal-input-arquivo').value = '';
     toast(`${totalImportados} pedidos na fila!`, 'sucesso');
     carregarPedidos();
+    _avisarColmeiasAposImportacao('modal-status-leitura');
   } catch(e) { mostrarStatusModal('Erro na importação!', 'erro'); }
 }
 function renderHistoricoModal() {

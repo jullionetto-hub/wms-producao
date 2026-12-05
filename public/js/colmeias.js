@@ -40,12 +40,16 @@ function renderizarPagColmeias() {
               <th>CONSUMIDO</th>
               <th>SALDO</th>
               <th>MÍNIMO</th>
+              <th title="Unidades em pedidos importados e ainda não concluídos">PENDENTE</th>
+              <th title="Média por dia útil nos últimos 30 dias">MÉDIA/DIA</th>
+              <th title="Quando o saldo acaba, já descontado o pendente (segunda a sexta)">DURA ATÉ</th>
+              <th title="Quando o saldo chega ao estoque mínimo">REPOR EM</th>
               <th>SITUAÇÃO</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="colmeias-tbody">
-            <tr><td colspan="9" style="padding:32px;text-align:center;color:var(--text3)">Carregando...</td></tr>
+            <tr><td colspan="13" style="padding:32px;text-align:center;color:var(--text3)">Carregando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -151,7 +155,7 @@ async function carregarColmeias() {
   const tbody = document.getElementById('colmeias-tbody');
   const dados = await apiFetch('/colmeias');
   if (!dados || dados.erro) {
-    if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="padding:32px;text-align:center;color:var(--red)">Erro ao carregar colmeias.</td></tr>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="13" style="padding:32px;text-align:center;color:var(--red)">Erro ao carregar colmeias.</td></tr>`;
     return;
   }
   _colmeias = dados;
@@ -208,17 +212,27 @@ function renderResumoColmeias() {
 
 function _situacaoColmeia(c) {
   if (c.saldo <= 0) return { label: 'Esgotado', cls: 'badge-danger' };
+  if (c.cobre_pendente === false) return { label: 'Não cobre', cls: 'badge-danger' };
   if (_emAlerta(c))  return { label: 'Alerta', cls: 'badge-danger' };
   const pct = c.quantidade_total > 0 ? c.saldo / c.quantidade_total : 0;
   if (pct <= 0.2)   return { label: 'Baixo', cls: 'badge-warning' };
   return { label: 'OK', cls: 'badge-success' };
 }
 
+// Datas da previsão (AAAA-MM-DD → DD/MM). Sem média de saída não há como prever: mostra "—".
+function _dataPrevisao(iso, c) {
+  if (!iso) return '<span style="color:var(--text3)" title="Sem saídas nos últimos 30 dias">—</span>';
+  const [, mes, dia] = iso.split('-');
+  const aviso = c.estimativa && c.media_dia
+    ? `<div style="font-size:10px;color:var(--text3)" title="Só ${c.dias_historico} dia(s) útil(eis) de histórico">estimativa</div>` : '';
+  return `${dia}/${mes}${aviso}`;
+}
+
 function renderTabelaColmeias() {
   const tbody = document.getElementById('colmeias-tbody');
   if (!tbody) return;
   if (!_colmeias.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="padding:40px;text-align:center;color:var(--text3)">Nenhuma colmeia cadastrada ainda.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="13" style="padding:40px;text-align:center;color:var(--text3)">Nenhuma colmeia cadastrada ainda.</td></tr>`;
     return;
   }
   tbody.innerHTML = _colmeias.map(c => {
@@ -245,6 +259,10 @@ function renderTabelaColmeias() {
         <span style="color:var(--text3)">${c.estoque_minimo > 0 ? c.estoque_minimo.toLocaleString('pt-BR') : '—'}</span>
         <button onclick="abrirModalMinimo(${c.id},'${c.codigo}',${c.estoque_minimo})" class="btn btn-outline btn-sm" title="Editar estoque mínimo" style="padding:3px 6px;margin-left:4px"><i class="ti ti-pencil" aria-hidden="true"></i></button>
       </td>
+      <td style="color:${c.cobre_pendente ? 'var(--text2)' : 'var(--red)'};font-weight:${c.cobre_pendente ? 400 : 700}"${c.cobre_pendente ? '' : ' title="O saldo não cobre os pedidos pendentes"'}>${c.pendente.toLocaleString('pt-BR')}</td>
+      <td style="color:var(--text2)">${c.media_dia ? c.media_dia.toLocaleString('pt-BR') : '—'}</td>
+      <td${c.dias_cobertura !== null ? ` title="${c.dias_cobertura} dia(s) útil(eis) além do pendente"` : ''}>${_dataPrevisao(c.dura_ate, c)}</td>
+      <td>${c.minimo_codigo > 0 ? _dataPrevisao(c.repor_em, c) : '—'}</td>
       <td><span class="badge ${sit.cls}">${sit.label}</span></td>
       <td style="text-align:right;white-space:nowrap">
         <button onclick="abrirModalAbastecer(${c.id},'${c.codigo}')" class="btn btn-outline btn-sm" title="Abastecer"><i class="ti ti-plus" aria-hidden="true"></i></button>

@@ -25,6 +25,7 @@ lib/simulador.js
 lib/anomalias.js
 lib/hora-a-hora.js
 lib/importacao.js
+lib/previsao-colmeias.js
 lib/relatorio.js
 lib/checkout-etapas.js
 lib/absenteismo.js
