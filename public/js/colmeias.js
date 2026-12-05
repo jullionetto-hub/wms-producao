@@ -63,8 +63,9 @@ function renderizarPagColmeias() {
       <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:22px">
         <div>
           <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">CÓDIGO DO PRODUTO</div>
-          <input id="colmeia-codigo" placeholder="ex: MVELS8008" class="input"
+          <input id="colmeia-codigo" placeholder="ex: MVELS8008" class="input" oninput="agendarBuscaProduto()" autocomplete="off"
             style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
+          <div id="colmeia-codigo-info" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
         </div>
         <div>
           <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">ENDEREÇO DA COLMEIA</div>
@@ -246,7 +247,7 @@ function renderTabelaColmeias() {
         <span style="color:var(--text2)">${c.endereco || '—'}</span>
         <button onclick='abrirModalEndereco(${c.id},${JSON.stringify(c.codigo)},${JSON.stringify(c.endereco||"")})' class="btn btn-outline btn-sm" title="Editar endereço" style="padding:3px 6px;margin-left:4px"><i class="ti ti-pencil" aria-hidden="true"></i></button>
       </td>
-      <td style="color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.descricao || '—'}</td>
+      <td style="color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.descricao ? escHtml(c.descricao) : '—'}</td>
       <td>${c.quantidade_total.toLocaleString('pt-BR')}</td>
       <td style="color:var(--amber)">${c.consumido.toLocaleString('pt-BR')}</td>
       <td>
@@ -272,7 +273,44 @@ function renderTabelaColmeias() {
   }).join('');
 }
 
+// Ao digitar o código, preenche endereço e descrição. Nunca apaga o que a pessoa escreveu: só troca
+// campo vazio ou que ainda está com o valor preenchido automaticamente.
+let _buscaProdutoTimer = null;
+const _autoPreenchido = {};
+
+function _preencherAuto(id, valor) {
+  const campo = document.getElementById(id);
+  if (!campo || (campo.value && campo.value !== _autoPreenchido[id])) return;
+  campo.value = valor;
+  _autoPreenchido[id] = valor;
+}
+
+function agendarBuscaProduto() {
+  clearTimeout(_buscaProdutoTimer);
+  // código mudou: o que veio do código anterior não vale mais
+  _preencherAuto('colmeia-endereco', '');
+  _preencherAuto('colmeia-descricao', '');
+  document.getElementById('colmeia-codigo-info').textContent = '';
+  _buscaProdutoTimer = setTimeout(buscarProdutoColmeia, 400);
+}
+
+async function buscarProdutoColmeia() {
+  const campo = document.getElementById('colmeia-codigo');
+  const codigo = campo.value.trim();
+  if (!codigo) return;
+  const r = await apiFetch(`/colmeias/produto?codigo=${encodeURIComponent(codigo)}`);
+  if (!r || r.erro || campo.value.trim() !== codigo) return;   // resposta atrasada de outro código
+  if (!r.encontrado) {
+    document.getElementById('colmeia-codigo-info').textContent = 'Código não encontrado no catálogo nem nos pedidos — preencha manualmente.';
+    return;
+  }
+  _preencherAuto('colmeia-endereco', r.endereco);
+  _preencherAuto('colmeia-descricao', r.descricao);
+}
+
 function abrirModalNovaColmeia() {
+  clearTimeout(_buscaProdutoTimer);
+  document.getElementById('colmeia-codigo-info').textContent = '';
   document.getElementById('colmeia-codigo').value = '';
   document.getElementById('colmeia-endereco').value = '';
   document.getElementById('colmeia-descricao').value = '';

@@ -62,6 +62,26 @@ router.get('/colmeias/:id/historico', requerPerfil('supervisor', 'gestor'), asyn
   } catch (e) { res.status(500).json({ erro: e.message }); }
 });
 
+// Preenchimento do cadastro: dado o código, devolve a descrição (catálogo; senão o último pedido) e o
+// endereço (último pedido importado, que é o mais atual; senão o catálogo). Posições VERT não são colmeia,
+// então só aparecem quando o produto não tem outra.
+router.get('/colmeias/produto', requerPerfil('supervisor', 'gestor'), async (req, res) => {
+  const codigo = String(req.query.codigo || '').trim().toUpperCase();
+  if (!codigo) return res.status(400).json({ erro: 'Informe o código do produto' });
+  try {
+    const produto = await db.get<{ nome: string; localizacao: string }>(
+      `SELECT nome, localizacao FROM produtos WHERE UPPER(TRIM(codigo))=$1 ORDER BY atualizado_em DESC LIMIT 1`, [codigo]);
+    const item = await db.get<{ descricao: string; endereco: string }>(
+      `SELECT descricao, endereco FROM itens_pedido WHERE UPPER(TRIM(codigo))=$1 ORDER BY id DESC LIMIT 1`, [codigo]);
+
+    const descricao = (produto?.nome || '').trim() || (item?.descricao || '').trim();
+    const posicoes = ((item?.endereco || '').trim() || (produto?.localizacao || '').trim())
+      .split(',').map(p => p.trim()).filter(Boolean);
+    const colmeias = posicoes.filter(p => !/VERT/i.test(p));
+    res.json({ encontrado: !!(produto || item), descricao, endereco: (colmeias.length ? colmeias : posicoes).join(', ') });
+  } catch (e) { res.status(500).json({ erro: e.message }); }
+});
+
 router.post('/colmeias', requerPerfil('supervisor', 'gestor'), async (req, res) => {
   const { codigo, descricao, endereco, quantidade, estoque_minimo } = req.body;
   const qtd = parseInt(quantidade);

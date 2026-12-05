@@ -59,3 +59,14 @@ test('saldo, pendente, média e datas por código', async () => {
   const media = 100 / c.dias_historico;
   expect(c.dura_ate).toBe(somarDiasUteis(dataHoraLocal().data, Math.ceil(620 / media)));
 });
+
+test('cadastro: o código traz descrição e endereço, sem as posições VERT', async () => {
+  const cod = `AUTO-${S}`;
+  await pool.query(`INSERT INTO produtos (codigo, nome, localizacao) VALUES ($1, 'Produto do catálogo', 'Z001')`, [cod]);
+  await pedido(9, 'pendente', 1, { statusItem: 'pendente', codigo: cod });
+  await pool.query(`UPDATE itens_pedido SET endereco='A036, A037, VERT-A01-CX01' WHERE codigo=$1`, [cod]);
+  const r = await agent.get(`/colmeias/produto?codigo=${cod.toLowerCase()}`);
+  expect(r.body).toEqual({ encontrado: true, descricao: 'Produto do catálogo', endereco: 'A036, A037' });
+  const nada = await agent.get('/colmeias/produto?codigo=NAO-EXISTE');
+  expect(nada.body).toEqual({ encontrado: false, descricao: '', endereco: '' });
+});
