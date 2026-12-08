@@ -47,6 +47,7 @@ export function skusDoProduto(p: any): SkuLoja[] {
       preco: Number(oferta.Price) || 0,
       disponivelSite: Number(oferta.AvailableQuantity) > 0,
       variacoes,
+      infantil: /infantil|kids|juvenil/i.test((p.categories || []).join(' ')),
       link: p.linkText ? `${SITE}/${p.linkText}/p?skuId=${encodeURIComponent(item.itemId || '')}` : '',
     };
   });

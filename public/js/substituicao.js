@@ -200,14 +200,26 @@ async function registrarResposta(status, indice) {
   if (aberta) document.getElementById('subst-mensagem')?.appendChild(aberta);
 }
 
-function renderSubstitutos({ original, quantidade, estoque_atualizado_em, sugestoes }, comContato) {
+// A nota é só para ordenar; na tela vira um rótulo (não é porcentagem de semelhança)
+function rotuloSemelhanca(nota) {
+  return nota >= 75 ? 'Muito parecido' : nota >= 50 ? 'Parecido' : 'Opção distante';
+}
+
+function renderSubstitutos({ original, quantidade, estoque_atualizado_em, estoque_dias, estoque_antigo, sugestoes }, comContato) {
   const variacoes = v => Object.entries(v || {}).map(([k, x]) => `${escHtml(k)}: ${escHtml(x)}`).join(' · ');
   const link = s => /^https:\/\//.test(s.link) ? `<a href="${escHtml(s.link)}" target="_blank" rel="noopener" style="color:var(--accent)">ver no site</a>` : '';
   const saldo = s => s.disponivel === null
     ? '<span style="color:var(--text3)">sem saldo no WMS — conferir</span>'
-    : `<span style="color:var(${s.disponivel >= quantidade ? '--green' : '--amber'});font-weight:700">${s.disponivel} disponível${s.disponivel >= quantidade ? '' : ` (precisa de ${quantidade})`}</span>`;
+    : `<span style="color:var(${s.disponivel >= quantidade && !estoque_antigo ? '--green' : '--amber'});font-weight:700">${s.disponivel} disponível${s.disponivel >= quantidade ? '' : ` (precisa de ${quantidade})`}</span>`;
 
-  const cabecalho = `
+  const quando = estoque_atualizado_em ? new Date(estoque_atualizado_em).toLocaleString('pt-BR') : null;
+  const alerta = estoque_antigo ? `
+    <div role="alert" style="border:2px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:10px;color:var(--red);font-weight:700">
+      Saldo desatualizado: importado há ${parseInt(estoque_dias)} dias (${escHtml(quando)}). As quantidades abaixo podem não existir mais.
+      Confira no estoque ou importe um barras.xlsx atual.
+    </div>` : '';
+
+  const cabecalho = alerta + `
     <div style="background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:10px">
       <div style="font-weight:700;color:var(--text)">${escHtml(original.nome)}</div>
       <div style="color:var(--text2)">${variacoes(original.variacoes)} ${_substReais(original.preco)} · ${quantidade} un em falta ${link(original)}</div>
@@ -223,7 +235,7 @@ function renderSubstitutos({ original, quantidade, estoque_atualizado_em, sugest
         </div>
         <div style="text-align:right;white-space:nowrap">
           <div style="font-weight:800;color:var(--text)">${_substReais(s.preco)}</div>
-          <div style="font-size:11px">${s.nota}% parecido</div>
+          <div style="font-size:11px">${rotuloSemelhanca(s.nota)}</div>
         </div>
       </div>
       <div style="font-size:12px;margin-top:6px">${s.motivos.map(escHtml).join(' · ')}</div>
@@ -235,6 +247,5 @@ function renderSubstitutos({ original, quantidade, estoque_atualizado_em, sugest
     </div>`).join('')
     : '<div style="padding:12px 0">Nenhum produto do mesmo tipo, com preço próximo e disponível. Neste caso, ofereça o estorno.</div>';
 
-  const quando = estoque_atualizado_em ? new Date(estoque_atualizado_em).toLocaleString('pt-BR') : null;
   return cabecalho + lista + `<div style="font-size:11px;margin-top:8px">Preço atual do site (pode ser diferente do que o cliente pagou). ${quando ? 'Saldo do WMS importado em ' + escHtml(quando) + '.' : 'O WMS não tem saldo destes códigos.'} Combine a troca com o cliente antes de separar.</div>`;
 }

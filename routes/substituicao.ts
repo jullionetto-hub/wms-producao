@@ -16,6 +16,7 @@ import type { Linha } from '../types/db';
 
 const LIMITE = 8;
 const DIAS_FALTA_RECENTE = 7;
+const DIAS_SALDO_VALIDO = 3;   // saldo importado há mais que isso é sinalizado na tela
 
 type Produto = Pick<Linha<'produtos'>, 'codigo' | 'saldo' | 'disponivel' | 'localizacao' | 'atualizado_em'>;
 
@@ -76,7 +77,10 @@ router.get('/substituicao/sugestoes', requerPerfil('supervisor'), async (req, re
     .slice(0, LIMITE);
 
   const doOriginal = estoque.get(original.codigo.toUpperCase()) || estoque.get(codigo.toUpperCase());
-  const atualizado = produtos.reduce<number>((max, p) => Math.max(max, new Date(p.atualizado_em).getTime() || 0), 0);
+  // O saldo mais ANTIGO entre os que aparecem na tela: é ele que diz o quanto dá para confiar
+  const datas = [doOriginal, ...sugestoes.map(s => estoque.get(s.codigo.toUpperCase()))]
+    .map(p => p ? new Date(p.atualizado_em).getTime() : 0).filter(t => t > 0);
+  const atualizado = datas.length ? Math.min(...datas) : 0;
 
   res.json({
     original: {
@@ -86,6 +90,8 @@ router.get('/substituicao/sugestoes', requerPerfil('supervisor'), async (req, re
     },
     quantidade,
     estoque_atualizado_em: atualizado ? new Date(atualizado).toISOString() : null,
+    estoque_dias: atualizado ? Math.floor((Date.now() - atualizado) / 86_400_000) : null,
+    estoque_antigo: !!atualizado && Date.now() - atualizado > DIAS_SALDO_VALIDO * 86_400_000,
     sugestoes,
   });
 });

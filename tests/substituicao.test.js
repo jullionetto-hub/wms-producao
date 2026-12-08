@@ -153,3 +153,66 @@ describe('mensagem de WhatsApp (public/js/substituicao.js)', () => {
     expect(m).not.toMatch(/gel|vibrador|lingerie/i);
   });
 });
+
+describe('ajustes da janela', () => {
+  const { sugerir: s } = require('../lib/substituicao');
+
+  test('nome da linha não conta: bruma só é trocada por bruma', () => {
+    const base = { marca: 'INTT', nome: 'Bruma Pélvica Aromática 120ml Linha Deborah Secco Intt' };
+    const r = s(sku('BR', base), [
+      sku('SAB', { marca: 'INTT', nome: 'Sabonete Íntimo 200ml Linha Deborah Secco Intt' }),
+      sku('DES', { marca: 'INTT', nome: 'Desodorante Íntimo 90g Linha Deborah Secco Intt' }),
+      sku('OUTRA', { nome: 'Bruma Íntima 100ml' }),
+    ]);
+    expect(r.map(x => x.codigo)).toEqual(['OUTRA']);
+  });
+
+  test('mostra rótulo em vez de porcentagem e avisa quando o saldo é antigo', () => {
+    const vm = require('vm');
+    const ctx = vm.createContext({ escHtml: (x) => String(x ?? '') });
+    vm.runInContext(require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'js', 'substituicao.js'), 'utf8'), ctx);
+    const item = { ...sku('X'), nota: 38, motivos: [], disponivel: 5 };
+    const dados = { original: sku('A'), quantidade: 1, sugestoes: [item], estoque_atualizado_em: '2026-07-24T22:00:00Z' };
+    const velho = ctx.renderSubstitutos({ ...dados, estoque_dias: 136, estoque_antigo: true }, false);
+    expect(velho).toContain('Opção distante');
+    expect(velho).not.toContain('% parecido');
+    expect(velho).toContain('Saldo desatualizado: importado há 136 dias');
+    expect(ctx.renderSubstitutos({ ...dados, estoque_dias: 1, estoque_antigo: false }, false)).not.toContain('desatualizado');
+  });
+});
+
+describe('grupos de acessórios e linha', () => {
+  const lib = require('../lib/substituicao');
+  const p = (codigo, nome) => sku(codigo, { nome, marca: 'SEXY FANTASY', categoria: '/1/' });
+
+  test('amarra aceita algema ou corda, mas não outro item só por ser da mesma linha', () => {
+    const r = lib.sugerir(p('AM', 'Amarras para Cama Linha Sado Sexy Fantasy'), [
+      p('CINTO', 'Cinto para Almofada Linha Sado Sexy Fantasy'),
+      p('CHIC', 'Chicote Linha Sado Sexy Fantasy'),
+      p('CORDA', 'Corda 10 M'),
+      p('ALG', 'Algema de Mãos e Pés Linha Sado Sexy Fantasy'),
+    ]);
+    expect(r.map(x => x.codigo)).toEqual(['ALG', 'CORDA']);   // a mesma linha vem primeiro
+    expect(r[0].motivos).toContain('Mesma linha');
+    expect(lib.termoDeBusca(p('AM', 'Amarras para Cama'))).toBe('amarras');
+  });
+
+  test('chicote troca com palmatória; máscara de cílios não troca com venda', () => {
+    expect(lib.avaliar(p('C', 'Chicote de Couro'), p('P', 'Palmatória Coração'))).not.toBeNull();
+    expect(lib.avaliar(p('V', 'Venda para Olhos'), p('M', 'Máscara Tiazinha'))).not.toBeNull();
+    expect(lib.avaliar(p('R', 'Máscara de Cílios'), p('V', 'Venda para Olhos'))).toBeNull();
+  });
+});
+
+describe('produto infantil', () => {
+  const lib = require('../lib/substituicao');
+
+  test('nunca é oferecido no lugar de um adulto, nem o contrário', () => {
+    const adulto = sku('A', { nome: 'Tanga Heloísa com Regulagem' });
+    const crianca = sku('C', { nome: 'Tanga Infantil Estampada' });
+    const peloCadastro = sku('D', { nome: 'Tanga Estampada', infantil: true });
+    expect(lib.sugerir(adulto, [crianca, peloCadastro])).toEqual([]);
+    expect(lib.avaliar(crianca, adulto)).toBeNull();
+    expect(lib.avaliar(crianca, peloCadastro)).not.toBeNull();
+  });
+});
