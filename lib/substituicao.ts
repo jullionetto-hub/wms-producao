@@ -57,15 +57,50 @@ const variacao = (sku: SkuLoja, nome: string): string => {
   return chave ? semAcento(sku.variacoes[chave]).trim() : '';
 };
 
+/* ── Tipo do produto ──────────────────────────────────────────────────────────
+   Categoria igual não basta: "Brincadeiras" mistura brinco, buzina, squeeze e jogo.
+   Outro produto só é sugerido se for do mesmo TIPO, tirado do nome. */
+const TIPOS = new Set(['adstringente', 'algema', 'anel', 'babydoll', 'baby', 'balao', 'baralho', 'body', 'bodystocking',
+  'bomba', 'boneca', 'boneco', 'brinco', 'buzina', 'calcinha', 'calecon', 'camisete', 'camisola', 'caneca', 'canudo',
+  'capa', 'chicote', 'cinta', 'colar', 'coleira', 'conjunto', 'copo', 'corset', 'cueca', 'dado', 'dessensibilizante',
+  'espartilho', 'excitante', 'fantasia', 'jogo', 'lubrificante', 'luva', 'macaquinho', 'mascara', 'massagem',
+  'masturbador', 'meia', 'oleo', 'perfume', 'pijama', 'plug', 'preservativo', 'protese', 'raspadinha', 'retardante',
+  'sabonete', 'squeeze', 'sutia', 'tatuagem', 'vela', 'vibrador', 'comestivel']);
+
+const SINONIMOS: Record<string, string> = { camisinha: 'preservativo', deslizante: 'lubrificante', tanga: 'calcinha', dildo: 'protese', roleta: 'jogo', baby: 'babydoll' };
+
+// Palavras de enfeite: aparecer nos dois nomes não faz os produtos serem parecidos
+const ENFEITE = new Set(['penis', 'peniano', 'peniana', 'clitoris', 'formato', 'despedida', 'solteiro', 'solteira',
+  'decorativo', 'sexy', 'prazer', 'amor']);
+
+// Tipos do nome, na ordem em que aparecem (o primeiro é o principal)
+export function tipos(nome: string): string[] {
+  const p = [...palavras(nome)].map(x => {
+    const singular = x.endsWith('s') && TIPOS.has(x.slice(0, -1)) ? x.slice(0, -1) : x;
+    return SINONIMOS[singular] || singular;
+  });
+  const lista = p.filter(x => TIPOS.has(x) || x === 'babydoll');
+  // "Vibrador Líquido" é um gel, não um aparelho
+  return p.includes('liquido') ? lista.map(x => x === 'vibrador' ? 'vibrador-liquido' : x) : lista;
+}
+
+function mesmoTipo(original: SkuLoja, c: SkuLoja): boolean {
+  const principal = tipos(original.nome)[0];
+  if (principal) return tipos(c.nome).includes(principal);
+  // tipo desconhecido: exige ao menos uma palavra em comum que não seja enfeite
+  const doCandidato = palavras(c.nome, c.marca);
+  return [...palavras(original.nome, original.marca)].some(x => !ENFEITE.has(x) && doCandidato.has(x));
+}
+
 // Nomes de fantasia também indicam uso anal ("Tesão na Raba", "Kuloko")
 const ehAnal = (p: Set<string>): boolean => ['anal', 'raba', 'anus', 'kuloko'].some(x => p.has(x));
 
 // Busca por texto para quando a categoria do produto traz poucas opções
 export function termoDeBusca(original: SkuLoja): string {
   const p = [...palavras(original.nome, original.marca)];
-  const funcao = ['dessensibilizante', 'lubrificante', 'excitante', 'vibrador', 'plug'].find(x => p.includes(x));
-  if (ehAnal(new Set(p))) return funcao ? funcao + ' anal' : 'anal';
-  return funcao || p.slice(0, 2).join(' ');
+  const tipo = tipos(original.nome)[0]?.split('-')[0];
+  if (ehAnal(new Set(p))) return tipo ? tipo + ' anal' : 'anal';
+  return tipo || p.filter(x => !ENFEITE.has(x)).slice(0, 2).join(' ');
 }
 
 // Tamanho e voltagem diferentes não servem (calcinha M não substitui P; 220v não substitui 110v)
@@ -91,7 +126,7 @@ export function avaliar(original: SkuLoja, c: SkuLoja): Sugestao | null {
 
   const mesmoProduto = c.produtoId === original.produtoId;
   const razao = original.preco > 0 ? c.preco / original.preco : 1;
-  if (!mesmoProduto && (razao < PRECO_MINIMO || razao > PRECO_MAXIMO)) return null;
+  if (!mesmoProduto && (razao < PRECO_MINIMO || razao > PRECO_MAXIMO || !mesmoTipo(original, c))) return null;
 
   const diferencaPreco = Math.round((c.preco - original.preco) * 100) / 100;
   const nomes = semelhanca(palavras(original.nome, original.marca), palavras(c.nome, c.marca));

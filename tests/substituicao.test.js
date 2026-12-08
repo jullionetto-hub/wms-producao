@@ -66,9 +66,17 @@ describe('regras de substituição', () => {
     expect(avaliar(original, sku('B', { nome: 'Gel Excitante Masculino 15g' }))).toBeNull();
   });
 
+  test('mesma categoria não basta: tem que ser o mesmo tipo de produto', () => {
+    const brinco = sku('BR', { nome: 'Brinco Pênis 3D Meu Clitóris' });
+    expect(avaliar(brinco, sku('BZ', { nome: 'Buzina a Gás 175ml' }))).toBeNull();
+    expect(avaliar(brinco, sku('SQ', { nome: 'Squeeze Formato de Pênis Despedida de Solteiro' }))).toBeNull();
+    expect(avaliar(brinco, sku('B2', { nome: 'Brincos em Formato de Pênis' }))).not.toBeNull();
+    expect(avaliar(sku('V', { nome: 'Vibrador Ponto G' }), sku('L', { nome: 'Vibrador Líquido 15ml' }))).toBeNull();
+  });
+
   test('ordena pelo mais parecido e informa a diferença de preço', () => {
     const r = sugerir(original, [
-      sku('longe', { nome: 'Vela Aromática', marca: 'OUTRA', preco: 14 }),
+      sku('longe', { nome: 'Creme Excitante', marca: 'OUTRA', preco: 14 }),
       sku('perto', { preco: 10.5 }),
     ]);
     expect(r.map(s => s.codigo)).toEqual(['perto', 'longe']);

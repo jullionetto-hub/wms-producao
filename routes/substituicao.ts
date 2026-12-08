@@ -36,10 +36,10 @@ router.get('/substituicao/sugestoes', requerPerfil('supervisor'), async (req, re
     // Poucas opções: abre para a categoria de cima e depois procura pelo nome
     if (sugerir(original, candidatos).length < LIMITE) {
       const acima = original.categoria.replace(/\d+\/$/, '');
-      candidatos.push(...await maisVendidosDaCategoria(acima));
+      candidatos.push(...await maisVendidosDaCategoria(acima).catch(() => []));
     }
     if (sugerir(original, candidatos).length < LIMITE) {
-      candidatos.push(...await buscarPorTexto(termoDeBusca(original)));
+      candidatos.push(...await buscarPorTexto(termoDeBusca(original)).catch(() => []));
     }
   } catch (e) {
     log.warn({ err: e, codigo }, 'catálogo da loja indisponível');

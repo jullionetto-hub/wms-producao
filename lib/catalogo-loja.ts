@@ -19,7 +19,8 @@ async function buscar(consulta: string): Promise<any[]> {
     headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(12_000),
   });
-  const res = await pedir().catch(pedir);   // a loja às vezes engasga: tenta mais uma vez
+  // a loja às vezes engasga (demora ou erro 500): tenta mais uma vez
+  const res = await pedir().then(r => r.status >= 500 ? pedir() : r, pedir);
   if (!res.ok) throw new Error(`Catálogo da loja respondeu ${res.status}`);
   const dados: any = await res.json();
   if (!Array.isArray(dados)) throw new Error('Resposta inesperada do catálogo da loja');

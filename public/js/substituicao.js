@@ -233,7 +233,7 @@ function renderSubstitutos({ original, quantidade, estoque_atualizado_em, sugest
         <button type="button" class="btn btn-outline btn-sm" onclick="registrarResposta('aceitou', ${i})">Cliente aceitou este</button>
       </div>` : ''}
     </div>`).join('')
-    : '<div style="padding:12px 0">Nenhum produto parecido, com preço próximo e disponível.</div>';
+    : '<div style="padding:12px 0">Nenhum produto do mesmo tipo, com preço próximo e disponível. Neste caso, ofereça o estorno.</div>';
 
   const quando = estoque_atualizado_em ? new Date(estoque_atualizado_em).toLocaleString('pt-BR') : null;
   return cabecalho + lista + `<div style="font-size:11px;margin-top:8px">Preço atual do site (pode ser diferente do que o cliente pagou). ${quando ? 'Saldo do WMS importado em ' + escHtml(quando) + '.' : 'O WMS não tem saldo destes códigos.'} Combine a troca com o cliente antes de separar.</div>`;
