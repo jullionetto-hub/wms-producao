@@ -819,6 +819,8 @@ async function carregarLiberacao() {
             onclick="liberarItem(${r.id},'encontrado',this)">Encontrado</button>
           <button class="btn btn-sm" style="background:var(--red);color:#fff;white-space:nowrap"
             onclick="liberarItem(${r.id},'nao_encontrado',this)">Não Encontrado</button>
+          ${btnSubstituto(r.codigo, r.quantidade, r.id)}
+          ${seloTroca(r)}
         </td>
       </tr>`).join('')
     : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:32px;font-size:13px">Nenhum item aguardando liberação</td></tr>';
@@ -843,6 +845,8 @@ async function carregarLiberacao() {
           <td>
             <div style="font-weight:700;color:var(--text)">${r.codigo||'—'}</div>
             <div style="font-size:11px;color:var(--text2)">${r.descricao||''}</div>
+            ${seloTroca(r)}
+            ${decisao === 'encontrado' ? '' : btnSubstituto(r.codigo, r.quantidade, r.id)}
           </td>
           <td style="color:var(--text2)">${r.separador_nome||'—'}</td>
           <td style="color:var(--text2)">${r.repositor_nome||'—'}</td>

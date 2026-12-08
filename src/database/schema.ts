@@ -363,6 +363,24 @@ export const TABLES: string[] = [
   )`,
 
   /* ── Catálogo de Produtos (barras.xlsx) ─────────────────────────────── */
+  /* ── Troca de item em falta: o que foi oferecido ao cliente e o que ele respondeu ──
+     Uma linha por aviso de falta. O telefone do cliente NÃO é guardado. */
+  `CREATE TABLE IF NOT EXISTS substituicoes (
+    id                SERIAL PRIMARY KEY,
+    aviso_id          INTEGER NOT NULL UNIQUE,
+    numero_pedido     TEXT DEFAULT '',
+    codigo_original   TEXT DEFAULT '',
+    codigo_substituto TEXT DEFAULT '',
+    nome_substituto   TEXT DEFAULT '',
+    quantidade        INTEGER DEFAULT 1,
+    preco_original    NUMERIC DEFAULT 0,
+    preco_substituto  NUMERIC DEFAULT 0,
+    status            TEXT NOT NULL DEFAULT 'contatado',
+    registrado_por    TEXT DEFAULT '',
+    criado_em         TIMESTAMPTZ DEFAULT NOW(),
+    atualizado_em     TIMESTAMPTZ DEFAULT NOW()
+  )`,
+
   `CREATE TABLE IF NOT EXISTS produtos (
     id            SERIAL PRIMARY KEY,
     codigo        TEXT NOT NULL UNIQUE,

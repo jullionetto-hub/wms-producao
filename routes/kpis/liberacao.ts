@@ -10,9 +10,10 @@ router.get('/liberacao/pendentes', requerAuth, requerPerfil('supervisor'), async
     let sql = `
       SELECT a.id, a.numero_pedido, a.codigo, a.descricao, a.quantidade,
         a.separador_nome, a.repositor_nome, a.hora_aviso, a.hora_reposto, a.data_aviso, a.obs,
-        p.cliente
+        p.cliente, s.status AS troca_status, s.codigo_substituto AS troca_codigo
       FROM avisos_repositor a
       LEFT JOIN pedidos p ON a.pedido_id = p.id
+      LEFT JOIN substituicoes s ON s.aviso_id = a.id
       WHERE (a.status = 'nao_encontrado' OR a.situacao = 'nao_encontrado')
         AND COALESCE(a.status,'') NOT IN ('protocolo','abastecido','reposto','encontrado','subiu')
     `;
@@ -30,9 +31,10 @@ router.get('/liberacao/historico', requerAuth, requerPerfil('supervisor'), async
     let sql = `
       SELECT a.id, a.numero_pedido, a.codigo, a.descricao, a.quantidade, a.status,
         a.separador_nome, a.repositor_nome, a.hora_aviso, a.hora_reposto, a.data_aviso,
-        a.quem_guardou as liberado_por, a.historico, p.cliente
+        a.quem_guardou as liberado_por, a.historico, p.cliente, s.status AS troca_status, s.codigo_substituto AS troca_codigo
       FROM avisos_repositor a
       LEFT JOIN pedidos p ON a.pedido_id = p.id
+      LEFT JOIN substituicoes s ON s.aviso_id = a.id
       WHERE a.status IN ('protocolo', 'reposto')
         AND COALESCE(a.quem_guardou, '') != ''
     `;

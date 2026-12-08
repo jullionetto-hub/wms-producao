@@ -442,6 +442,7 @@ function _renderProtoKpis(pedList, pedListH) {
       kpis: [
         { lbl:'Aguardando', val: itensPend  },
         { lbl:'Resolvidos', val: itensProto },
+        { lbl:'Trocas aceitas', val: [...pedList, ...pedListH].reduce((s, p) => s + p.itens.filter(i => i.troca_status === 'aceitou').length, 0) },
       ]},
   ];
 
@@ -571,7 +572,7 @@ async function carregarProtocolo() {
                   </td>
                   <td style="padding:9px 12px">${transp}</td>
                   <td style="padding:9px 12px;font-family:'Space Mono',monospace;font-weight:700;color:var(--red);font-size:12px;white-space:nowrap">${r.codigo||'—'}</td>
-                  <td style="padding:9px 12px;font-weight:600;color:var(--text);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.descricao||''}">${r.descricao||'—'}</td>
+                  <td style="padding:9px 12px;font-weight:600;color:var(--text);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.descricao||''}">${r.descricao||'—'}${seloTroca(r)}</td>
                   <td style="padding:9px 12px;text-align:center">
                     <span style="background:rgba(224,168,62,.15);color:var(--amber);border-radius:8px;padding:3px 10px;font-weight:900;font-size:14px">${r.quantidade||0}</span>
                   </td>
@@ -580,7 +581,8 @@ async function carregarProtocolo() {
                     <span style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text3)">${r.hora_aviso||'—'}</span>
                   </td>
                   ${usuarioAtual?.perfil==='supervisor' ? `
-                  <td style="padding:6px 12px;text-align:center">
+                  <td style="padding:6px 12px;text-align:center;white-space:nowrap">
+                    ${btnSubstituto(r.codigo, r.quantidade, r.id)}
                     <button onclick="encerrarItemProtocolo(${r.id},this)" id="proto-btn-${r.id}"
                       style="padding:5px 12px;background:var(--indigo);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">
                       <i class="ti ti-check" aria-hidden="true"></i> Encerrar
@@ -674,7 +676,7 @@ async function carregarProtocolo() {
                     </td>
                     <td style="padding:8px 12px">${transp}</td>
                     <td style="padding:8px 12px;font-family:'Space Mono',monospace;font-weight:700;color:var(--red);font-size:12px">${r.codigo||'—'}</td>
-                    <td style="padding:8px 12px;font-weight:600;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.descricao||''}">${r.descricao||'—'}</td>
+                    <td style="padding:8px 12px;font-weight:600;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.descricao||''}">${r.descricao||'—'}${seloTroca(r)}${usuarioAtual?.perfil==='supervisor' ? btnSubstituto(r.codigo, r.quantidade, r.id) : ''}</td>
                     <td style="padding:8px 12px;text-align:center">
                       <span style="background:rgba(87,185,129,.15);color:var(--green);border-radius:8px;padding:2px 10px;font-weight:800;font-size:13px">${r.quantidade||0}</span>
                     </td>
@@ -736,14 +738,14 @@ function exportarProtocolo() {
   const linhas = naAba ? _protocoloRowsHist : _protocoloRows;
   if (!linhas.length) { toast('Nenhum item para exportar','aviso'); return; }
   const header = naAba
-    ? ['Código','Descrição','Pedido','Cliente','Separador','Data abertura','Data fechamento','Encerrado por','Endereço','Qtd']
-    : ['Código','Descrição','Pedido','Cliente','Separador','Data','Hora','Endereço','Qtd'];
+    ? ['Código','Descrição','Pedido','Cliente','Separador','Data abertura','Data fechamento','Encerrado por','Endereço','Qtd','Troca','Substituto']
+    : ['Código','Descrição','Pedido','Cliente','Separador','Data','Hora','Endereço','Qtd','Troca','Substituto'];
   const csvRows = [header, ...linhas.map(r => naAba ? [
     r.codigo||'', r.descricao||'', r.numero_pedido||r.pedido_id||'', r.cliente||'',
-    r.separador_nome||'', fmtData(r.data_aviso), fmtData(r.data_fechamento), r.quem_guardou||'', r.endereco||'', r.quantidade||0
+    r.separador_nome||'', fmtData(r.data_aviso), fmtData(r.data_fechamento), r.quem_guardou||'', r.endereco||'', r.quantidade||0, TROCA_ROTULO[r.troca_status]?.texto||'', r.troca_codigo||''
   ] : [
     r.codigo||'', r.descricao||'', r.numero_pedido||r.pedido_id||'', r.cliente||'',
-    r.separador_nome||'', fmtData(r.data_aviso), r.hora_aviso||'', r.endereco||'', r.quantidade||0
+    r.separador_nome||'', fmtData(r.data_aviso), r.hora_aviso||'', r.endereco||'', r.quantidade||0, TROCA_ROTULO[r.troca_status]?.texto||'', r.troca_codigo||''
   ])];
   const csv = csvRows.map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
   const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8;'});

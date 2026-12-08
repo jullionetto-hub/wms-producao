@@ -12,9 +12,10 @@ router.get('/protocolo/historico', requerAuth, async (req,res) => {
     // que o aviso foi aberto — senão um item aberto há dias e fechado hoje não
     // aparecia no filtro "hoje". Itens antigos sem data_fechamento (fechados
     // antes dessa coluna existir) caem de volta pra data_aviso como aproximação.
-    let sql = `SELECT a.*, COALESCE(p.numero_pedido, a.numero_pedido) as numero_pedido, COALESCE(p.cliente,'') as cliente, COALESCE(p.transportadora,'') as transportadora
+    let sql = `SELECT a.*, COALESCE(p.numero_pedido, a.numero_pedido) as numero_pedido, COALESCE(p.cliente,'') as cliente, COALESCE(p.transportadora,'') as transportadora, s.status AS troca_status, s.codigo_substituto AS troca_codigo
                FROM avisos_repositor a
                LEFT JOIN pedidos p ON a.pedido_id = p.id
+               LEFT JOIN substituicoes s ON s.aviso_id = a.id
                WHERE a.status = 'protocolado'`;
     const params = [];
     const dataRef = `COALESCE(NULLIF(a.data_fechamento,''), a.data_aviso)`;
@@ -28,7 +29,7 @@ router.get('/protocolo/historico', requerAuth, async (req,res) => {
 router.get('/protocolo', requerAuth, async (req,res) => {
   try {
     const { data, data_ini, data_fim } = req.query as Record<string, string>;
-    let sql = `SELECT a.*, COALESCE(p.numero_pedido, a.numero_pedido) as numero_pedido, COALESCE(p.cliente,'') as cliente, COALESCE(p.transportadora,'') as transportadora FROM avisos_repositor a LEFT JOIN pedidos p ON a.pedido_id=p.id WHERE a.status='protocolo'`;
+    let sql = `SELECT a.*, COALESCE(p.numero_pedido, a.numero_pedido) as numero_pedido, COALESCE(p.cliente,'') as cliente, COALESCE(p.transportadora,'') as transportadora, s.status AS troca_status, s.codigo_substituto AS troca_codigo FROM avisos_repositor a LEFT JOIN pedidos p ON a.pedido_id=p.id LEFT JOIN substituicoes s ON s.aviso_id = a.id WHERE a.status='protocolo'`;
     const params = [];
     // suporta filtro legado (data única) e novo (data_ini/data_fim)
     if (data)     { params.push(data);     sql += ` AND a.data_aviso=$${params.length}`; }

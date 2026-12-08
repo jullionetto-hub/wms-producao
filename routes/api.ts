@@ -28,5 +28,6 @@ router.use(require('./permissoes'));
 router.use(require('./matriz'));
 router.use(require('./absenteismo'));
 router.use(require('./lideranca'));
+router.use(require('./substituicao'));
 
 module.exports = router;

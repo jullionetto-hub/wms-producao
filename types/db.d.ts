@@ -601,6 +601,21 @@ export interface Tabelas {
     ip: string | null;
     ultimo_ping: Date;
   };
+  substituicoes: {
+    id: number;
+    aviso_id: number;
+    numero_pedido: string;
+    codigo_original: string;
+    codigo_substituto: string;
+    nome_substituto: string;
+    quantidade: number;
+    preco_original: string;
+    preco_substituto: string;
+    status: string;
+    registrado_por: string;
+    criado_em: Date;
+    atualizado_em: Date;
+  };
   usuarios: {
     id: number;
     nome: string;
