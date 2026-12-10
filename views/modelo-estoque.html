@@ -708,7 +708,8 @@ reconstruirItens();
 /* caixas pretas empilhadas sobre o tablado (estoque de reserva) + etiquetas */
 const crateRecs = [], labelList = [], modFaces = {};
 racks.forEach((rk, ri) => rk.mods.forEach((m, mi) => {
-  const nC = m.curto ? 1 : 4, step = m.L / nC;
+  // módulo curto: tantas colunas de caixas quanto couberem (≈0,48 m cada); os de 3+ colunas (ruas U, V, W) entram na numeração VERT
+  const nC = m.curto ? Math.max(1, Math.floor(m.L / .48)) : 4, step = m.L / nC;
   [-1, 1].forEach(side => {
     const corr = side < 0 ? rk.neg : rk.pos, mf = { corr, ri, mi, side, curto:!!m.curto, nC, recs:[] };
     for (let i = 0; i < nC; i++) for (let k = 0; k < 6; k++) {
@@ -723,7 +724,7 @@ racks.forEach((rk, ri) => rk.mods.forEach((m, mi) => {
 }));
 // VERT-<rua><NN>-CX<MM>: NN = módulo da rua (bloco sul primeiro, oeste→leste, sul→norte); CX sobe a coluna e segue para a próxima
 Object.keys(modFaces).forEach(corr => {
-  const arr = modFaces[corr].filter(mf => !mf.curto).sort((a, b) => { const ra = racks[a.ri], rb = racks[b.ri], la = ladoDaRua(ra, a.side < 0 ? 0 : 1), lb = ladoDaRua(rb, b.side < 0 ? 0 : 1);
+  const arr = modFaces[corr].filter(mf => !mf.curto || mf.nC >= 3).sort((a, b) => { const ra = racks[a.ri], rb = racks[b.ri], la = ladoDaRua(ra, a.side < 0 ? 0 : 1), lb = ladoDaRua(rb, b.side < 0 ? 0 : 1);
     return (la - lb) || (ordBloco(ra, la) - ordBloco(rb, lb)) || sentido(ra, la) * (ra.mods[a.mi].a - rb.mods[b.mi].a); });
   arr.forEach((mf, n) => mf.recs.forEach(r => {
     const col = sentido(racks[mf.ri], ladoDaRua(racks[mf.ri], mf.side < 0 ? 0 : 1)) < 0 ? mf.nC - 1 - r.i : r.i;
