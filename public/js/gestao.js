@@ -300,16 +300,16 @@ function _absnRenderTabela() {
       <div style="overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px">
         <table style="width:100%;border-collapse:collapse;font-size:12.5px">
           <thead><tr style="background:var(--surface2)">
-            <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">COLABORADOR</th>
-            <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">SETOR</th>
-            <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">ENTRADAS ATRASADAS</th>
-            <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">ALMOÇO ATRASADO</th>
-            <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">PAUSA ATRASADA</th>
-            <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">TOTAL ATRASOS</th>
-            <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">BANCO DE HORAS</th>
-            <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">ATESTADOS</th>
-            <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">FALTAS</th>
-            <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">DECL. HORAS</th>
+            <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">COLABORADOR</th>
+            <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">SETOR</th>
+            <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">ENTRADAS ATRASADAS</th>
+            <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">ALMOÇO ATRASADO</th>
+            <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">PAUSA ATRASADA</th>
+            <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">TOTAL ATRASOS</th>
+            <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">BANCO DE HORAS</th>
+            <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">ATESTADOS</th>
+            <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">FALTAS</th>
+            <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">DECL. HORAS</th>
             <th style="padding:8px 12px"></th>
           </tr></thead>
           <tbody>${linhas.map(r => `
@@ -454,11 +454,11 @@ function absnAbrirDetalhe(colaboradorId) {
       <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:12px">
         <thead><tr style="background:var(--surface2)">
-          <th style="padding:6px 10px;text-align:left;font-size:10px;color:var(--text3)">DATA</th>
-          <th style="padding:6px 10px;text-align:left;font-size:10px;color:var(--text3)">STATUS</th>
-          <th style="padding:6px 10px;text-align:center;font-size:10px;color:var(--text3)">ENTRADA</th>
-          <th style="padding:6px 10px;text-align:center;font-size:10px;color:var(--text3)">VOLTA ALMOÇO</th>
-          <th style="padding:6px 10px;text-align:center;font-size:10px;color:var(--text3)">VOLTA PAUSA</th>
+          <th style="padding:6px 10px;text-align:left;font-size:11px;color:var(--text3)">DATA</th>
+          <th style="padding:6px 10px;text-align:left;font-size:11px;color:var(--text3)">STATUS</th>
+          <th style="padding:6px 10px;text-align:center;font-size:11px;color:var(--text3)">ENTRADA</th>
+          <th style="padding:6px 10px;text-align:center;font-size:11px;color:var(--text3)">VOLTA ALMOÇO</th>
+          <th style="padding:6px 10px;text-align:center;font-size:11px;color:var(--text3)">VOLTA PAUSA</th>
         </tr></thead>
         <tbody>${r.dias.map(d => `
           <tr style="border-top:1px solid var(--border)">

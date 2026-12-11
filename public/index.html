@@ -26,7 +26,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2/tabler-icons.min.css">
   </noscript>
-  <link rel="stylesheet" href="/css/app.css?v=31">
+  <link rel="stylesheet" href="/css/app.css?v=32">
   <style>
     /* ── Etiquetas de pedido (Zebra ZD-220, 104 x 50,8mm) ────────────────
        Se a etiqueta física sair maior/menor, ajustar só o @page e .etiqueta abaixo. */
@@ -199,8 +199,16 @@
     </div>
     <div class="hdir">
       <button onclick="abrirCommandPalette()" class="btn btn-outline btn-sm" style="margin-right:6px" title="Busca rápida (Ctrl+K)"><i class="ti ti-search" aria-hidden="true"></i> Ctrl+K</button>
-      <div class="uinfo"><b id="hdr-nome">—</b><small id="hdr-perfil">—</small></div>
-      <button id="btn-senha-hdr" onclick="abrirRedefinirSenha()" class="btn btn-outline btn-sm" style="margin-right:6px">Senha</button><button class="btn-sair" onclick="sair()">Sair</button>
+      <div class="umenu">
+        <button class="umenu-btn" id="umenu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="umenu-drop" onclick="toggleUserMenu(event)">
+          <span class="uinfo"><b id="hdr-nome">—</b><small id="hdr-perfil">—</small></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="umenu-drop" id="umenu-drop" role="menu" hidden>
+          <button role="menuitem" id="btn-senha-hdr" onclick="fecharUserMenu();abrirRedefinirSenha()"><i class="ti ti-key" aria-hidden="true"></i> Alterar senha</button>
+          <button role="menuitem" class="umenu-sair" onclick="sair()"><i class="ti ti-logout" aria-hidden="true"></i> Sair</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -225,13 +233,23 @@
       <!-- DASHBOARD -->
       <div class="pagina" id="pag-dashboard">
         <div class="pg-title" style="justify-content:space-between">
-          <span>Dashboard <span style="font-size:12px;color:var(--text3);font-weight:400;font-family:var(--font-sans)" id="dash-ultima-atualizacao"></span></span>
-          <button id="btn-modo-tv" onclick="toggleModoTV()" class="btn btn-outline btn-sm">Modo TV</button>
+          <span>Dashboard <span style="font-size:13px;color:var(--text3);font-weight:400;font-family:var(--font-sans)" id="dash-ultima-atualizacao"></span></span>
+          <span style="display:flex;gap:8px">
+            <button onclick="exportarDashboardExcel()" class="btn btn-outline btn-sm" id="btn-dash-excel"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
+            <button id="btn-modo-tv" onclick="toggleModoTV()" class="btn btn-outline btn-sm">Modo TV</button>
+          </span>
         </div>
-        <div class="card" id="dash-filtros-card" style="margin-bottom:14px">
-          <div class="card-hd">Filtros
-            <button onclick="exportarDashboardExcel()" class="excel-btn">Excel</button>
+
+        <!-- Alertas e Gargalos — no topo: é o que pede ação -->
+        <section aria-label="Alertas e gargalos da operação" style="margin-bottom:14px">
+          <div id="dash-gargalo"></div>
+          <div class="card" id="dash-alertas-card">
+            <div class="card-hd" id="dash-alertas-hd">Pedidos acima do SLA</div>
+            <div id="dash-alertas" style="padding:4px 0"></div>
           </div>
+        </section>
+
+        <div class="card" id="dash-filtros-card" style="margin-bottom:14px">
           <div class="filter-toolbar">
             <div class="filter-grp">
               <span class="filter-lbl">Turno</span>
@@ -245,39 +263,33 @@
             <div class="filter-grp">
               <span class="filter-lbl">Período</span>
               <div class="date-range">
-                <input type="date" id="filtro-data-ini"/>
+                <label class="sr-only" for="filtro-data-ini">Data inicial</label>
+                <input type="date" id="filtro-data-ini" onchange="carregarDashboard()"/>
                 <span class="date-range-sep"><i class="ti ti-arrow-right" aria-hidden="true"></i></span>
-                <input type="date" id="filtro-data-fim"/>
+                <label class="sr-only" for="filtro-data-fim">Data final</label>
+                <input type="date" id="filtro-data-fim" onchange="carregarDashboard()"/>
               </div>
             </div>
             <div class="filter-actions">
-              <button class="btn btn-primary btn-sm" onclick="carregarDashboard()">Filtrar</button>
-              <button class="btn-icon-outline" title="Limpar filtros" onclick="document.getElementById('filtro-data-ini').value='';document.getElementById('filtro-data-fim').value='';carregarDashboard()"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+              <span style="font-size:12px;color:var(--text3)">Filtros aplicam na hora</span>
+              <button class="btn-icon-outline" title="Voltar para hoje" aria-label="Voltar para hoje" onclick="document.getElementById('filtro-data-ini').value='';document.getElementById('filtro-data-fim').value='';carregarDashboard()"><i class="ti ti-refresh" aria-hidden="true"></i></button>
             </div>
           </div>
         </div>
 
-        <!-- Pipeline Cards — 4 etapas do processo -->
+        <!-- Pipeline Cards — fluxo Separação → Checkout → Embalagem, Reposição em apoio -->
+        <div class="dash-legenda">
+          <b>Fluxo do pedido</b><span>Separação → Checkout → Embalagem · Reposição em apoio</span>
+          <span style="flex:1"></span>
+          <span><i style="background:var(--status-concluido)"></i>Concluído</span>
+          <span><i style="background:var(--status-andamento)"></i>Em andamento</span>
+          <span><i style="background:#24242B;outline:1px solid var(--border)"></i>Pendente</span>
+        </div>
         <div id="dash-pipeline" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:10px">
           <!-- renderizado por renderDashPipeline() -->
         </div>
-        <div id="op-previsao" style="margin-bottom:14px;padding:8px 14px;background:var(--surface2);border-radius:10px;font-size:12px;color:var(--text2);display:none">
-          ⏱ <span id="op-previsao-txt"></span>
-        </div>
-
-        <!-- Alertas e Gargalos da Operação -->
-        <div class="card" style="margin-bottom:14px">
-          <div class="card-hd">Alertas e Gargalos da Operação</div>
-          <div id="dash-alertas" style="padding:4px 0"></div>
-        </div>
-
-        <!-- ABAS DO DASHBOARD -->
-        <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px">
-          <button id="dtab-btn-operacao" onclick="mudarDashTab('operacao')"
-            style="padding:10px 18px;border:none;background:transparent;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.3px;cursor:pointer;border-bottom:2px solid var(--accent);margin-bottom:-2px;font-family:var(--font-sans)">
-            Operação
-          </button>
-
+        <div id="op-previsao" class="dash-previsao">
+          <span id="op-previsao-txt"></span>
         </div>
 
         <!-- ABA 0: OPERAÇÃO (tempo real) -->
@@ -291,21 +303,8 @@
             </div>
           </div>
 
-          <!-- Gráficos operacionais -->
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:2px">
-            <div class="card">
-              <div class="card-hd">Status dos pedidos — hoje <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="carregarGraficoPizzaStatus()">↺</button></div>
-              <div style="padding:12px;display:flex;align-items:center;justify-content:center;min-height:200px">
-                <canvas id="grafico-pizza-status" style="max-height:200px"></canvas>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-hd">Situação da reposição <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="carregarGraficoPizzaReposicao()">↺</button></div>
-              <div style="padding:12px;display:flex;align-items:center;justify-content:center;min-height:200px">
-                <canvas id="grafico-pizza-reposicao" style="max-height:200px"></canvas>
-              </div>
-            </div>
-          </div>
+          <!-- Gráficos operacionais (as pizzas de status/reposição saíram:
+               repetiam os números dos cards do pipeline) -->
           <div class="card" style="margin-top:14px">
             <div class="card-hd">Produção por hora <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="carregarGraficoBarrasHoras()">↺</button></div>
             <div style="padding:12px;min-height:180px">
@@ -355,7 +354,7 @@
             <div class="card-hd">Mapa do estoque
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                 <div class="fg">
-                  <label style="font-size:9px;letter-spacing:1px">PEDIDO</label>
+                  <label style="font-size:11px;letter-spacing:1px">PEDIDO</label>
                   <select id="mapa-filtro-pedido" class="sel-sm" onchange="carregarMapaEstoque()" style="min-width:160px">
                     <option value="">Todos os pedidos de hoje</option>
                   </select>
@@ -382,7 +381,7 @@
               </div>
               <!-- Legenda — Mapa Vivo (estado real da rua, sobrepõe a cor de dificuldade) -->
               <div style="display:flex;gap:16px;margin-bottom:14px;font-size:11px;color:var(--text2);flex-wrap:wrap;align-items:center">
-                <span style="font-size:9px;letter-spacing:1px;color:var(--text3)">MAPA VIVO (clique numa rua p/ detalhes):</span>
+                <span style="font-size:11px;letter-spacing:1px;color:var(--text3)">MAPA VIVO (clique numa rua p/ detalhes):</span>
                 <span style="display:flex;align-items:center;gap:5px">
                   <span style="width:10px;height:10px;border-radius:3px;background:var(--red);display:inline-block"></span>Ruptura
                 </span>
@@ -442,7 +441,7 @@
           <div class="card-hd">Simulador de Capacidade — "E se eu adicionar/remover pessoas agora?"</div>
           <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding:4px 0 12px">
             <div class="fg">
-              <label style="font-size:9px;letter-spacing:1px">PROCESSO</label>
+              <label style="font-size:11px;letter-spacing:1px">PROCESSO</label>
               <select id="sim-processo" class="sel-sm" onchange="carregarSimulador()">
                 <option value="separacao">Separação</option>
                 <option value="checkout">Checkout</option>
@@ -450,7 +449,7 @@
               </select>
             </div>
             <div class="fg">
-              <label style="font-size:9px;letter-spacing:1px">PESSOAS (+/-)</label>
+              <label style="font-size:11px;letter-spacing:1px">PESSOAS (+/-)</label>
               <input type="number" id="sim-delta" value="0" step="1" style="width:90px;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px" oninput="carregarSimulador()"/>
             </div>
           </div>
@@ -471,36 +470,29 @@
       <div class="pagina" id="pag-pedidos">
         <div class="pg-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           Pedidos
-          <div style="display:flex;gap:8px;align-items:center">
-            <button onclick="abrirConfigMetas()" class="btn btn-outline btn-sm" title="Configurar metas de performance">Metas</button>
-            <button onclick="confirmarZerarDados()" class="btn btn-outline btn-sm">Zerar Dados de Teste</button>
-          </div>
-        </div>
-
-
-
-
-        <!-- Painel de pedidos bloqueados: removido da tela Pedidos — ver tela Liberação -->
-        <div class="card">
-          <div class="card-hd">Filtros
-            <div style="display:flex;gap:8px;position:relative">
-              <button class="btn btn-outline btn-sm" onclick="carregarPedidos()">Atualizar</button>
-              <button class="btn btn-outline btn-sm" onclick="abrirModalImportar()">Importar</button>
-              <button class="btn btn-outline btn-sm" onclick="abrirModalDistribuicao()">Distribuir</button>
-              <button class="btn btn-outline btn-sm" onclick="imprimirEtiquetas()">Imprimir etiquetas</button>
-              <button class="btn btn-outline btn-sm" onclick="exportarExcel('pedidos')">Excel</button>
-              <div style="position:relative">
-                <button class="btn btn-outline btn-sm" onclick="toggleMenuPedidosMais(event)">Mais ações <i class="ti ti-chevron-down" aria-hidden="true"></i></button>
-                <div id="menu-pedidos-mais" class="mais-acoes-drop">
-                  <button onclick="fecharMenuPedidosMais();limparPedidosVazios()">Limpar vazios</button>
-                  <button onclick="fecharMenuPedidosMais();recalcularTempoEstimado()">Recalcular tempo</button>
-                  <button onclick="fecharMenuPedidosMais();marcarEmbaladoLote()">Marcar embalado</button>
-                  <div class="mais-acoes-sep"></div>
-                  <button class="perigo" onclick="fecharMenuPedidosMais();excluirPedidosPendentes()">Excluir pendentes</button>
-                </div>
+          <!-- Ações do dia a dia à vista; raras e destrutivas em "Mais ações" -->
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="abrirModalImportar()"><i class="ti ti-file-import" aria-hidden="true"></i> Importar</button>
+            <button class="btn btn-primary btn-sm" onclick="abrirModalDistribuicao()"><i class="ti ti-users" aria-hidden="true"></i> Distribuir</button>
+            <button class="btn btn-outline btn-sm" onclick="imprimirEtiquetas()"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir etiquetas</button>
+            <button class="btn btn-outline btn-sm" onclick="exportarExcel('pedidos')"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
+            <div style="position:relative">
+              <button class="btn btn-outline btn-sm" onclick="toggleMenuPedidosMais(event)" aria-haspopup="menu">Mais ações <i class="ti ti-chevron-down" aria-hidden="true"></i></button>
+              <div id="menu-pedidos-mais" class="mais-acoes-drop">
+                <button onclick="fecharMenuPedidosMais();abrirConfigMetas()">Metas de performance</button>
+                <button onclick="fecharMenuPedidosMais();recalcularTempoEstimado()">Recalcular tempo</button>
+                <button onclick="fecharMenuPedidosMais();marcarEmbaladoLote()">Marcar embalado</button>
+                <button onclick="fecharMenuPedidosMais();limparPedidosVazios()">Limpar vazios</button>
+                <div class="mais-acoes-sep"></div>
+                <button class="perigo" onclick="fecharMenuPedidosMais();excluirPedidosPendentes()">Excluir pendentes</button>
+                <button class="perigo" onclick="fecharMenuPedidosMais();confirmarZerarDados()">Zerar dados de teste</button>
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Painel de pedidos bloqueados: removido da tela Pedidos — ver tela Liberação -->
+        <div class="card">
           <div class="filter-toolbar">
             <div class="filter-grp">
               <span class="filter-lbl">Período</span>
@@ -638,7 +630,7 @@
                   <span id="usr-count" style="font-size:11px;color:var(--text3);font-weight:500"></span>
                   <button class="btn btn-outline btn-sm" onclick="carregarUsuarios()" title="Recarregar" style="margin-left:auto;padding:3px 8px">↺</button>
                   <button class="btn btn-outline btn-sm" style="padding:3px 10px;font-size:11px" onclick="vincularTodosSeparadores()" title="Corrigir vínculos quebrados">Corrigir vínculos</button>
-                  <button class="excel-btn" onclick="exportarUsuariosExcel()" title="Exporta login + senha inicial de quem ainda não trocou a senha">Excel</button>
+                  <button class="excel-btn" onclick="exportarUsuariosExcel()" title="Exporta login + senha inicial de quem ainda não trocou a senha"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
                 </div>
                 <div class="usr-seg">
                   <button id="uf-todos" class="ativo" onclick="filtrarTurnoUsr('todos')">Todos</button>
@@ -695,7 +687,6 @@
         <div class="pg-title">Separação</div>
         <!-- Filtro de data + Contadores (mantidos para carregarContadoresSep()) -->
         <div class="card" style="margin-bottom:14px">
-          <div class="card-hd">Período</div>
           <div class="filter-toolbar" style="margin-bottom:14px">
             <div class="filter-grp">
               <span class="filter-lbl">Período</span>
@@ -717,10 +708,10 @@
         </div>
         <!-- Tabs desktop separação -->
         <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap" id="sep-desk-tabbar">
-          <button class="rel-turno-btn ativo" id="dstab-fila"     onclick="mudarTabSepDesk('fila')">Fila <span id="d-sep-fila-badge" style="display:none;background:var(--accent);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:3px">0</span></button>
+          <button class="rel-turno-btn ativo" id="dstab-fila"     onclick="mudarTabSepDesk('fila')">Fila <span id="d-sep-fila-badge" style="display:none;background:var(--accent);color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:3px">0</span></button>
           <button class="rel-turno-btn"       id="dstab-separar"  onclick="mudarTabSepDesk('separar')">Separar</button>
-          <button class="rel-turno-btn"       id="dstab-avisos"   onclick="mudarTabSepDesk('avisos')">Avisos <span id="d-sep-avisos-badge" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:3px">0</span></button>
-          <button class="rel-turno-btn"       id="dstab-aguardando" onclick="mudarTabSepDesk('aguardando')">Aguard. <span id="d-sep-aguard-badge" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:3px">0</span></button>
+          <button class="rel-turno-btn"       id="dstab-avisos"   onclick="mudarTabSepDesk('avisos')">Avisos <span id="d-sep-avisos-badge" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:3px">0</span></button>
+          <button class="rel-turno-btn"       id="dstab-aguardando" onclick="mudarTabSepDesk('aguardando')">Aguard. <span id="d-sep-aguard-badge" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:3px">0</span></button>
         </div>
 
         <!-- Tab FILA -->
@@ -820,7 +811,6 @@
 
         <!-- Filtro de data -->
         <div class="card" style="margin-bottom:14px">
-          <div class="card-hd">Filtros</div>
           <div class="filter-toolbar">
             <div class="filter-grp">
               <span class="filter-lbl">Período</span>
@@ -848,16 +838,16 @@
         <!-- Abas -->
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
           <button id="d-rtab-separar" onclick="mudarTabRepDesk('separar')" class="rel-turno-btn ativo" data-t="separar">
-            Separar <span id="d-rtab-separar-badge" style="display:none;background:#ef4444;color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:4px">0</span>
+            Separar <span id="d-rtab-separar-badge" style="display:none;background:#ef4444;color:#fff;border-radius:20px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px">0</span>
           </button>
           <button id="d-rtab-separado" onclick="mudarTabRepDesk('separado')" class="rel-turno-btn" data-t="separado">
-            Separado <span id="d-rtab-separado-badge" style="display:none;background:#3b82f6;color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:4px">0</span>
+            Separado <span id="d-rtab-separado-badge" style="display:none;background:#3b82f6;color:#fff;border-radius:20px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px">0</span>
           </button>
           <button id="d-rtab-subiu" onclick="mudarTabRepDesk('subiu')" class="rel-turno-btn" data-t="subiu">
-            Subiu <span id="d-rtab-subiu-badge" style="display:none;background:var(--info);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:4px">0</span>
+            Subiu <span id="d-rtab-subiu-badge" style="display:none;background:var(--info);color:#fff;border-radius:20px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px">0</span>
           </button>
           <button id="d-rtab-protocolo" onclick="mudarTabRepDesk('protocolo')" class="rel-turno-btn" data-t="protocolo">
-            Busca Final <span id="d-rtab-protocolo-badge" style="display:none;background:#6b7280;color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:4px">0</span>
+            Busca Final <span id="d-rtab-protocolo-badge" style="display:none;background:#6b7280;color:#fff;border-radius:20px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px">0</span>
           </button>
           <button id="d-rtab-stats" onclick="mudarTabRepDesk('stats')" class="rel-turno-btn" data-t="stats">Indicadores</button>
           <button id="d-rtab-ranking" onclick="mudarTabRepDesk('ranking')" class="rel-turno-btn" data-t="ranking">Ranking</button>
@@ -927,7 +917,7 @@
                 <div class="filter-actions">
                   <button class="btn btn-primary btn-sm" onclick="carregarEstatisticasRep()">Filtrar</button>
                   <button class="btn-icon-outline" title="Limpar filtros" onclick="carregarEstatisticasRep()"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-                  <button class="excel-btn" onclick="exportarIndicadoresExcel()">Excel</button>
+                  <button class="excel-btn" onclick="exportarIndicadoresExcel()"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
                   <button class="excel-btn" onclick="exportarTentativasExcel()" title="Exportar análise de tentativas de busca por turno">Tentativas</button>
                 </div>
               </div>
@@ -953,7 +943,7 @@
                 </div>
                 <div class="filter-actions">
                   <button class="btn btn-primary btn-sm" onclick="carregarRankingProdutos()">Filtrar</button>
-                  <button class="excel-btn" onclick="exportarRankingExcel()">Excel</button>
+                  <button class="excel-btn" onclick="exportarRankingExcel()"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
                 </div>
               </div>
             </div>
@@ -1010,7 +1000,6 @@
 
         <!-- Filtros de data -->
         <div class="card" style="margin-bottom:14px">
-          <div class="card-hd">Filtros</div>
           <div class="filter-toolbar">
             <div class="filter-grp">
               <span class="filter-lbl">Período</span>
@@ -1199,7 +1188,7 @@
               <!-- total numérico permanece no DOM (oculto) pra nao quebrar o JS que ja preenche esse id -->
               <div id="diario-sep-total" style="display:none">0</div>
               <div class="diario-obs" style="margin-top:6px">
-                <div style="font-size:10px;font-weight:600;color:var(--text3);margin-bottom:3px;letter-spacing:.2px">Observações</div>
+                <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;letter-spacing:.2px">Observações</div>
                 <textarea id="diario-obs-sep" placeholder="Ocorrências na separação..." style="width:100%;min-height:56px;border:1px solid var(--border);border-radius:6px;padding:7px;font-size:12px;font-family:inherit;background:var(--surface2);color:var(--text);resize:vertical;box-sizing:border-box"></textarea>
               </div>
             </div>
@@ -1226,7 +1215,7 @@
               </div>
               <div id="diario-ck-total" style="display:none">0</div>
               <div class="diario-obs" style="margin-top:6px">
-                <div style="font-size:10px;font-weight:600;color:var(--text3);margin-bottom:3px;letter-spacing:.2px">Observações</div>
+                <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;letter-spacing:.2px">Observações</div>
                 <textarea id="diario-obs-ck" placeholder="Ocorrências no checkout..." style="width:100%;min-height:56px;border:1px solid var(--border);border-radius:6px;padding:7px;font-size:12px;font-family:inherit;background:var(--surface2);color:var(--text);resize:vertical;box-sizing:border-box"></textarea>
               </div>
             </div>
@@ -1257,7 +1246,7 @@
               </div>
               <div id="diario-emb-total" style="display:none">0</div>
               <div class="diario-obs" style="margin-top:6px">
-                <div style="font-size:10px;font-weight:600;color:var(--text3);margin-bottom:3px;letter-spacing:.2px">Observações</div>
+                <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;letter-spacing:.2px">Observações</div>
                 <textarea id="diario-obs-emb" placeholder="Ocorrências na embalagem..." style="width:100%;min-height:56px;border:1px solid var(--border);border-radius:6px;padding:7px;font-size:12px;font-family:inherit;background:var(--surface2);color:var(--text);resize:vertical;box-sizing:border-box"></textarea>
               </div>
             </div>
@@ -1288,7 +1277,7 @@
               </div>
               <div id="diario-rep-total" style="display:none">0</div>
               <div class="diario-obs" style="margin-top:6px">
-                <div style="font-size:10px;font-weight:600;color:var(--text3);margin-bottom:3px;letter-spacing:.2px">Observações</div>
+                <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:3px;letter-spacing:.2px">Observações</div>
                 <textarea id="diario-obs-rep" placeholder="Ocorrências na reposição..." style="width:100%;min-height:56px;border:1px solid var(--border);border-radius:6px;padding:7px;font-size:12px;font-family:inherit;background:var(--surface2);color:var(--text);resize:vertical;box-sizing:border-box"></textarea>
               </div>
             </div>
@@ -1345,7 +1334,7 @@
               <div style="font-size:12px;color:var(--text3)" id="modal-val-subtitulo">Turno anterior</div>
             </div>
             <div style="text-align:right">
-              <div style="font-size:10px;color:var(--text3);text-transform:uppercase">Prazo restante</div>
+              <div style="font-size:11px;color:var(--text3);text-transform:uppercase">Prazo restante</div>
               <div id="modal-val-timer" style="font-size:18px;font-weight:800;color:#ef4444">--:--</div>
             </div>
           </div>
@@ -1363,7 +1352,7 @@
           <!-- Score preview + botão -->
           <div class="dm-sec dm-rodape" style="padding:16px 22px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px">
             <div style="flex:1">
-              <div style="font-size:10px;color:var(--text3);text-transform:uppercase">Nota calculada</div>
+              <div style="font-size:11px;color:var(--text3);text-transform:uppercase">Nota calculada</div>
               <div id="modal-val-score" style="font-size:32px;font-weight:900;color:#16a34a">100</div>
             </div>
             <div class="dm-botoes" style="display:flex;gap:8px">
@@ -1397,12 +1386,12 @@
             <div class="card-hd">Recebimento</div>
             <div style="display:flex;gap:10px">
               <div style="flex:1">
-                <label style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:4px">Quem recebeu</label>
+                <label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:4px">Quem recebeu</label>
                 <input id="ck-recebeu" type="text" placeholder="Nome do colaborador" oninput="ckSaveField('recebeu')"
                   style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface2);color:var(--text);box-sizing:border-box">
               </div>
               <div style="width:104px">
-                <label style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:4px">Horário</label>
+                <label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:4px">Horário</label>
                 <input id="ck-hora" type="time" oninput="ckSaveField('hora')"
                   style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface2);color:var(--text);box-sizing:border-box">
               </div>
@@ -1422,7 +1411,7 @@
 
           <!-- obs + ações -->
           <div class="card" style="margin-bottom:12px">
-            <label style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:6px">Observações</label>
+            <label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:6px">Observações</label>
             <textarea id="ck-obs" rows="3" placeholder="Descreva avarias, problemas ou ocorrências encontradas..." oninput="ckSaveField('obs')"
               style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;background:var(--surface2);color:var(--text);resize:vertical;box-sizing:border-box;margin-bottom:10px"></textarea>
             <div style="display:flex;gap:8px">
@@ -1508,12 +1497,12 @@
           <div style="padding:18px 20px;display:flex;flex-direction:column;gap:10px">
             <div style="display:flex;gap:10px">
               <div style="flex:1">
-                <label style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:4px">Quem estava operando</label>
+                <label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:4px">Quem estava operando</label>
                 <input id="mcc-operador" type="text" placeholder="Nome do colaborador"
                   style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface2);color:var(--text);box-sizing:border-box">
               </div>
               <div style="width:120px">
-                <label style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:4px">Turno</label>
+                <label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;display:block;margin-bottom:4px">Turno</label>
                 <select id="mcc-turno" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface2);color:var(--text);box-sizing:border-box">
                   <option value="">—</option>
                   <option value="Manha">Manhã</option>
@@ -1551,7 +1540,7 @@
               </div>
             </div>
             <div>
-              <div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:4px;letter-spacing:.2px">OBSERVAÇÕES</div>
+              <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:4px;letter-spacing:.2px">OBSERVAÇÕES</div>
               <textarea id="mcc-obs" placeholder="Detalhes, o que precisa ser resolvido..." style="width:100%;min-height:64px;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;font-family:inherit;background:var(--surface2);color:var(--text);resize:vertical;box-sizing:border-box"></textarea>
             </div>
             <div id="mcc-historico" style="margin-top:4px"></div>
@@ -1570,7 +1559,7 @@
         <!-- Contadores + Filtros -->
         <div class="card" style="margin-bottom:14px">
           <div class="card-hd">Período
-            <button onclick="exportarEmbalagemExcel()" class="excel-btn">Excel</button>
+            <button onclick="exportarEmbalagemExcel()" class="excel-btn"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
           </div>
           <div class="filter-toolbar" style="margin-bottom:14px">
             <div class="filter-grp">
@@ -1594,7 +1583,7 @@
 
         <!-- Tabs desktop embalagem -->
         <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap" id="emb-desk-tabbar">
-          <button class="rel-turno-btn ativo" id="dembtab-fila"      onclick="mudarTabEmbDesk('fila')">Fila <span id="d-emb-fila-badge" style="display:none;background:var(--accent);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:3px">0</span></button>
+          <button class="rel-turno-btn ativo" id="dembtab-fila"      onclick="mudarTabEmbDesk('fila')">Fila <span id="d-emb-fila-badge" style="display:none;background:var(--accent);color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:3px">0</span></button>
           <button class="rel-turno-btn"       id="dembtab-embalar"   onclick="mudarTabEmbDesk('embalar')">Embalar</button>
           <button class="rel-turno-btn"       id="dembtab-embalados" onclick="mudarTabEmbDesk('embalados')">Embalados</button>
         </div>
@@ -1672,7 +1661,6 @@
         <div class="pg-title">Checkout</div>
         <!-- Contadores + filtro de período (mantidos para carregarContadoresCk()) -->
         <div class="card" style="margin-bottom:14px">
-          <div class="card-hd">Período</div>
           <div class="filter-toolbar" style="margin-bottom:14px">
             <div class="filter-grp">
               <span class="filter-lbl">Período</span>
@@ -1694,9 +1682,9 @@
         </div>
         <!-- Tabs desktop checkout (3 tabs — fila unificada com scan) -->
         <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap" id="ck-desk-tabbar">
-          <button class="rel-turno-btn ativo" id="dcktab-fila"      onclick="mudarTabCkDesk('fila')">Fila <span id="d-cktab-fila-badge" style="display:none;background:var(--accent);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:3px">0</span></button>
-          <button class="rel-turno-btn"        id="dcktab-feitos"    onclick="mudarTabCkDesk('feitos')">Feitos <span id="d-ck-feitos-cnt" style="display:none;background:#10b981;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:3px">0</span></button>
-          <button class="rel-turno-btn" id="dcktab-aguardando" onclick="mudarTabCkDesk('aguardando')">Itens pendentes <span id="d-cktab-aguardando-badge" style="display:none;background:var(--orange);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:3px">0</span></button>
+          <button class="rel-turno-btn ativo" id="dcktab-fila"      onclick="mudarTabCkDesk('fila')">Fila <span id="d-cktab-fila-badge" style="display:none;background:var(--accent);color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:3px">0</span></button>
+          <button class="rel-turno-btn"        id="dcktab-feitos"    onclick="mudarTabCkDesk('feitos')">Feitos <span id="d-ck-feitos-cnt" style="display:none;background:#10b981;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:3px">0</span></button>
+          <button class="rel-turno-btn" id="dcktab-aguardando" onclick="mudarTabCkDesk('aguardando')">Itens pendentes <span id="d-cktab-aguardando-badge" style="display:none;background:var(--orange);color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:3px">0</span></button>
         </div>
 
         <!-- Tab FILA (unificada com scan) -->
@@ -1768,7 +1756,7 @@
           <div class="card-hd">Filtro de período
             <div style="display:flex;gap:8px">
               <button class="btn btn-outline btn-sm" onclick="carregarStatsRepositor()">↺</button>
-              <button class="excel-btn" onclick="exportarExcel('stats-repositor')">Excel</button>
+              <button class="excel-btn" onclick="exportarExcel('stats-repositor')"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
             </div>
           </div>
           <div class="filter-toolbar">
@@ -1814,7 +1802,7 @@
           <div class="card-hd">Filtro de período
             <div style="display:flex;gap:8px">
               <button class="btn btn-outline btn-sm" onclick="carregarStatsCheckout()">↺</button>
-              <button class="excel-btn" onclick="exportarExcel('stats-checkout')">Excel</button>
+              <button class="excel-btn" onclick="exportarExcel('stats-checkout')"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
             </div>
           </div>
           <div class="filter-toolbar">
@@ -1866,7 +1854,6 @@
 
         <!-- Barra de filtros -->
         <div class="card" style="margin:0 0 18px 0;border-radius:0 0 var(--r) var(--r);border-left:none;border-right:none">
-          <div class="card-hd">Filtros</div>
           <div class="filter-toolbar">
             <!-- Turno -->
             <div class="filter-grp">
@@ -1890,7 +1877,7 @@
             <!-- Ação + Exports -->
             <div class="filter-actions">
               <button class="btn btn-primary btn-sm" onclick="carregarRelatorioAnalitico()">Gerar Relatório</button>
-              <button onclick="exportarRelAnaliticoExcel()" class="excel-btn" id="btn-rel-excel" style="display:none">Excel</button>
+              <button onclick="exportarRelAnaliticoExcel()" class="excel-btn" id="btn-rel-excel" style="display:none"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
               <button onclick="exportarRelAnaliticoPDF()" class="btn btn-outline btn-sm" id="btn-rel-pdf" style="display:none;color:var(--red);border-color:var(--red)">PDF</button>
             </div>
           </div>
@@ -1904,7 +1891,6 @@
       <div class="pagina" id="pag-auditoria" style="min-height:calc(100vh - 60px)">
         <div class="pg-title">Log de Auditoria</div>
         <div class="card" style="margin-bottom:14px">
-          <div class="card-hd">Filtros</div>
           <div class="filter-toolbar">
             <div class="filter-grp">
               <span class="filter-lbl">Período</span>
@@ -1948,7 +1934,7 @@
                 </tr>
               </thead>
               <tbody id="tbody-auditoria">
-                <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text3)">Selecione um filtro e clique em Filtrar</td></tr>
+                <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text3)">Escolha o período, usuário ou ação acima — a lista atualiza sozinha</td></tr>
               </tbody>
             </table>
           </div>
@@ -1962,7 +1948,7 @@
   <!-- Filtros -->
   <div class="card" style="margin-bottom:14px">
     <div class="card-hd">Filtros
-      <button class="btn btn-outline btn-sm" onclick="exportarProtocolo()" title="Exportar lista em CSV">Excel</button>
+      <button class="btn btn-outline btn-sm" onclick="exportarProtocolo()" title="Exportar lista em CSV"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
     </div>
     <div class="filter-toolbar">
       <div class="filter-grp">
@@ -1988,12 +1974,12 @@
     <button id="proto-tab-btn-aguardando" onclick="mudarProtoTab('aguardando')"
       style="padding:10px 18px;border:none;background:transparent;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.3px;cursor:pointer;border-bottom:2px solid var(--accent);margin-bottom:-2px;font-family:var(--font-sans);display:flex;align-items:center;gap:7px">
       Aguardando
-      <span id="proto-tab-badge-aguardando" style="background:var(--accent);color:#fff;padding:1px 8px;border-radius:20px;font-size:10px;font-weight:700">0</span>
+      <span id="proto-tab-badge-aguardando" style="background:var(--accent);color:#fff;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:700">0</span>
     </button>
     <button id="proto-tab-btn-protocolados" onclick="mudarProtoTab('protocolados')"
       style="padding:10px 18px;border:none;background:transparent;font-size:12px;font-weight:700;color:var(--text3);letter-spacing:.3px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:var(--font-sans);display:flex;align-items:center;gap:7px">
       Protocolados
-      <span id="proto-tab-badge-protocolados" style="background:#059669;color:#fff;padding:1px 8px;border-radius:20px;font-size:10px;font-weight:700">0</span>
+      <span id="proto-tab-badge-protocolados" style="background:#059669;color:#fff;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:700">0</span>
     </button>
   </div>
 
@@ -2320,11 +2306,11 @@
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
                 <button onclick="voltarFilaLote()" style="color:var(--accent);font-size:16px;background:none;border:none;cursor:pointer;padding:0 4px">&#8592;</button>
                 <span style="color:var(--text);font-size:14px;font-weight:600;flex:1">Separação em lote</span>
-                <span id="m-lote-badge" style="background:var(--surface);color:var(--text2);border:1px solid var(--border);font-size:10px;padding:2px 8px;border-radius:5px;font-weight:700;letter-spacing:.3px"></span>
+                <span id="m-lote-badge" style="background:var(--surface);color:var(--text2);border:1px solid var(--border);font-size:11px;padding:2px 8px;border-radius:5px;font-weight:700;letter-spacing:.3px"></span>
               </div>
               <div id="m-lote-stats" style="display:flex;gap:6px;margin-bottom:10px"></div>
               <div onclick="toggleLotePedidos()" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:6px;padding:6px 8px;border-radius:6px;background:var(--surface)">
-                <span style="font-size:10px;font-weight:700;color:var(--text2);letter-spacing:.5px;text-transform:uppercase">Pedidos do lote</span>
+                <span style="font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.5px;text-transform:uppercase">Pedidos do lote</span>
                 <span id="m-lote-chips-chevron" style="font-size:11px;color:var(--text2)">▾</span>
               </div>
               <div id="m-lote-chips" style="display:flex;gap:5px;flex-wrap:wrap"></div>
@@ -2575,21 +2561,22 @@
 
 <script src="/js/atualizar.js?v=1"></script>
 <script src="/js/geometria-estoque.js?v=1"></script>
-<script src="/js/config.js?v=19"></script>
-  <script src="/js/pedidos.js?v=66"></script>
-  <script src="/js/separador.js?v=46"></script>
-  <script src="/js/repositor.js?v=22"></script>
-  <script src="/js/checkout.js?v=15"></script>
+<script src="/js/config.js?v=20"></script>
+  <script src="/js/pedidos.js?v=67"></script>
+  <script src="/js/separador.js?v=47"></script>
+  <script src="/js/repositor.js?v=23"></script>
+  <script src="/js/checkout.js?v=16"></script>
   <script src="/js/substituicao.js?v=4"></script>
-  <script src="/js/dashboard.js?v=41"></script>
-  <script src="/js/entrada-manual.js?v=9"></script>
-  <script src="/js/performance-dash.js?v=16"></script>
-  <script src="/js/gestao.js?v=63"></script>
-  <script src="/js/caixas.js?v=5"></script>
-  <script src="/js/matriz.js?v=18"></script>
-  <script src="/js/colmeias.js?v=6"></script>
-  <script src="/js/command-palette.js?v=1"></script>
-  <script src="/js/auth.js?v=79"></script>
+  <script src="/js/dashboard.js?v=42"></script>
+  <script src="/js/entrada-manual.js?v=10"></script>
+  <script src="/js/performance-dash.js?v=17"></script>
+  <script src="/js/gestao.js?v=64"></script>
+  <script src="/js/caixas.js?v=6"></script>
+  <script src="/js/matriz.js?v=19"></script>
+  <script src="/js/colmeias.js?v=7"></script>
+  <script src="/js/filtros-auto.js?v=1"></script>
+<script src="/js/command-palette.js?v=1"></script>
+  <script src="/js/auth.js?v=80"></script>
   <script src="/js/diario-abas.js?v=6"></script>
   <script src="/js/treino-diario.js?v=1"></script>
 
@@ -2604,7 +2591,7 @@
     <div style="padding:18px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:10px">IMPORTAR PLANILHA</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:10px">IMPORTAR PLANILHA</div>
           <div class="upload-area" id="modal-upload-area"
             ondragover="event.preventDefault();this.classList.add('drag')"
             ondragleave="this.classList.remove('drag')"
@@ -2629,7 +2616,7 @@
           </div>
         </div>
         <div>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:10px">HISTÓRICO</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:10px">HISTÓRICO</div>
           <div id="modal-hist-importacoes"></div>
         </div>
       </div>
@@ -2684,17 +2671,17 @@
       <!-- Filtro de data + imprimir -->
       <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:14px;padding:10px 14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">
         <div>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:5px">DATA DOS PEDIDOS</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:5px">DATA DOS PEDIDOS</div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:4px">
-              <span style="font-size:10px;font-weight:600;color:var(--text2)">DE</span>
+              <span style="font-size:11px;font-weight:600;color:var(--text2)">DE</span>
               <input type="date" id="dist-data-de" style="font-size:13px;font-weight:700;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)" onkeydown="if(event.key==='Enter')carregarPedidosDistribuicao()"/>
             </div>
             <div style="display:flex;align-items:center;gap:4px">
-              <span style="font-size:10px;font-weight:600;color:var(--text2)">ATÉ</span>
+              <span style="font-size:11px;font-weight:600;color:var(--text2)">ATÉ</span>
               <input type="date" id="dist-data-ate" style="font-size:13px;font-weight:700;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)" onkeydown="if(event.key==='Enter')carregarPedidosDistribuicao()"/>
             </div>
-            <span class="filter-actions" style="display:inline-flex;margin-left:0"><button onclick="carregarPedidosDistribuicao()" class="btn btn-primary btn-sm" style="height:36px;white-space:nowrap">Filtrar</button></span>
+            <span class="filter-actions" style="display:inline-flex;margin-left:0"><button onclick="carregarPedidosDistribuicao()" data-filtro-manual class="btn btn-primary btn-sm" style="height:36px;white-space:nowrap">Filtrar</button></span>
           </div>
         </div>
         <button onclick="imprimirPedidosDistribuicao()" class="btn btn-outline" style="height:38px;white-space:nowrap;font-size:13px">Imprimir Lista</button>
@@ -2712,7 +2699,7 @@
             <label>QUANTIDADE DE PEDIDOS A DISTRIBUIR</label>
             <div style="display:flex;gap:6px;align-items:center">
               <input type="number" id="dist-quantidade" placeholder="Todos" min="1" style="min-width:140px;font-size:15px;font-weight:700" oninput="clearTimeout(window._distTimer);window._distTimer=setTimeout(carregarPedidosDistribuicao,400)"/>
-              <span class="filter-actions" style="display:inline-flex;margin-left:0"><button class="btn btn-primary btn-sm" onclick="carregarPedidosDistribuicao()" title="Atualizar prévia com a quantidade informada" style="height:36px;white-space:nowrap">Filtrar</button></span>
+              <span class="filter-actions" style="display:inline-flex;margin-left:0"><button class="btn btn-primary btn-sm" data-filtro-manual onclick="carregarPedidosDistribuicao()" title="Atualizar prévia com a quantidade informada" style="height:36px;white-space:nowrap">Filtrar</button></span>
             </div>
           </div>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:4px">
@@ -2735,14 +2722,14 @@
         </div>
 
         <div style="margin-bottom:14px">
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:8px">PEDIDOS PENDENTES PARA DISTRIBUIR <span style="font-weight:600;letter-spacing:0;text-transform:none">(o que será distribuído com as opções acima)</span></div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:8px">PEDIDOS PENDENTES PARA DISTRIBUIR <span style="font-weight:600;letter-spacing:0;text-transform:none">(o que será distribuído com as opções acima)</span></div>
           <div id="dist-preview" style="max-height:300px;overflow-y:auto">
             <div style="color:var(--text3);font-size:12px;text-align:center;padding:20px">Carregando pedidos...</div>
           </div>
         </div>
         <div style="margin-bottom:14px">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-            <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px">COLABORADORES ATIVOS</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px">COLABORADORES ATIVOS</div>
             <div style="display:flex;gap:4px">
               <button onclick="filtrarTurnoDistribuicao('')"      id="dist-turno-todos"  class="btn-turno-dist ativo">Todos</button>
               <button onclick="filtrarTurnoDistribuicao('Manha')" id="dist-turno-manha"  class="btn-turno-dist">Manhã</button>
@@ -2756,7 +2743,7 @@
         </div>
         <!-- Cenário de distribuição -->
         <div style="margin-bottom:14px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px">
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:10px">CENÁRIO DE DISTRIBUIÇÃO</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:10px">CENÁRIO DE DISTRIBUIÇÃO</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <button id="btn-cen-balanceado" onclick="selecionarCenario('balanceado')"
               style="padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--text);border:1px solid var(--text3);transition:all .15s">
@@ -2887,7 +2874,7 @@
 
         <!-- Cenário -->
         <div style="margin-bottom:14px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px">
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:10px">CENÁRIO (mesmos critérios do Distribuir)</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:10px">CENÁRIO (mesmos critérios do Distribuir)</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button id="btn-lcen-balanceado" onclick="selecionarCenarioLote('balanceado')"
               style="padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--text);border:1px solid var(--text3);transition:all .15s">
@@ -2906,7 +2893,7 @@
 
         <div style="margin-bottom:14px">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-            <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px">COLABORADORES ATIVOS</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px">COLABORADORES ATIVOS</div>
             <div style="display:flex;gap:4px">
               <button onclick="filtrarTurnoLote('')"      id="lote-turno-todos"  class="btn-turno-dist ativo">Todos</button>
               <button onclick="filtrarTurnoLote('Manha')" id="lote-turno-manha"  class="btn-turno-dist">Manhã</button>

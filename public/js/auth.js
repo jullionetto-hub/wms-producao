@@ -1,4 +1,4 @@
-﻿/* ══════════════════════════════════════════
+/* ══════════════════════════════════════════
    LOGIN
 ══════════════════════════════════════════ */
 let perfilSelecionado = '';
@@ -390,55 +390,66 @@ const _IC = {
   estatisticas:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
   celulares:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`,
   caixas:      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
-  matriz:      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+  matriz:      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 3-3"/><path d="M3 13l2 2 3-3"/><path d="M11 7h10"/><path d="M11 14h10"/><path d="M11 20h10"/></svg>`,
   colmeias:    `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M12 2v20"/><path d="M3 7l9 5 9-5"/></svg>`,
   estoque3d:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
   controlTower:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><path d="M8 5a4 4 0 0 1 8 0"/><path d="M5 9a7 7 0 0 1 14 0"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M10 15v7"/><path d="M14 15v7"/><path d="M8 22h8"/></svg>`,
+  lideranca:   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>`,
+  treino:      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/><path d="M22 9v6"/></svg>`,
+  escudo:      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  caixa:       `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>`,
+  camadas:     `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>`,
   barcode:     `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="5" x2="4" y2="19"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/><line x1="19" y1="5" x2="19" y2="19"/></svg>`,
 };
 
 function montarSidebar() {
   const sb = document.getElementById('sidebar');
   const IC = _IC;
-  const menus = {
-    supervisor: `
-      <div class="mg">SUPERVISÃO</div>
+  // Supervisão e Gestão: grupos por propósito (acompanhar, operar, pessoas,
+  // analisar, configurar). Etapas do fluxo na ordem real; ícones distintos.
+  const menuGestao = (extrasPessoas) => `
+      <div class="mg">ACOMPANHAMENTO</div>
       <a class="mi ativo" onclick="irPara('dashboard',this)"><span class="mi-ic">${IC.dashboard}</span>Dashboard</a>
       <a class="mi" onclick="irPara('control-tower',this)"><span class="mi-ic">${IC.controlTower}</span>Control Tower</a>
       <a class="mi" onclick="irPara('pedidos',this)"><span class="mi-ic">${IC.pedidos}</span>Pedidos</a>
-      <a class="mi" onclick="irPara('liberacao',this)"><span class="mi-ic">${IC.liberacao}</span>Liberação <span class="mbadge" id="menu-badge-lib" style="display:none;background:var(--red)">0</span></a>
-      <a class="mi" onclick="irPara('performance',this)"><span class="mi-ic">${IC.performance}</span>Performance</a>
-      <a class="mi" href="/lideranca-turnos.htm" target="_blank" rel="noopener"><span class="mi-ic">${IC.performance}</span>Liderança dos Turnos</a>
-      <a class="mi" onclick="irPara('relatorios',this)"><span class="mi-ic">${IC.relatorios}</span>Relatórios</a>
-      <a class="mi" onclick="irPara('auditoria',this)"><span class="mi-ic">${IC.auditoria}</span>Auditoria</a>
-      <a class="mi" onclick="irPara('diario',this)"><span class="mi-ic">${IC.diario}</span>Diário de Bordo<span class="mbadge" id="menu-badge-diario" style="display:none;background:var(--indigo)">!</span></a>
-      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.diario}</span>Treinamento · Diário</a>
-      <a class="mi" onclick="irPara('celulares',this)"><span class="mi-ic">${IC.celulares}</span>Celulares</a>
-      <a class="mi" onclick="irPara('caixas',this)"><span class="mi-ic">${IC.caixas}</span>Caixas</a>
-      <a class="mi" onclick="irPara('cadastros',this)"><span class="mi-ic">${IC.cadastros}</span>Cadastros</a>
+      <a class="mi" onclick="irPara('liberacao',this)"><span class="mi-ic">${IC.liberacao}</span>Liberação <span class="mbadge" id="menu-badge-lib" style="display:none;background:var(--amber);color:#1A1206">0</span></a>
       <a class="mi" onclick="irPara('protocolo',this);carregarProtocolo()"><span class="mi-ic">${IC.protocolo}</span>Protocolo<span class="mbadge" id="menu-badge-proto" style="display:none">0</span></a>
       <div class="mg">OPERAÇÃO</div>
       <a class="mi" onclick="irPara('separacao',this)"><span class="mi-ic">${IC.separacao}</span>Separação</a>
+      <a class="mi" onclick="irPara('checkout',this)"><span class="mi-ic">${IC.checkout}</span>Checkout</a>
+      <a class="mi" onclick="irPara('embalagem',this)"><span class="mi-ic">${IC.embalagem}</span>Embalagem</a>
       <a class="mi" onclick="irPara('reposicao',this)"><span class="mi-ic">${IC.reposicao}</span>Reposição <span class="mbadge" id="menu-badge-rep" style="display:none">0</span></a>
       <a class="mi" onclick="irPara('entrada-manual',this)"><span class="mi-ic">${IC.entrada}</span>Entrada Manual</a>
       <a class="mi" onclick="irPara('colmeias',this)"><span class="mi-ic">${IC.colmeias}</span>Colmeias</a>
-      <a class="mi" onclick="irPara('estoque-3d',this)"><span class="mi-ic">${IC.estoque3d}</span>Estoque 3D</a>
-      <a class="mi" onclick="irPara('checkout',this)"><span class="mi-ic">${IC.checkout}</span>Checkout</a>
-      <a class="mi" onclick="irPara('embalagem',this)"><span class="mi-ic">${IC.embalagem}</span>Embalagem</a>`,
+      <a class="mi" onclick="irPara('estoque-3d',this)"><span class="mi-ic">${IC.camadas}</span>Estoque 3D</a>
+      <div class="mg">PESSOAS</div>
+      <a class="mi" onclick="irPara('performance',this)"><span class="mi-ic">${IC.performance}</span>Performance</a>
+      <a class="mi" href="/lideranca-turnos.htm" target="_blank" rel="noopener"><span class="mi-ic">${IC.lideranca}</span>Liderança dos Turnos</a>
+      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.treino}</span>Treinamento</a>${extrasPessoas || ''}
+      <div class="mg">ANÁLISE</div>
+      <a class="mi" onclick="irPara('relatorios',this)"><span class="mi-ic">${IC.relatorios}</span>Relatórios</a>
+      <a class="mi" onclick="irPara('auditoria',this)"><span class="mi-ic">${IC.escudo}</span>Auditoria</a>
+      <a class="mi" onclick="irPara('diario',this)"><span class="mi-ic">${IC.diario}</span>Diário de Bordo<span class="mbadge" id="menu-badge-diario" style="display:none;background:var(--indigo)">!</span></a>
+      <div class="mg">CONFIGURAÇÃO</div>
+      <a class="mi" onclick="irPara('celulares',this)"><span class="mi-ic">${IC.celulares}</span>Celulares</a>
+      <a class="mi" onclick="irPara('caixas',this)"><span class="mi-ic">${IC.caixas}</span>Caixas</a>
+      <a class="mi" onclick="irPara('cadastros',this)"><span class="mi-ic">${IC.cadastros}</span>Cadastros</a>`;
+  const menus = {
+    supervisor: menuGestao(),
     separador: `
       <div class="mg">SEPARAÇÃO</div>
       <a class="mi ativo" onclick="irPara('separacao',this)"><span class="mi-ic">${IC.separacao}</span>Pedidos</a>
       <a class="mi" onclick="irPara('estatisticas-sep',this);carregarEstatisticasSep()"><span class="mi-ic">${IC.estatisticas}</span>Estatísticas</a>
       <a class="mi" onclick="irPara('entrada-manual',this)"><span class="mi-ic">${IC.barcode}</span>Código de Barras</a>
       <a class="mi" onclick="irPara('diario',this)"><span class="mi-ic">${IC.diario}</span>Diário de Bordo</a>
-      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.diario}</span>Treinamento · Diário</a>`,
+      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.treino}</span>Treinamento</a>`,
     repositor: `
       <div class="mg">REPOSIÇÃO</div>
       <a class="mi ativo" onclick="irPara('reposicao',this)"><span class="mi-ic">${IC.reposicao}</span>Solicitações <span class="mbadge" id="menu-badge-rep" style="display:none">0</span></a>
       <a class="mi" onclick="irPara('protocolo-rep',this)"><span class="mi-ic">${IC.protocolo}</span>Protocolo</a>
       <a class="mi" onclick="irPara('entrada-manual',this)"><span class="mi-ic">${IC.entrada}</span>Entrada Manual</a>
       <a class="mi" onclick="irPara('diario',this)"><span class="mi-ic">${IC.diario}</span>Diário de Bordo</a>
-      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.diario}</span>Treinamento · Diário</a>
+      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.treino}</span>Treinamento</a>
       <div class="mg">ANÁLISE</div>
       <a class="mi" onclick="irPara('stats-repositor',this)"><span class="mi-ic">${IC.estatisticas}</span>Estatísticas</a>`,
     checkout: `
@@ -446,7 +457,7 @@ function montarSidebar() {
       <a class="mi ativo" onclick="irPara('checkout',this)"><span class="mi-ic">${IC.checkout}</span>Checkout</a>
       <a class="mi" onclick="irPara('entrada-manual',this)"><span class="mi-ic">${IC.barcode}</span>Código de Barras</a>
       <a class="mi" onclick="irPara('diario',this)"><span class="mi-ic">${IC.diario}</span>Diário de Bordo</a>
-      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.diario}</span>Treinamento · Diário</a>
+      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.treino}</span>Treinamento</a>
       <div class="mg">ANÁLISE</div>
       <a class="mi" onclick="irPara('estatisticas-ck',this)"><span class="mi-ic">${IC.estatisticas}</span>Estatísticas</a>`,
     embalador: `
@@ -454,36 +465,12 @@ function montarSidebar() {
       <a class="mi ativo" onclick="irPara('embalagem',this)"><span class="mi-ic">${IC.embalagem}</span>Embalar</a>
       <a class="mi" onclick="irPara('entrada-manual',this)"><span class="mi-ic">${IC.barcode}</span>Código de Barras</a>
       <a class="mi" onclick="irPara('diario',this)"><span class="mi-ic">${IC.diario}</span>Diário de Bordo</a>
-      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.diario}</span>Treinamento · Diário</a>
+      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.treino}</span>Treinamento</a>
       <div class="mg">ANÁLISE</div>
       <a class="mi" onclick="irPara('estatisticas-emb',this);carregarEstatisticasEmb()"><span class="mi-ic">${IC.estatisticas}</span>Estatísticas</a>`,
-    gestor: `
-      <div class="mg">VISÃO GERAL</div>
-      <a class="mi ativo" onclick="irPara('dashboard',this)"><span class="mi-ic">${IC.dashboard}</span>Dashboard</a>
-      <a class="mi" onclick="irPara('control-tower',this)"><span class="mi-ic">${IC.controlTower}</span>Control Tower</a>
-      <a class="mi" onclick="irPara('pedidos',this)"><span class="mi-ic">${IC.pedidos}</span>Pedidos</a>
-      <a class="mi" onclick="irPara('liberacao',this)"><span class="mi-ic">${IC.liberacao}</span>Liberação <span class="mbadge" id="menu-badge-lib" style="display:none;background:var(--red)">0</span></a>
-      <a class="mi" onclick="irPara('performance',this)"><span class="mi-ic">${IC.performance}</span>Performance</a>
-      <a class="mi" href="/lideranca-turnos.htm" target="_blank" rel="noopener"><span class="mi-ic">${IC.performance}</span>Liderança dos Turnos</a>
-      <a class="mi" onclick="irPara('relatorios',this)"><span class="mi-ic">${IC.relatorios}</span>Relatórios</a>
-      <a class="mi" onclick="irPara('auditoria',this)"><span class="mi-ic">${IC.auditoria}</span>Auditoria</a>
-      <a class="mi" onclick="irPara('diario',this)"><span class="mi-ic">${IC.diario}</span>Diário de Bordo<span class="mbadge" id="menu-badge-diario" style="display:none;background:var(--indigo)">!</span></a>
-      <a class="mi" onclick="irPara('treino-diario',this)"><span class="mi-ic">${IC.diario}</span>Treinamento · Diário</a>
-      <a class="mi" onclick="irPara('celulares',this)"><span class="mi-ic">${IC.celulares}</span>Celulares</a>
-      <a class="mi" onclick="irPara('caixas',this)"><span class="mi-ic">${IC.caixas}</span>Caixas</a>
-      <a class="mi" onclick="irPara('cadastros',this)"><span class="mi-ic">${IC.cadastros}</span>Cadastros</a>
-      <a class="mi" onclick="irPara('protocolo',this);carregarProtocolo()"><span class="mi-ic">${IC.protocolo}</span>Protocolo<span class="mbadge" id="menu-badge-proto" style="display:none">0</span></a>
-      <div class="mg">OPERAÇÃO</div>
-      <a class="mi" onclick="irPara('separacao',this)"><span class="mi-ic">${IC.separacao}</span>Separação</a>
-      <a class="mi" onclick="irPara('reposicao',this)"><span class="mi-ic">${IC.reposicao}</span>Reposição <span class="mbadge" id="menu-badge-rep" style="display:none">0</span></a>
-      <a class="mi" onclick="irPara('entrada-manual',this)"><span class="mi-ic">${IC.entrada}</span>Entrada Manual</a>
-      <a class="mi" onclick="irPara('colmeias',this)"><span class="mi-ic">${IC.colmeias}</span>Colmeias</a>
-      <a class="mi" onclick="irPara('estoque-3d',this)"><span class="mi-ic">${IC.estoque3d}</span>Estoque 3D</a>
-      <a class="mi" onclick="irPara('checkout',this)"><span class="mi-ic">${IC.checkout}</span>Checkout</a>
-      <a class="mi" onclick="irPara('embalagem',this)"><span class="mi-ic">${IC.embalagem}</span>Embalagem</a>
-      <div class="mg">PESSOAL</div>
+    gestor: menuGestao(`
       <a class="mi" onclick="irPara('gestao',this)"><span class="mi-ic">${IC.absenteismo}</span>Absenteísmo</a>
-      <a class="mi" onclick="irPara('matriz',this)"><span class="mi-ic">${IC.matriz}</span>Matriz de Responsabilidades</a>`,
+      <a class="mi" onclick="irPara('matriz',this)"><span class="mi-ic">${IC.matriz}</span>Matriz de Responsabilidades</a>`),
   };
   sb.innerHTML = menus[usuarioAtual.perfil] || '';
   postProcessSidebar();
@@ -519,6 +506,26 @@ function postProcessSidebar() {
 
 
 
+
+/* Menu do usuário (header): Alterar senha / Sair */
+function toggleUserMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const drop = document.getElementById('umenu-drop');
+  const btn  = document.getElementById('umenu-btn');
+  if (!drop || !btn) return;
+  const abrir = drop.hidden;
+  drop.hidden = !abrir;
+  btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  if (abrir) drop.querySelector('button:not([style*="display: none"])')?.focus();
+}
+function fecharUserMenu() {
+  const drop = document.getElementById('umenu-drop');
+  if (!drop || drop.hidden) return;
+  drop.hidden = true;
+  document.getElementById('umenu-btn')?.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => { if (!e.target.closest?.('.umenu')) fecharUserMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharUserMenu(); });
 
 function toggleSidebarCollapse() {
   const sb = document.getElementById('sidebar');
@@ -920,7 +927,7 @@ function _fotoMiniaturas(fotos, { editavel = false, origem = 'diario', secao = '
     </span>`).join('');
   // "Foto" abre direto a câmera traseira do celular (capture); "Galeria" escolhe imagens já tiradas (várias de uma vez).
   // No computador o capture é ignorado e abre o seletor de arquivos normal.
-  const botao = (icone, rotulo, camera) => `<label style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:64px;border:1.5px dashed var(--border);border-radius:8px;cursor:pointer;color:var(--text3);font-size:10px;text-align:center">
+  const botao = (icone, rotulo, camera) => `<label style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:64px;border:1.5px dashed var(--border);border-radius:8px;cursor:pointer;color:var(--text3);font-size:11px;text-align:center">
       <i class="ti ti-${icone}" aria-hidden="true" style="font-size:18px"></i>${rotulo}
       <input type="file" accept="image/*" ${camera ? 'capture="environment"' : 'multiple'} style="display:none" onchange="adicionarFotos('${origem}','${secao}',this,'${ctx}')">
     </label>`;
@@ -962,7 +969,7 @@ async function _fotosAnteriorAnexar(id) {
     const fotos = (await r.json()).filter(f => f.origem === 'diario'); if (!fotos.length) return;
     corpo.insertAdjacentHTML('beforeend', Object.entries(FOTO_SECOES).map(([secao, [rot]]) => {
       const l = fotos.filter(f => f.secao === secao); if (!l.length) return '';
-      return `<div style="margin-top:10px"><div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px">Fotos · ${rot}</div>${_fotoMiniaturas(l)}</div>`;
+      return `<div style="margin-top:10px"><div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px">Fotos · ${rot}</div>${_fotoMiniaturas(l)}</div>`;
     }).join(''));
   } catch(e) { console.warn('fotos anterior:', e); }
 }
@@ -1006,7 +1013,7 @@ function _renderFotosModal() {
   Object.entries(FOTO_DO_ITEM).forEach(([item, secao]) => {
     const box = document.getElementById('fotos-turno-' + item); if (!box) return;
     const l = _valFotos.filter(f => f.origem === 'diario' && f.secao === secao);
-    box.innerHTML = l.length ? `<div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:8px">Fotos do turno</div>${_fotoMiniaturas(l)}` : '';
+    box.innerHTML = l.length ? `<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:8px">Fotos do turno</div>${_fotoMiniaturas(l)}` : '';
   });
   CHECKLIST_VAL.forEach(item => {
     const box = document.getElementById('fotos-modal-' + item.id); if (!box) return;
@@ -1289,7 +1296,7 @@ function _diarioObsHtml(obs, titulo, dados) {
   const itens = secoes
     .filter(([k]) => obs && obs[k] && String(obs[k]).trim())
     .map(([k, rotulo]) => `<div style="margin-bottom:8px">
-      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px">${rotulo} ${_diarioAutorHtml(dados, k) ? '· ' + _diarioAutorHtml(dados, k) : ''}</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px">${rotulo} ${_diarioAutorHtml(dados, k) ? '· ' + _diarioAutorHtml(dados, k) : ''}</div>
       <div style="font-size:12px;color:var(--text2);white-space:pre-line">${escHtml(obs[k])}</div>
     </div>`);
   if (!itens.length) return '';
@@ -1616,7 +1623,7 @@ async function verificarValidacaoPendente() {
       const m = Math.floor(val.restante_segundos/60).toString().padStart(2,'0');
       const s = (val.restante_segundos%60).toString().padStart(2,'0');
       timerHtml = `<div style="text-align:right">
-        <div style="font-size:9px;color:var(--text3)">Expira em</div>
+        <div style="font-size:11px;color:var(--text3)">Expira em</div>
         <div id="val-countdown" style="font-size:20px;font-weight:900;color:var(--text)">${m}:${s}</div>
       </div>`;
     } else if (atrasada) {
@@ -1684,7 +1691,7 @@ async function abrirModalValidacao() {
     const geral = obs.geral && String(obs.geral).trim();
     document.getElementById('modal-val-resumo').innerHTML = `
       <div style="font-size:12px;color:var(--text2)">Para cada setor, confira o que o turno registrou e marque <b>Tudo certo</b> ou <b>Teve problema</b>. Cada problema desconta da nota e pede a descrição do que você encontrou.</div>
-      ${geral ? `<div style="margin-top:10px"><div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px">Observação geral do turno</div><div style="font-size:12px;color:var(--text2);white-space:pre-line">${escHtml(geral)}</div></div>` : ''}`;
+      ${geral ? `<div style="margin-top:10px"><div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px">Observação geral do turno</div><div style="font-size:12px;color:var(--text2);white-space:pre-line">${escHtml(geral)}</div></div>` : ''}`;
 
     // O que cada setor registrou (números + observação) para o item correspondente
     const num = ([v, rot]) => `<span style="background:var(--surface2);border-radius:6px;padding:3px 8px;font-size:12px"><b>${v}</b> <span style="color:var(--text3)">${rot}</span></span>`;
@@ -1694,7 +1701,7 @@ async function abrirModalValidacao() {
       const x = DETALHE[id]; if (!x) return '';
       const o = x.obs && String(x.obs).trim();
       return `<div style="padding:10px 14px;border-top:1px solid var(--border)">
-        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">O que o turno registrou ${x.autor ? '· ' + x.autor : ''}</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">O que o turno registrou ${x.autor ? '· ' + x.autor : ''}</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">${x.nums.join('')}</div>
         <div style="font-size:12px;color:${o ? 'var(--text2)' : 'var(--text3)'};white-space:pre-line;margin-top:8px">${o ? escHtml(x.obs) : 'Sem observações neste setor.'}</div>
         <div id="fotos-turno-${id}"></div>
@@ -1707,7 +1714,7 @@ async function abrirModalValidacao() {
         <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface2);flex-wrap:wrap">
           <div style="flex:1;min-width:150px">
             <div style="font-size:13px;font-weight:700;color:var(--text)">${item.label}</div>
-            <div style="font-size:10px;color:var(--text3);margin-top:2px">Se teve problema: −${item.peso} pts</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px">Se teve problema: −${item.peso} pts</div>
           </div>
           <div style="display:flex;gap:6px">
             <button onclick="marcarItem('${item.id}',true,this)" data-item="${item.id}" data-val="true"
@@ -1721,7 +1728,7 @@ async function abrirModalValidacao() {
           <label style="font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.5px">Qual foi o problema em ${item.label}? (obrigatório)</label>
           <textarea id="obs-${item.id}" placeholder="Descreva o que você realmente encontrou..."
             style="width:100%;min-height:60px;margin-top:6px;border:1px solid rgba(201,82,79,.4);border-radius:7px;padding:8px;font-size:12px;font-family:inherit;background:var(--surface);color:var(--text);resize:vertical;box-sizing:border-box"></textarea>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:8px">Fotos (opcional)</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:8px">Fotos (opcional)</div>
           <div id="fotos-modal-${item.id}"></div>
         </div>
       </div>`).join('');
@@ -1752,7 +1759,7 @@ async function abrirModalValidacao() {
         const subtitulo = document.getElementById('modal-val-subtitulo');
         if (subtitulo && !subtitulo.dataset.exp) {
           subtitulo.dataset.exp = '1';
-          subtitulo.innerHTML += ' <span style="background:rgba(224,168,62,.12);color:var(--amber);font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700">Atrasada — validação ainda possível</span>';
+          subtitulo.innerHTML += ' <span style="background:rgba(224,168,62,.12);color:var(--amber);font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700">Atrasada — validação ainda possível</span>';
         }
         return;
       }
@@ -2213,8 +2220,8 @@ function rowEmb(p) {
 
   // Transportadora + badges
   const transp     = p.transportadora || '—';
-  const driveBadge = isDrive ? '<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;background:var(--red);color:#fff;margin-left:5px">DRIVE</span>' : '';
-  const primeBadge = isPrime ? '<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;background:var(--indigo);color:#fff;margin-left:5px">PRIME</span>' : '';
+  const driveBadge = isDrive ? '<span style="font-size:11px;font-weight:800;padding:2px 7px;border-radius:20px;background:var(--red);color:#fff;margin-left:5px">DRIVE</span>' : '';
+  const primeBadge = isPrime ? '<span style="font-size:11px;font-weight:800;padding:2px 7px;border-radius:20px;background:var(--indigo);color:#fff;margin-left:5px">PRIME</span>' : '';
 
   // Botão de ação
   let acao;
@@ -2468,7 +2475,7 @@ function renderCardEmbFila(p, emAndamento) {
     <div style="border:1.5px solid ${bordColor};border-radius:12px;padding:12px 14px;margin-bottom:8px;background:var(--surface)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <div style="font-size:20px;font-weight:800;color:${numColor};font-family:'Space Mono',monospace">#${p.numero_pedido}</div>
-        <span class="pill ${pillCls}" style="font-size:10px">${pillTxt}</span>
+        <span class="pill ${pillCls}" style="font-size:11px">${pillTxt}</span>
       </div>
       <div style="display:flex;gap:10px;font-size:12px;color:var(--text2);flex-wrap:wrap;margin-bottom:4px">
         <span><b style="color:var(--text)">${p.total_itens||p.itens||0} itens</b></span>
@@ -2497,9 +2504,9 @@ function renderCardEmb(p, emAndamento, mode, readOnly) {
   const corBorda = isEmbalado ? 'var(--green)' : emAndamento ? 'var(--accent)' : isDrive ? 'var(--red)' : isPrime ? 'var(--indigo)' : 'var(--text3)';
   const corFundo = isEmbalado ? 'rgba(87,185,129,.1)' : emAndamento ? 'rgba(79,70,229,.1)' : isDrive ? 'rgba(201,82,79,.1)' : isPrime ? 'rgba(139,92,246,.1)' : 'var(--surface2)';
   const statusBadge = isEmbalado
-    ? `<span style="font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--green);color:#fff">EMBALADO</span>`
+    ? `<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--green);color:#fff">EMBALADO</span>`
     : emAndamento
-      ? `<span style="font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--accent);color:#fff;animation:pulse 1.5s infinite">⏱ EM ANDAMENTO</span>`
+      ? `<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--accent);color:#fff;animation:pulse 1.5s infinite">⏱ EM ANDAMENTO</span>`
       : '';
   let botoes;
   if (readOnly) {
@@ -2549,26 +2556,26 @@ function renderCardEmb(p, emAndamento, mode, readOnly) {
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0">
             ${statusBadge}
-            ${isDrive?'<span style="font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--red);color:#fff">DRIVE</span>':''}
-            ${isPrime?'<span style="font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--indigo);color:#fff">PRIME</span>':''}
+            ${isDrive?'<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--red);color:#fff">DRIVE</span>':''}
+            ${isPrime?'<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--indigo);color:#fff">PRIME</span>':''}
           </div>
         </div>
       </div>
       <div style="padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-bottom:1px solid var(--border)">
         <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-          <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">DATA</div>
+          <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">DATA</div>
           <div style="font-size:13px;font-weight:700;color:var(--text)">${fmtDt(p.data_pedido)}</div>
         </div>
         <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-          <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">ITENS</div>
+          <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">ITENS</div>
           <div style="font-size:16px;font-weight:800;color:var(--accent)">${p.itens||0}</div>
         </div>
         <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-          <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">SAIU CHECKOUT</div>
+          <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">SAIU CHECKOUT</div>
           <div style="font-size:13px;font-weight:700;color:var(--text)">${p.hora_checkout||'—'}</div>
         </div>
         <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-          <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">INÍCIO EMB.</div>
+          <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">INÍCIO EMB.</div>
           <div style="font-size:13px;font-weight:700;color:${emAndamento?'var(--accent)':'var(--text3)'}">${p.embalagem_iniciado_em||'—'}</div>
         </div>
       </div>
@@ -2638,32 +2645,32 @@ async function carregarEmbalagemEmbalados() {
               <div style="font-family:'Space Mono',monospace;font-size:19px;font-weight:700;color:var(--text)">${p.numero_pedido}</div>
               <div style="font-size:12px;color:var(--text2);margin-top:3px;font-weight:500">${p.cliente||'—'}</div>
             </div>
-            <span style="font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--green);color:#fff;flex-shrink:0">EMBALADO</span>
+            <span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--green);color:#fff;flex-shrink:0">EMBALADO</span>
           </div>
         </div>
         <div style="padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-bottom:1px solid var(--border)">
           <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-            <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">DATA PEDIDO</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">DATA PEDIDO</div>
             <div style="font-size:13px;font-weight:700;color:var(--text)">${fmtDt(p.data_pedido)}</div>
           </div>
           <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-            <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">DATA EMB.</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">DATA EMB.</div>
             <div style="font-size:13px;font-weight:700;color:var(--green)">${fmtDt(p.data_embalagem)}</div>
           </div>
           <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-            <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">QTDE ITENS</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">QTDE ITENS</div>
             <div style="font-size:16px;font-weight:800;color:var(--green)">${p.total_itens||p.itens||0}</div>
           </div>
           <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-            <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">SKUs</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">SKUs</div>
             <div style="font-size:16px;font-weight:800;color:var(--accent)">${p.itens||0}</div>
           </div>
           <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-            <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">INICIO EMB.</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">INICIO EMB.</div>
             <div style="font-size:13px;font-weight:700;color:var(--text)">${p.embalagem_iniciado_em||'—'}</div>
           </div>
           <div style="background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:center">
-            <div style="font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">EMBALADO POR</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:2px">EMBALADO POR</div>
             <div style="font-size:12px;font-weight:700;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.embalado_por||'—'}</div>
           </div>
         </div>
@@ -3027,7 +3034,7 @@ function renderCardEmbFilaDesk(p, emAndamento) {
     <div style="border:1.5px solid ${bordColor};border-radius:12px;padding:12px 14px;margin-bottom:8px;background:var(--surface)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <div style="font-size:20px;font-weight:800;color:${numColor};font-family:'Space Mono',monospace">#${p.numero_pedido}</div>
-        <span class="pill ${pillCls}" style="font-size:10px">${pillTxt}</span>
+        <span class="pill ${pillCls}" style="font-size:11px">${pillTxt}</span>
       </div>
       <div style="display:flex;gap:10px;font-size:12px;color:var(--text2);flex-wrap:wrap;margin-bottom:4px">
         <span><b style="color:var(--text)">${p.total_itens||p.itens||0} itens</b></span>
@@ -3085,7 +3092,7 @@ async function carregarEmbalagemEmbaladesDesk() {
       <div style="border:1.5px solid rgba(87,185,129,.4);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:rgba(87,185,129,.1)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
           <div style="font-size:20px;font-weight:800;color:var(--green);font-family:'Space Mono',monospace">#${escHtml(p.numero_pedido)}</div>
-          <span style="font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--green);color:#fff">EMBALADO</span>
+          <span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--green);color:#fff">EMBALADO</span>
         </div>
         <div style="display:flex;gap:12px;font-size:12px;color:var(--text2);flex-wrap:wrap">
           <span><b style="color:var(--text)">${p.total_itens||p.itens||0}</b> itens</span>
@@ -3176,7 +3183,7 @@ function mudarTabCkDesk(tab) {
 /* Chips de envio / Prime / UF + tipo de nota — o que o operador precisa
    saber antes de abrir o pedido (etiqueta, documento fiscal). */
 function _ckChip(txt, cor, fundo, borda) {
-  return `<span style="background:${fundo};color:${cor};border:1.5px solid ${borda};font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">${txt}</span>`;
+  return `<span style="background:${fundo};color:${cor};border:1.5px solid ${borda};font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">${txt}</span>`;
 }
 function _ckChipsPedido(r) {
   const chips = [];
@@ -3227,7 +3234,7 @@ function _ckCardPedido(r) {
     </div>
     ${itensFalta.length ? `
     <div style="background:var(--surface);border:1px solid rgba(251,146,60,.4);border-radius:8px;padding:5px 10px;margin-top:8px">
-      <div style="font-size:10px;font-weight:700;color:var(--orange);letter-spacing:.5px;margin-bottom:2px">Itens faltando</div>
+      <div style="font-size:11px;font-weight:700;color:var(--orange);letter-spacing:.5px;margin-bottom:2px">Itens faltando</div>
       ${itensFalta.map(it=>`<div style="font-size:11px;padding:1px 0"><b>${it.codigo}</b> · ${it.descricao} · x${it.quantidade}</div>`).join('')}
     </div>` : ''}
   </div>`;
@@ -3487,7 +3494,7 @@ async function carregarAguardandoDesk() {
       return `<div style="background:${bgColor};border:1px solid ${borderColor}44;border-left:3px solid ${borderColor};border-radius:10px;padding:14px;margin-bottom:10px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
           <span style="font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--text)">Pedido #${ped}</span>
-          <span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px;background:${borderColor}22;color:${labelColor};border:1px solid ${borderColor}66">${labelTxt}</span>
+          <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;background:${borderColor}22;color:${labelColor};border:1px solid ${borderColor}66">${labelTxt}</span>
         </div>
         ${itens.map(a => `
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:10px;margin-bottom:6px">

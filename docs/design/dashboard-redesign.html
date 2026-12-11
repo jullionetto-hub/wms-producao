@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard WMS — redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--sep:#60A5FA;--ck:#34D399;--emb:#F59E0B;--rep:#C084FC;--bg:#0E0E11;--s1:#17171C;--bd:#26262E;--t:#EDEDF0;--t2:#A1A1AA;--t3:#8B8B96}
+body{margin:0;background:var(--bg);color:var(--t);font:14px Inter,system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+input[type=date]{color-scheme:dark}
+a{color:#B4AAFF;text-decoration:none}a:hover{color:#D6D0FF}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden}
+.muted{color:var(--t2)}.dim{color:var(--t3)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:10px 20px;border-bottom:1px solid var(--bd);background:#121216}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 200px}
+.logo{width:36px;height:36px;border-radius:9px;background:#7C6CF2;display:flex;align-items:center;justify-content:center}
+.search{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;min-width:260px;background:var(--s1);border:1px solid #2E2E38;border-radius:8px;color:var(--t2);font-size:13px}
+.kbd{font-size:12px;border:1px solid #3A3A44;border-radius:4px;padding:1px 6px}
+.user{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 4px;background:none;border:0;color:var(--t);border-radius:8px}
+.user:hover{background:#1C1C22}
+.avatar{width:34px;height:34px;border-radius:50%;background:#2A2640;color:#C9C1FF;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}
+.layout{display:flex;flex-wrap:wrap;min-height:calc(100vh - 61px)}
+nav{flex:1 1 232px;max-width:100%;background:#121216;border-right:1px solid var(--bd);padding:16px 12px;display:flex;flex-direction:column;gap:18px}
+.glabel{font-size:12px;font-weight:600;color:var(--t3);padding:0 10px 6px;display:block}
+.nitem{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px;color:#C4C4CC;font-size:14px}
+.nitem:hover{background:#1C1C22;color:#fff}
+.nitem.on{background:#241F3D;color:#fff;font-weight:600}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--emb);color:#1A1206;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:auto}
+main{flex:999 1 560px;min-width:0;padding:24px 28px 60px;display:flex;flex-direction:column;gap:20px}
+.titlerow{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+h1{margin:0;font-size:26px;font-weight:700}
+h2.sec{margin:0;font-size:15px;font-weight:600}
+.live{width:8px;height:8px;border-radius:50%;background:#4ADE80;display:inline-block}
+.btn{height:40px;padding:0 14px;border-radius:8px;background:none;border:1px solid #3A3A44;color:var(--t);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.btn.primary{background:#7C6CF2;border-color:#7C6CF2;color:#fff}
+.panel{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+.phead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:12px}
+.phead .sp{flex:1}
+/* alertas */
+.gargalo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:#241517;border:1px solid #4A2226}
+.sla{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.slai{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:#1C1C22;border:1px solid var(--bd);color:var(--t)}
+.slai:hover{border-color:#43341A;color:var(--t)}
+.slai .h{margin-left:auto;font-weight:700;color:#F7B23B;font-variant-numeric:tabular-nums}
+.ok{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:#13201A;border:1px solid #1F3A2C}
+.prev{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;color:var(--t2)}
+.prev b{color:var(--t);font-weight:600}
+/* filtros */
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
+.flabel{font-size:12px;font-weight:600;color:var(--t2);display:block;margin-bottom:6px}
+.seg{display:flex;gap:2px;padding:3px;background:var(--s1);border:1px solid var(--bd);border-radius:9px}
+.seg button{height:36px;padding:0 14px;border-radius:6px;border:0;font-size:13px;font-weight:600;background:none;color:var(--t2)}
+.seg button[aria-pressed=true]{background:#2E2E38;color:#fff}
+input[type=date]{height:40px;padding:0 10px;background:var(--s1);border:1px solid #2E2E38;border-radius:8px;color:var(--t);font-family:inherit;font-size:13px}
+/* cards */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:12px;color:var(--t2)}
+.sw{width:12px;height:8px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:middle}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card.hot{border-color:var(--emb)}
+.chead{display:flex;align-items:center;gap:8px}
+.chead h3{margin:0;font-size:15px;font-weight:600;flex:1}
+.cdot{width:10px;height:10px;border-radius:3px}
+.tag{font-size:12px;font-weight:700;color:#1A1206;background:var(--emb);border-radius:6px;padding:3px 8px}
+.big{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.bar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:#24242B}
+.row{display:flex;justify-content:space-between;font-size:13px}
+.row b{font-weight:600}
+.row.sep{padding-top:8px;border-top:1px solid var(--bd)}
+.warnv{color:#F7B23B}
+/* ranking */
+.rank{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0}
+.rcol{padding:4px 16px 4px 0;margin-right:16px;border-right:1px solid var(--bd)}
+.rcol:last-child{border-right:0}
+.rline{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1F1F25}
+.rpos{width:22px;font-size:12px;font-weight:700;color:var(--t3)}
+.rname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbar{height:4px;background:#24242B;border-radius:2px;margin-top:4px}
+.rval{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.funil .fl{display:grid;grid-template-columns:96px 1fr 48px;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+.funil .fb{height:22px;border-radius:5px}
+.toggle{position:fixed;right:16px;bottom:16px;background:#1C1C22;border:1px solid #3A3A44;border-radius:10px;padding:10px 12px;font-size:12px;display:flex;align-items:center;gap:8px;z-index:5}
+.toggle select{background:var(--s1);color:var(--t);border:1px solid #3A3A44;border-radius:6px;height:32px;font-family:inherit}
+svg text{font-family:Inter,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></div>
+    <div><div style="font-weight:700;font-size:15px">WMS Miess</div><div class="muted" style="font-size:12px">Separação de pedidos</div></div>
+  </div>
+  <button class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><span style="flex:1;text-align:left">Buscar pedido, tela, operador…</span><span class="kbd">Ctrl K</span></button>
+  <button class="user" aria-label="Menu do usuário: alterar senha, sair"><span class="avatar">JC</span><span style="text-align:left;line-height:1.25"><span style="display:block;font-weight:600;font-size:13px">Júlio de Campos Netto</span><span class="muted" style="font-size:12px">Gestão</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Navegação principal"></nav>
+  <main>
+    <div class="titlerow">
+      <div style="flex:1 1 300px">
+        <h1>Dashboard</h1>
+        <div class="muted" style="font-size:13px;margin-top:4px;display:flex;align-items:center;gap:8px"><span class="live"></span><span id="sub"></span></div>
+      </div>
+      <button class="btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar Excel</button>
+      <button class="btn primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18v12H3zM8 21h8"/></svg>Modo TV</button>
+    </div>
+
+    <!-- 1. ALERTAS (sobe para o topo) -->
+    <section aria-label="Alertas e gargalos" style="display:flex;flex-direction:column;gap:10px" id="alerts"></section>
+
+    <!-- 2. FILTROS -->
+    <div class="filters">
+      <div><span class="flabel" id="lt">Turno</span><div class="seg" role="group" aria-labelledby="lt" id="seg"></div></div>
+      <div><span class="flabel">Período</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label class="sr" for="d1">Data inicial</label><input id="d1" type="date" value="2026-12-11">
+          <span class="dim">até</span>
+          <label class="sr" for="d2">Data final</label><input id="d2" type="date" value="2026-12-11">
+        </div></div>
+      <span class="dim" style="font-size:12px;padding-bottom:12px">Turno e período aplicam na hora — sem botão Filtrar.</span>
+    </div>
+
+    <!-- 3. PIPELINE -->
+    <div class="legend">
+      <b style="color:var(--t);font-size:13px">Fluxo do pedido</b><span>Separação → Checkout → Embalagem · Reposição em apoio</span><span style="flex:1"></span>
+      <span><i class="sw" style="background:#E4E4E7"></i>Concluído</span>
+      <span><i class="sw" style="background:#7A7A85"></i>Em andamento</span>
+      <span><i class="sw" style="background:#24242B;outline:1px solid #3A3A44"></i>Pendente</span>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="panel prev" id="prev"></div>
+
+    <!-- 4. RANKING -->
+    <section class="panel" aria-labelledby="rk">
+      <div class="phead"><h2 class="sec" id="rk">Ranking geral — hoje</h2><span class="sp"></span><span class="dim" style="font-size:12px">Top 3 por área</span></div>
+      <div class="rank" id="rank"></div>
+    </section>
+
+    <!-- 5. GRÁFICOS -->
+    <section class="panel" aria-labelledby="ph">
+      <div class="phead"><h2 class="sec" id="ph">Produção por hora</h2><span class="sp"></span>
+        <span class="legend"><span><i class="sw" style="background:var(--sep)"></i>Separação</span><span><i class="sw" style="background:var(--ck)"></i>Checkout</span><span><i class="sw" style="background:var(--emb)"></i>Embalagem</span><span><i class="sw" style="background:var(--rep)"></i>Reposição</span><span><i class="sw" style="background:none;border-top:2px dashed #F87171;height:0"></i>Meta/h</span></span>
+      </div>
+      <div id="horas"></div>
+    </section>
+
+    <div class="two">
+      <section class="panel funil" aria-labelledby="fn">
+        <div class="phead"><h2 class="sec" id="fn">Funil operacional — hoje</h2><span class="sp"></span><span class="dim" style="font-size:12px">pedidos</span></div>
+        <div id="funil"></div>
+      </section>
+      <section class="panel" aria-labelledby="nt">
+        <div class="phead"><h2 class="sec" id="nt">Por que os gráficos de pizza saíram</h2></div>
+        <p class="muted" style="margin:0;font-size:13px;line-height:1.55">"Status dos pedidos" e "Situação da reposição" repetiam exatamente os números dos cards de Separação e Reposição. O espaço foi para o ranking e o funil, que trazem informação nova.</p>
+      </section>
+    </div>
+  </main>
+</div>
+<label class="toggle">Cenário:
+  <select id="cen"><option value="op">Operação em andamento</option><option value="vazio">Início do turno (sem dados)</option></select>
+</label>
+<script>
+const I={dash:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',tower:'M12 8v13M8 21h8M6 8a6 6 0 0 1 12 0M9 8a3 3 0 0 1 6 0',ped:'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8 11h8M8 15h5',lib:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.5-2',perf:'M3 17l6-6 4 4 8-8M15 7h6v6',lid:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3',trein:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',rel:'M5 20V10M12 20V4M19 20v-7',aud:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',diar:'M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h8',cel:'M7 2h10v20H7zM11 18h2',cx:'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10',cad:'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4'};
+const nav=[['Operação',[['Dashboard','dash',1],['Control Tower','tower'],['Pedidos','ped'],['Liberação','lib',0,5]]],['Pessoas',[['Performance','perf'],['Liderança dos turnos','lid'],['Treinamento','trein']]],['Análise',[['Relatórios','rel'],['Auditoria','aud'],['Diário de bordo','diar']]],['Configuração',[['Celulares','cel'],['Caixas','cx'],['Cadastros','cad']]]];
+const svgI=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+document.getElementById('nav').innerHTML=nav.map(([g,its])=>`<div><span class="glabel">${g}</span>${its.map(([l,i,on,b])=>`<a href="#" class="nitem${on?' on':''}">${svgI(I[i])}<span>${l}</span>${b?`<span class="badge">${b}</span>`:''}</a>`).join('')}</div>`).join('');
+
+/* Dados de exemplo — mesmos campos que dashboard.js calcula */
+const cards=[
+ {name:'Separação',cor:'var(--sep)',done:112,and:24,pend:44,unit:'pedidos',lAnd:'Em separação',extra:[['Total de itens','1.486']]},
+ {name:'Checkout',cor:'var(--ck)',done:96,and:8,pend:8,unit:'pedidos',lAnd:'Em checkout',extra:[['Total de itens','1.271']]},
+ {name:'Embalagem',cor:'var(--emb)',done:51,and:6,pend:39,unit:'pedidos',lAnd:'Embalando',extra:[['Total de itens','702']],hot:1},
+ {name:'Reposição',cor:'var(--rep)',done:12,and:0,pend:11,unit:'reposições',lAnd:'Em busca',extra:[['Encontrados','12'],['Não encontrados','6',1]],apoio:1,totalOverride:29}];
+const sla=[['48213','Loja Centro','Em separação','7,4'],['48190','Distribuidora Sul','Pendente','6,9'],['48177','Mercado Bom Preço','Pendente','6,2']];
+const rank={Separação:['var(--sep)',[['Ana Souza',38,'512 itens'],['Bruno Lima',33,'470 itens'],['Carla Dias',29,'401 itens']]],Checkout:['var(--ck)',[['Diego Alves',41],['Elisa Rocha',35],['Fábio Nunes',20]]],Embalagem:['var(--emb)',[['Gabi Torres',22],['Hugo Melo',17],['Iris Costa',12]]],Reposição:['var(--rep)',[['João Pires',9],['Karen Lopes',6],['Lucas Reis',3]]]};
+const horas=[[6,14,0,0,2],[7,22,10,4,3],[8,25,20,9,3],[9,21,22,12,2],[10,18,24,14,1],[11,12,20,12,1]];
+const META=60;
+const funil=[['Importados',180,'#71717A'],['Separados',112,'var(--sep)'],['Checkout',96,'var(--ck)'],['Embalados',51,'var(--emb)']];
+
+let turno='Todos',vazio=false;
+const $=id=>document.getElementById(id);
+function render(){
+ $('sub').textContent=`Ao vivo · atualiza a cada 30 s · 06:34 · ${turno==='Todos'?'todos os turnos':'turno '+turno.toLowerCase()}, 11/12/2026 · dados de exemplo`;
+ $('seg').innerHTML=['Todos','Manhã','Tarde','Noite'].map(t=>`<button aria-pressed="${t===turno}" data-t="${t}">${t}</button>`).join('');
+
+ $('alerts').innerHTML=vazio
+  ?`<div class="ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><b>Nenhum gargalo e nenhum pedido acima do SLA de 6h</b><span class="muted">Alertas aparecem aqui assim que algo sair do prazo.</span></div>`
+  :`<div class="gargalo"><span style="width:10px;height:10px;border-radius:50%;background:#F87171"></span><b style="color:#F87171;font-size:12px">GARGALO</b><b>Embalagem</b><span class="muted" style="flex:1 1 260px">Ritmo de 24 itens/h contra 38 necessários — 39 pedidos na fila. <span class="dim">(motivo vindo do Control Tower)</span></span><a href="#" style="font-weight:600;font-size:13px;padding:8px 4px">Abrir Control Tower →</a></div>
+   <div class="panel" style="padding:14px 16px">
+     <div class="phead" style="margin-bottom:10px"><h2 class="sec" style="color:#F7B23B">3 pedidos acima do SLA de 6h</h2><span class="sp"></span><a href="#" style="font-size:13px;font-weight:600">Ver todos →</a></div>
+     <div class="sla">${sla.map(([n,c,s,h])=>`<a href="#" class="slai"><div><div style="font-weight:700">#${n}</div><div class="muted" style="font-size:12px">${c} · ${s}</div></div><span class="h">${h} h</span></a>`).join('')}</div>
+   </div>`;
+
+ $('cards').innerHTML=cards.map(c=>{const tot=c.totalOverride||c.done+c.and+c.pend;const hot=c.hot&&!vazio;return `<article class="card${hot?' hot':''}"><div class="chead"><span class="cdot" style="background:${c.cor}"></span><h3>${c.name}</h3>${c.apoio?'<span class="dim" style="font-size:12px">apoio</span>':''}${hot?'<span class="tag">Gargalo</span>':''}</div>`+
+  (vazio?`<div style="padding:18px 0 8px"><b style="font-size:15px">Sem movimento ainda</b><p class="muted" style="font-size:13px;line-height:1.45;margin:6px 0 0">O turno da manhã começa às 06:00. Ontem neste horário: 0 ${c.unit}.</p></div>`
+  :`<div style="display:flex;align-items:baseline;gap:8px"><span class="big">${c.done}</span><span class="muted" style="font-size:13px">de ${tot} ${c.unit} · ${Math.round(c.done/tot*100)}%</span></div>
+   <div class="bar" aria-hidden="true"><span style="flex:${c.done};background:#E4E4E7"></span><span style="flex:${c.and};background:#7A7A85"></span><span style="flex:${c.pend}"></span></div>
+   <div style="display:flex;flex-direction:column;gap:6px">${c.apoio?'':`<div class="row"><span class="muted">${c.lAnd}</span><b>${c.and}</b></div>`}<div class="row"><span class="muted">Pendentes</span><b>${c.pend}</b></div>${c.extra.map(([l,v,w],i)=>`<div class="row${i===0?' sep':''}"><span class="muted">${l}</span><b class="${w?'warnv':''}">${v}</b></div>`).join('')}</div>`)+`</article>`}).join('');
+
+ $('prev').innerHTML=vazio?`<span>Previsão de conclusão aparece quando houver pedidos concluídos e pendentes.</span>`
+  :`<span>Ritmo da separação <b>42,6 pedidos/h</b></span><span>Previsão de conclusão do lote <b>07:36</b> <span class="dim">(em ~1h 02min)</span></span>`;
+
+ $('rank').innerHTML=Object.entries(rank).map(([area,[cor,l]])=>{const max=vazio?1:Math.max(...l.map(r=>r[1]));return `<div class="rcol"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span class="cdot" style="background:${cor}"></span><b style="font-size:13px">${area}</b></div>`+
+  (vazio?`<div class="dim" style="font-size:13px;padding:12px 0">Sem dados no período</div>`:l.map((r,i)=>`<div class="rline"><span class="rpos">${i+1}º</span><div style="flex:1;min-width:0"><div class="rname">${r[0]}</div><div class="rbar"><div style="height:100%;width:${Math.round(r[1]/max*100)}%;background:${cor};border-radius:2px"></div></div></div><div><div class="rval">${r[1]}</div>${r[2]?`<div class="dim" style="font-size:12px;text-align:right">${r[2]}</div>`:''}</div></div>`).join(''))+`</div>`}).join('');
+
+ // Produção por hora: barras empilhadas + linha de meta
+ const W=1000,H=220,P={l:36,r:8,t:10,b:26},max=70,cw=(W-P.l-P.r)/horas.length,y=v=>P.t+(H-P.t-P.b)*(1-v/max);
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Produção por hora, empilhada por etapa, com meta de ${META} por hora">`;
+ [0,20,40,60].forEach(v=>s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#26262E"/><text x="${P.l-8}" y="${y(v)+4}" fill="#8B8B96" font-size="12" text-anchor="end">${v}</text>`);
+ const cores=['#60A5FA','#34D399','#F59E0B','#C084FC'];
+ (vazio?[]:horas).forEach(([h,...vals],i)=>{let acc=0;const x=P.l+i*cw+cw*.22,w=cw*.56;vals.forEach((v,k)=>{if(!v)return;s+=`<rect x="${x}" y="${y(acc+v)}" width="${w}" height="${y(acc)-y(acc+v)-1.5}" fill="${cores[k]}" rx="2"/>`;acc+=v});s+=`<text x="${x+w/2}" y="${y(acc)-6}" fill="#EDEDF0" font-size="12" font-weight="600" text-anchor="middle">${acc}</text>`});
+ horas.forEach(([h],i)=>s+=`<text x="${P.l+i*cw+cw/2}" y="${H-6}" fill="#8B8B96" font-size="12" text-anchor="middle">${h}h</text>`);
+ s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(META)}" y2="${y(META)}" stroke="#F87171" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-P.r}" y="${y(META)-6}" fill="#F87171" font-size="12" text-anchor="end">meta ${META}/h</text></svg>`;
+ $('horas').innerHTML=s;
+
+ const fmax=funil[0][1];
+ $('funil').innerHTML=funil.map(([l,v,c])=>`<div class="fl"><span class="muted">${l}</span><div class="fb" style="width:${vazio?0:Math.max(2,v/fmax*100)}%;background:${c}"></div><b style="text-align:right">${vazio?0:v}</b></div>`).join('');
+}
+$('seg').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){turno=t;render()}});
+$('cen').addEventListener('change',e=>{vazio=e.target.value==='vazio';render()});
+render();
+</script>
+</body>
+</html>

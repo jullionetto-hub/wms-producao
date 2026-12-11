@@ -469,12 +469,12 @@ function _renderProtoKpis(pedList, pedListH) {
 function _transpBadgeProto(transp) {
   const t = (transp||'').trim();
   if (!t || t === '—') return '';
-  if (/DRIVE|RETIRADA/i.test(t))  return `<span style="background:rgba(201,82,79,.15);color:var(--red);border:1.5px solid rgba(201,82,79,.35);font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">Drive Thru</span>`;
-  if (/PRIME/i.test(t))           return `<span style="background:rgba(224,168,62,.15);color:var(--amber);border:1.5px solid rgba(224,168,62,.35);font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap"><i class="ti ti-star-filled" aria-hidden="true"></i> Prime</span>`;
-  if (/SEDEX/i.test(t))           return `<span style="background:rgba(79,70,229,.15);color:#818CF8;border:1.5px solid rgba(79,70,229,.35);font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">${t}</span>`;
-  if (/^PAC/i.test(t))            return `<span style="background:rgba(87,185,129,.15);color:#4ADE80;border:1.5px solid rgba(87,185,129,.35);font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">${t}</span>`;
-  if (/MOTOBOY|MOTO/i.test(t))    return `<span style="background:rgba(139,92,246,.15);color:#C4B5FD;border:1.5px solid rgba(139,92,246,.35);font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">${t}</span>`;
-  return `<span style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap">${t}</span>`;
+  if (/DRIVE|RETIRADA/i.test(t))  return `<span style="background:rgba(201,82,79,.15);color:var(--red);border:1.5px solid rgba(201,82,79,.35);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">Drive Thru</span>`;
+  if (/PRIME/i.test(t))           return `<span style="background:rgba(224,168,62,.15);color:var(--amber);border:1.5px solid rgba(224,168,62,.35);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap"><i class="ti ti-star-filled" aria-hidden="true"></i> Prime</span>`;
+  if (/SEDEX/i.test(t))           return `<span style="background:rgba(79,70,229,.15);color:#818CF8;border:1.5px solid rgba(79,70,229,.35);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">${t}</span>`;
+  if (/^PAC/i.test(t))            return `<span style="background:rgba(87,185,129,.15);color:#4ADE80;border:1.5px solid rgba(87,185,129,.35);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">${t}</span>`;
+  if (/MOTOBOY|MOTO/i.test(t))    return `<span style="background:rgba(139,92,246,.15);color:#C4B5FD;border:1.5px solid rgba(139,92,246,.35);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">${t}</span>`;
+  return `<span style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap">${t}</span>`;
 }
 
 // Atualiza só o badge do menu — chamado via socket quando um item entra/sai
@@ -549,15 +549,15 @@ async function carregarProtocolo() {
           <table style="width:100%;border-collapse:collapse;font-size:12px">
             <thead>
               <tr style="background:var(--surface2);border-bottom:2px solid var(--border)">
-                <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Data</th>
-                <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Nº Pedido</th>
-                <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Entrega</th>
-                <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Código</th>
-                <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Descrição</th>
-                <th style="padding:10px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Qtd</th>
-                <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Separador</th>
-                <th style="padding:10px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Aviso</th>
-                ${usuarioAtual?.perfil==='supervisor' ? `<th style="padding:10px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Ação</th>` : ''}
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Data</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Nº Pedido</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Entrega</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Código</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Descrição</th>
+                <th style="padding:10px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Qtd</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Separador</th>
+                <th style="padding:10px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Aviso</th>
+                ${usuarioAtual?.perfil==='supervisor' ? `<th style="padding:10px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Ação</th>` : ''}
               </tr>
             </thead>
             <tbody>
@@ -568,7 +568,7 @@ async function carregarProtocolo() {
                   <td style="padding:9px 12px;color:var(--text3);font-size:11px;white-space:nowrap">${dataFmt}</td>
                   <td style="padding:9px 12px;white-space:nowrap">
                     <span style="font-family:'Space Mono',monospace;font-weight:800;font-size:13px;color:var(--indigo)">#${r._ped.numero_pedido}</span>
-                    ${r._ped.cliente && r._ped.cliente !== '—' ? `<div style="font-size:10px;color:var(--text3);margin-top:1px">${r._ped.cliente}</div>` : ''}
+                    ${r._ped.cliente && r._ped.cliente !== '—' ? `<div style="font-size:11px;color:var(--text3);margin-top:1px">${r._ped.cliente}</div>` : ''}
                   </td>
                   <td style="padding:9px 12px">${transp}</td>
                   <td style="padding:9px 12px;font-family:'Space Mono',monospace;font-weight:700;color:var(--red);font-size:12px;white-space:nowrap">${r.codigo||'—'}</td>
@@ -642,14 +642,14 @@ async function carregarProtocolo() {
             <table style="width:100%;border-collapse:collapse;font-size:12px">
               <thead>
                 <tr style="background:var(--surface2);border-bottom:2px solid var(--border)">
-                  <th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Data</th>
-                  <th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Nº Pedido</th>
-                  <th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Entrega</th>
-                  <th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Código</th>
-                  <th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Descrição</th>
-                  <th style="padding:9px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Qtd</th>
-                  <th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Separador</th>
-                  <th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Encerrado por</th>
+                  <th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Data</th>
+                  <th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Nº Pedido</th>
+                  <th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Entrega</th>
+                  <th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Código</th>
+                  <th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Descrição</th>
+                  <th style="padding:9px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Qtd</th>
+                  <th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Separador</th>
+                  <th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">Encerrado por</th>
                 </tr>
               </thead>
               <tbody>
@@ -666,13 +666,13 @@ async function carregarProtocolo() {
                   try { _hist = Array.isArray(r.historico) ? r.historico : (r.historico ? JSON.parse(r.historico) : []); } catch{}
                   const _viaBuscaFinal = _hist.some(h => h.acao === 'protocolado_busca_final');
                   const _origemTag = _viaBuscaFinal
-                    ? `<span style="font-size:9px;font-weight:800;color:#dc2626;background:rgba(220,38,38,.1);padding:1px 6px;border-radius:10px;margin-left:5px;white-space:nowrap">busca final</span>`
-                    : `<span style="font-size:9px;font-weight:800;color:var(--indigo);background:rgba(139,92,246,.1);padding:1px 6px;border-radius:10px;margin-left:5px;white-space:nowrap">supervisor</span>`;
+                    ? `<span style="font-size:11px;font-weight:800;color:#dc2626;background:rgba(220,38,38,.1);padding:1px 6px;border-radius:10px;margin-left:5px;white-space:nowrap">busca final</span>`
+                    : `<span style="font-size:11px;font-weight:800;color:var(--indigo);background:rgba(139,92,246,.1);padding:1px 6px;border-radius:10px;margin-left:5px;white-space:nowrap">supervisor</span>`;
                   return `<tr style="border-bottom:1px solid var(--border)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
                     <td style="padding:8px 12px;color:var(--text3);font-size:11px;white-space:nowrap">${dataFmt}</td>
                     <td style="padding:8px 12px;white-space:nowrap">
                       <span style="font-family:'Space Mono',monospace;font-weight:800;font-size:12px;color:var(--green)">#${r._ped.numero_pedido}</span>
-                      ${r._ped.cliente && r._ped.cliente !== '—' ? `<div style="font-size:10px;color:var(--text3)">${r._ped.cliente}</div>` : ''}
+                      ${r._ped.cliente && r._ped.cliente !== '—' ? `<div style="font-size:11px;color:var(--text3)">${r._ped.cliente}</div>` : ''}
                     </td>
                     <td style="padding:8px 12px">${transp}</td>
                     <td style="padding:8px 12px;font-family:'Space Mono',monospace;font-weight:700;color:var(--red);font-size:12px">${r.codigo||'—'}</td>

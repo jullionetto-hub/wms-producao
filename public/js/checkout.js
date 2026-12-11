@@ -78,7 +78,7 @@ function _renderFilaCkMobile(fila) {
     <div data-pedido="${p.numero_pedido}" style="border:1.5px solid ${bordaCor};border-radius:12px;padding:12px 14px;margin-bottom:8px;background:var(--surface)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <div style="font-size:20px;font-weight:800;color:var(--accent);font-family:'Space Mono',monospace">#${p.numero_pedido}</div>
-        <span class="pill pendente" style="font-size:10px">aguardando ck</span>
+        <span class="pill pendente" style="font-size:11px">aguardando ck</span>
       </div>
       <div style="display:flex;gap:12px;font-size:12px;color:var(--text2)">
         <span><b style="color:var(--text)">${p.itens||0} itens</b></span>
@@ -150,7 +150,7 @@ async function carregarAguardandoCkMobile() {
       <div style="border:2px solid var(--orange);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:rgba(251,146,60,.1)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
           <div style="font-size:20px;font-weight:800;color:#c2410c;font-family:'Space Mono',monospace">#${r.numero_pedido}</div>
-          <span style="background:rgba(251,146,60,.2);color:var(--orange);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:800">⏳ AGUARDANDO</span>
+          <span style="background:rgba(251,146,60,.2);color:var(--orange);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800">⏳ AGUARDANDO</span>
         </div>
         <div style="font-size:12px;color:var(--text2);margin-bottom:6px">
           <b>${r.ped_itens||0} itens</b> &nbsp;•&nbsp; ${r.separador_nome||'—'}
@@ -158,7 +158,7 @@ async function carregarAguardandoCkMobile() {
         </div>
         ${itens.length ? `
         <div style="background:var(--surface);border:1px solid rgba(251,146,60,.4);border-radius:8px;padding:8px 10px;margin-bottom:8px">
-          <div style="font-size:10px;font-weight:700;color:var(--orange);letter-spacing:.5px;margin-bottom:4px">ITENS FALTANDO</div>
+          <div style="font-size:11px;font-weight:700;color:var(--orange);letter-spacing:.5px;margin-bottom:4px">ITENS FALTANDO</div>
           ${itens.map(it=>`<div style="font-size:12px;color:var(--text);padding:2px 0"><b>${it.codigo}</b> · ${it.descricao} · x${it.quantidade}</div>`).join('')}
         </div>` : ''}
         <button onclick="retomarCheckoutMobile(${r.id})" style="width:100%;background:#f97316;color:#fff;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:700;cursor:pointer">
@@ -277,18 +277,18 @@ function _renderSessoesCk(sessoes) {
   if (!filtradas.length) return '';
   return `
     <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">
-      <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:6px">HISTÓRICO DE CHECKOUT</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:6px">HISTÓRICO DE CHECKOUT</div>
       ${filtradas.map(s => {
         const bgBadge = s.acao==='concluido'?'rgba(87,185,129,.15)':s.acao==='aguardando_item'?'rgba(251,146,60,.15)':s.acao==='pausado'?'rgba(139,92,246,.15)':'rgba(79,70,229,.15)';
         const txBadge = s.acao==='concluido'?'#15803d':s.acao==='aguardando_item'?'#c2410c':s.acao==='pausado'?'#6d28d9':'#4338CA';
         const label   = s.acao==='concluido'?'OK':s.acao==='aguardando_item'?'Aguard':s.acao==='pausado'?'Pausado':s.acao==='retomado'?'Retomado':s.acao==='aberto'?'Aberto':'—';
         return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:var(--surface2);border-radius:6px;margin-bottom:3px;font-size:11px;gap:6px">
           <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1">
-            <span style="flex-shrink:0;padding:1px 5px;background:${bgBadge};color:${txBadge};border-radius:4px;font-size:10px;font-weight:700">${label}</span>
+            <span style="flex-shrink:0;padding:1px 5px;background:${bgBadge};color:${txBadge};border-radius:4px;font-size:11px;font-weight:700">${label}</span>
             <span style="color:var(--text2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.operador_nome||'—'}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-            <span style="color:var(--text3);font-size:10px">${s.hora_inicio||'—'} → ${s.hora_fim||'andamento'}</span>
+            <span style="color:var(--text3);font-size:11px">${s.hora_inicio||'—'} → ${s.hora_fim||'andamento'}</span>
             <span style="font-weight:700;color:${txBadge};min-width:28px;text-align:right">${s.tempo_min > 0 ? s.tempo_min+'min' : '—'}</span>
           </div>
         </div>`;
@@ -340,13 +340,13 @@ async function buscarCaixaMobile() {
       const liberado  = r.status === 'liberado';
       const itensHtml = (r.itens_lista||[]).length > 0 && !concluido && !liberado
         ? `<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
-            <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.6px;margin-bottom:6px">ITENS DO PEDIDO — confira cada um</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;margin-bottom:6px">ITENS DO PEDIDO — confira cada um</div>
             ${r.itens_lista.map(it => `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;background:var(--surface);border-radius:6px;margin-bottom:3px;border:1px solid var(--border)">
                 <div style="flex:1;min-width:0">
                   <span style="font-size:11px;font-weight:700;color:var(--accent)">${it.codigo||'—'}</span>
                   <span style="font-size:11px;color:var(--text);margin-left:5px">${it.descricao||'—'}</span>
-                  <div style="font-size:10px;color:var(--text3)">${it.endereco||'—'} · x${it.quantidade||1}</div>
+                  <div style="font-size:11px;color:var(--text3)">${it.endereco||'—'} · x${it.quantidade||1}</div>
                 </div>
                 <div class="ck-chk-grupo" style="display:flex;gap:3px;flex-shrink:0">
                   <button data-role="ok" onclick="marcarItemChecagemMobile(${r.id},${it.item_id},'${it.codigo}','${(it.descricao||'').replace(/'/g,"\\'")}',${it.quantidade||1},true,this)"
@@ -356,7 +356,7 @@ async function buscarCaixaMobile() {
                 </div>
               </div>`).join('')}
           </div>` : (r.itens_lista||[]).length > 0 ? `<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px">
-            <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:8px">ITENS DO PEDIDO</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;margin-bottom:8px">ITENS DO PEDIDO</div>
             ${r.itens_lista.map(it=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--surface);border-radius:8px;margin-bottom:4px;border:1.5px solid ${it.status==='encontrado'?'rgba(87,185,129,.4)':it.status==='falta'?'rgba(201,82,79,.4)':'var(--border)'}">
               <div><span style="font-size:12px;font-weight:700;color:var(--accent)">${it.codigo||'—'}</span>
               <span style="font-size:12px;color:var(--text);margin-left:6px">${it.descricao||'—'}</span></div>
@@ -495,13 +495,13 @@ async function buscarCaixa() {
       const liberado  = r.status === 'liberado';
       const itensHtml = (r.itens_lista||[]).length > 0 && !concluido && !liberado
         ? `<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
-            <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.6px;margin-bottom:6px">ITENS DO PEDIDO — confira cada um</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;margin-bottom:6px">ITENS DO PEDIDO — confira cada um</div>
             ${r.itens_lista.map(it=>`
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;background:var(--surface);border-radius:6px;margin-bottom:3px;border:1px solid var(--border)">
                 <div style="min-width:0">
                   <span style="font-size:11px;font-weight:700;color:var(--accent)">${it.codigo||'—'}</span>
                   <span style="font-size:11px;color:var(--text);margin-left:6px">${it.descricao||'—'}</span>
-                  <span style="font-size:10px;color:var(--text3);margin-left:5px">${it.endereco||'—'} · x${it.quantidade||1}</span>
+                  <span style="font-size:11px;color:var(--text3);margin-left:5px">${it.endereco||'—'} · x${it.quantidade||1}</span>
                 </div>
                 <div class="ck-chk-grupo" style="display:flex;gap:3px;flex-shrink:0">
                   <button data-role="ok" onclick="marcarItemChecagemDesk(${r.id},${it.item_id},'${it.codigo}','${(it.descricao||'').replace(/'/g,"\\'")}',${it.quantidade||1},true,this)"
@@ -526,7 +526,7 @@ async function buscarCaixa() {
             <div style="font-size:22px;font-weight:800;color:var(--accent);font-family:'Space Mono',monospace">#${r.numero_pedido}</div>
             <div style="font-size:13px;color:var(--text3);margin-top:2px">
               ${r.ped_itens||0} itens &nbsp;•&nbsp; ${r.sep_nome||r.separador_nome||'—'} &nbsp;•&nbsp;
-              <span class="pill ${r.ped_status||r.status}" style="font-size:10px">${r.ped_status||r.status}</span>
+              <span class="pill ${r.ped_status||r.status}" style="font-size:11px">${r.ped_status||r.status}</span>
             </div>
             ${r.hora_criacao?`<div style="font-size:11px;color:var(--text3);margin-top:2px">Iniciado às ${r.hora_criacao}</div>`:''}
           </div>

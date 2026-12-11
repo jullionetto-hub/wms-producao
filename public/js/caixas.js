@@ -37,7 +37,7 @@ async function carregarCaixas() {
         <div class="card" style="margin-bottom:0;cursor:pointer;border-top:3px solid ${cor}" onclick="abrirModalCaixa(${c.numero})">
           <div style="font-weight:800;font-size:15px;color:var(--text)">Caixa ${String(c.numero).padStart(2,'0')}</div>
           <div style="font-size:12px;font-weight:700;color:${cor};margin:6px 0 4px">${label}</div>
-          <div style="font-size:10px;color:var(--text3)">${quando ? `${quando}${quem?` · ${pfEsc(quem)}`:''}` : 'Sem registro'}</div>
+          <div style="font-size:11px;color:var(--text3)">${quando ? `${quando}${quem?` · ${pfEsc(quem)}`:''}` : 'Sem registro'}</div>
         </div>`;
     }).join('');
   } catch(e) { grid.innerHTML = '<div style="color:var(--red);font-size:12px;padding:12px">Erro ao carregar caixas.</div>'; }
@@ -63,7 +63,7 @@ async function abrirModalCaixa(numero) {
     const lista = await res.json();
     if (!lista.length) { hist.innerHTML = ''; return; }
     hist.innerHTML = `
-      <div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:6px;letter-spacing:.2px">CONFERÊNCIAS ANTERIORES</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:6px;letter-spacing:.2px">CONFERÊNCIAS ANTERIORES</div>
       <div style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
         ${lista.map(h => {
           const ok = h.organizada && h.limpa && !h.produtos_espalhados && !h.objetos_indevidos;

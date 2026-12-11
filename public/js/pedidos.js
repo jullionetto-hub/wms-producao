@@ -271,7 +271,7 @@ function _renderTabelaPedidos() {
       const corTempo = totalMin > 120 ? 'var(--red)' : totalMin > 60 ? 'var(--amber)' : 'var(--green)';
       const stat = (label, val, cor) =>
         `<div style="display:flex;flex-direction:column;align-items:center;padding:0 10px;border-left:1px solid var(--border)">
-          <span style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.2px;white-space:nowrap">${label}</span>
+          <span style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.2px;white-space:nowrap">${label}</span>
           <span style="font-size:13px;font-weight:800;color:${cor};font-family:'Space Mono',monospace;line-height:1.2">${val}</span>
         </div>`;
       totEl.style.display = 'flex';
@@ -302,7 +302,7 @@ function _renderTabelaPedidos() {
       </td>
       <td style="font-size:11px;color:var(--text2);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.cliente||''}">${p.cliente||'—'}</td>
       <td style="font-size:11px;font-weight:700;color:${corTransp}">${p.transportadora||'—'}${primeBadge}</td>
-      <td style="font-size:11px;white-space:nowrap">${p.estado ? `<span title="${_fiscalLabel(p.estado) || 'estado não mapeado'}" style="font-weight:700;color:var(--text2)">${p.estado}</span>${_fiscalLabel(p.estado) ? ` <span class="pill" style="font-size:9px;padding:1px 6px;background:${_fiscalLabel(p.estado)==='NF cheia'?'rgba(87,185,129,.15)':'rgba(139,92,246,.15)'};color:${_fiscalLabel(p.estado)==='NF cheia'?'var(--green)':'var(--indigo)'};border:1px solid ${_fiscalLabel(p.estado)==='NF cheia'?'rgba(87,185,129,.35)':'rgba(139,92,246,.35)'}">${_fiscalLabel(p.estado)}</span>` : ''}` : '<span style="color:var(--text3)">—</span>'}</td>
+      <td style="font-size:11px;white-space:nowrap">${p.estado ? `<span title="${_fiscalLabel(p.estado) || 'estado não mapeado'}" style="font-weight:700;color:var(--text2)">${p.estado}</span>${_fiscalLabel(p.estado) ? ` <span class="pill" style="font-size:11px;padding:1px 6px;background:${_fiscalLabel(p.estado)==='NF cheia'?'rgba(87,185,129,.15)':'rgba(139,92,246,.15)'};color:${_fiscalLabel(p.estado)==='NF cheia'?'var(--green)':'var(--indigo)'};border:1px solid ${_fiscalLabel(p.estado)==='NF cheia'?'rgba(87,185,129,.35)':'rgba(139,92,246,.35)'}">${_fiscalLabel(p.estado)}</span>` : ''}` : '<span style="color:var(--text3)">—</span>'}</td>
       <td style="font-size:11px;color:var(--amber);font-weight:600;white-space:nowrap">${p.aguardando_desde||'—'}</td>
       <td>${_badgePrioridade(p.prioridade)}</td>
       <td style="font-size:12px;color:var(--text2)">${p.separador_nome||'—'}</td>
@@ -1596,8 +1596,8 @@ function renderHistorico() {
   if (!historicoImportacoes.length) { el.innerHTML = '<div style="color:var(--text3);font-size:11px;text-align:center;padding:14px">Nenhuma importação</div>'; return; }
   el.innerHTML = historicoImportacoes.map(h=>`
     <div class="hist-item">
-      <div><div style="color:var(--green);font-weight:700">${h.ok} pedido(s)</div>${h.erro>0?`<div style="color:var(--amber);font-size:10px">${h.erro} repetido(s) bloqueado(s)</div>`:''}</div>
-      <div style="color:var(--text3);font-size:10px">${h.data} às ${h.hora}</div>
+      <div><div style="color:var(--green);font-weight:700">${h.ok} pedido(s)</div>${h.erro>0?`<div style="color:var(--amber);font-size:11px">${h.erro} repetido(s) bloqueado(s)</div>`:''}</div>
+      <div style="color:var(--text3);font-size:11px">${h.data} às ${h.hora}</div>
     </div>`).join('');
 }
 
@@ -1916,11 +1916,11 @@ async function carregarPedidosPendentesReposicao() {
     let html = `<div style="display:flex;gap:8px;margin-bottom:10px;">
       <div style="flex:1;background:rgba(201,82,79,.1);border:1px solid rgba(201,82,79,.35);border-radius:8px;padding:10px;text-align:center;">
         <div style="font-size:20px;font-weight:500;color:var(--red);">${numPedidos}</div>
-        <div style="font-size:10px;color:var(--red);letter-spacing:.5px;">PEDIDOS</div>
+        <div style="font-size:11px;color:var(--red);letter-spacing:.5px;">PEDIDOS</div>
       </div>
       <div style="flex:1;background:rgba(201,82,79,.1);border:1px solid rgba(201,82,79,.35);border-radius:8px;padding:10px;text-align:center;">
         <div style="font-size:20px;font-weight:500;color:var(--red);">${totalItens}</div>
-        <div style="font-size:10px;color:var(--red);letter-spacing:.5px;">ITENS</div>
+        <div style="font-size:11px;color:var(--red);letter-spacing:.5px;">ITENS</div>
       </div>
     </div>`;
 
@@ -1930,9 +1930,9 @@ async function carregarPedidosPendentesReposicao() {
         <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(201,82,79,.06);">
           <div>
             <span style="font-family:'Space Mono',monospace;font-size:14px;font-weight:500;color:var(--text);">#${numPed}</span>
-            <span style="font-size:10px;color:var(--text3);margin-left:8px;">desde ${tempoMaisAntigo||'—'}</span>
+            <span style="font-size:11px;color:var(--text3);margin-left:8px;">desde ${tempoMaisAntigo||'—'}</span>
           </div>
-          <span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(201,82,79,.15);color:var(--red);border:1px solid rgba(201,82,79,.35);">${itensAviso.length} item${itensAviso.length>1?'s':''}</span>
+          <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(201,82,79,.15);color:var(--red);border:1px solid rgba(201,82,79,.35);">${itensAviso.length} item${itensAviso.length>1?'s':''}</span>
         </div>`;
 
       itensAviso.forEach(a => {
@@ -1941,9 +1941,9 @@ async function carregarPedidosPendentesReposicao() {
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
                 <span style="font-family:'Space Mono',monospace;font-size:12px;font-weight:500;color:var(--text);">${a.endereco||'—'}</span>
-                <span style="font-size:10px;font-weight:500;padding:1px 6px;border-radius:4px;background:rgba(201,82,79,.15);color:var(--red);">aguardando</span>
+                <span style="font-size:11px;font-weight:500;padding:1px 6px;border-radius:4px;background:rgba(201,82,79,.15);color:var(--red);">aguardando</span>
               </div>
-              <div style="font-size:10px;color:var(--text3);font-family:monospace;">${a.codigo||'—'}</div>
+              <div style="font-size:11px;color:var(--text3);font-family:monospace;">${a.codigo||'—'}</div>
               <div style="font-size:12px;color:var(--text);line-height:1.3;margin-top:1px;">${a.descricao||'—'}</div>
             </div>
             <div style="font-size:20px;font-weight:500;color:var(--text);flex-shrink:0;">×${a.quantidade||1}</div>
@@ -2213,7 +2213,7 @@ function renderHistoricoModal() {
   const el = document.getElementById('modal-hist-importacoes');
   if (!el) return;
   if (!historicoImportacoes.length) { el.innerHTML = '<div style="color:var(--text3);font-size:11px;text-align:center;padding:14px">Nenhuma importação</div>'; return; }
-  el.innerHTML = historicoImportacoes.map(h=>`<div class="hist-item"><div><div style="color:var(--green);font-weight:700">${h.ok} pedido(s)</div>${h.erro>0?`<div style="color:var(--amber);font-size:10px">${h.erro} repetido(s) bloqueado(s)</div>`:''}</div><div style="color:var(--text3);font-size:10px">${h.data} às ${h.hora}</div></div>`).join('');
+  el.innerHTML = historicoImportacoes.map(h=>`<div class="hist-item"><div><div style="color:var(--green);font-weight:700">${h.ok} pedido(s)</div>${h.erro>0?`<div style="color:var(--amber);font-size:11px">${h.erro} repetido(s) bloqueado(s)</div>`:''}</div><div style="color:var(--text3);font-size:11px">${h.data} às ${h.hora}</div></div>`).join('');
 }
 function mostrarStatusModal(msg, tipo) {
   const cores = { carregando:'background:rgba(79,70,229,.15);border:1px solid rgba(79,70,229,.35);color:var(--indigo)', sucesso:'background:rgba(87,185,129,.15);border:1px solid rgba(87,185,129,.35);color:var(--green)', erro:'background:rgba(201,82,79,.15);border:1px solid rgba(201,82,79,.35);color:var(--red)', aviso:'background:rgba(224,168,62,.15);border:1px solid rgba(224,168,62,.35);color:var(--amber)' };
@@ -2373,7 +2373,7 @@ function _resumoQuantidade(total, qtd) {
 function _chipResumo(valor, rotulo, cor) {
   return `<div style="flex:1;min-width:120px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid ${cor};border-radius:8px;padding:8px 12px">
       <div style="font-family:'Space Mono',monospace;font-size:20px;font-weight:800;color:var(--text)">${valor}</div>
-      <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;text-transform:uppercase">${rotulo}</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;text-transform:uppercase">${rotulo}</div>
     </div>`;
 }
 
@@ -2621,7 +2621,7 @@ function _renderLoteManualLista() {
   }
   el.innerHTML = _loteManualPedidos.map((p, idx) => `
     <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2)">
-      <span style="width:20px;height:20px;border-radius:5px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${idx+1}</span>
+      <span style="width:20px;height:20px;border-radius:5px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${idx+1}</span>
       <div style="flex:1;min-width:0">
         <div style="font-size:12px;font-weight:700;color:var(--text)">#${pfEsc(p.numero_pedido)}</div>
         <div style="font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${pfEsc(p.cliente||'—')} · ${p.total_itens||p.itens||0} itens</div>
@@ -2717,9 +2717,9 @@ function filtrarTurnoLote(turno) {
 function _renderListaColabs(el, seps, cls) {
   if (!seps.length) { el.innerHTML = '<div style="color:var(--text3);font-size:12px">Nenhum colaborador neste turno</div>'; return; }
   const linhas = seps.map(s =>
-    `<label style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px;font-weight:600"><input type="checkbox" class="${cls}" value="${escHtml(s.id)}" data-nome="${escHtml(s.nome)}" checked style="accent-color:var(--accent)" onchange="_atualizarContagemColabs('${cls}')"><span style="flex:1">${escHtml(s.nome)}</span><span style="font-size:10px;font-weight:600;color:var(--text3)">${escHtml(s.turno || '')}</span></label>`
+    `<label style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px;font-weight:600"><input type="checkbox" class="${cls}" value="${escHtml(s.id)}" data-nome="${escHtml(s.nome)}" checked style="accent-color:var(--accent)" onchange="_atualizarContagemColabs('${cls}')"><span style="flex:1">${escHtml(s.nome)}</span><span style="font-size:11px;font-weight:600;color:var(--text3)">${escHtml(s.turno || '')}</span></label>`
   ).join('');
-  const btn = 'padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);font-size:10px;font-weight:700;cursor:pointer';
+  const btn = 'padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);font-size:11px;font-weight:700;cursor:pointer';
   el.innerHTML =
     `<div style="border:1.5px solid var(--border);border-radius:8px;background:var(--surface2);overflow:hidden">` +
       `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--surface)">` +
@@ -2781,7 +2781,7 @@ function _htmlPreviewLotes(data) {
   return `
     <div style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:10px">
       PRÉVIA — ${data.lotes.length} lote(s), ${totalPedidos} de ${data.total_disponivel ?? totalPedidos} pedido(s) elegíveis
-      ${data.cenario ? `<span style="font-size:9px;font-weight:700;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:var(--text2);letter-spacing:.5px;margin-left:4px">${cenarioLabel[data.cenario]||'AUTOMÁTICO'}</span>` : ''}
+      ${data.cenario ? `<span style="font-size:11px;font-weight:700;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:var(--text2);letter-spacing:.5px;margin-left:4px">${cenarioLabel[data.cenario]||'AUTOMÁTICO'}</span>` : ''}
       ${data.drive_thru_excluidos ? ` · ${data.drive_thru_excluidos} Drive Thru fora (individual)` : ''}
       ${data.ignorados ? ` · ${data.ignorados} pedido(s) do pool ignorado(s)${data.ignorados_numeros?.length ? ` (#${data.ignorados_numeros.join(', #')})` : ''}` : ''}
     </div>
@@ -2795,7 +2795,7 @@ function _htmlPreviewLotes(data) {
         const tempoEst = estimarTempoSep(l.itens_total, l.pontuacao_total, skusTotal) || '—';
         return `<tr>
         <td style="font-weight:700;color:var(--text)">${l.separador_nome}</td>
-        <td style="color:var(--green);font-weight:700">${l.pedidos.length} <span style="font-size:10px;color:var(--text3);font-weight:400">(${l.pedidos.map(p=>'#'+p.numero_pedido).join(', ')})</span></td>
+        <td style="color:var(--green);font-weight:700">${l.pedidos.length} <span style="font-size:11px;color:var(--text3);font-weight:400">(${l.pedidos.map(p=>'#'+p.numero_pedido).join(', ')})</span></td>
         <td style="font-family:'Space Mono',monospace;font-size:11px;color:var(--indigo)" title="Distância ponderada do algoritmo: ${l.distancia_ponderada ?? '—'} (não é metros — unidade abstrata de distância×dificuldade)">${(l.rota||l.ruas).join(' → ')}</td>
         <td style="font-weight:600">${l.itens_total}</td>
         <td><span style="font-family:'Space Mono',monospace;color:var(--indigo);font-weight:700">${l.pontuacao_total}</span></td>
@@ -3088,18 +3088,18 @@ function renderResultadoTurnos(data) {
   const maxPed   = Math.max(...plano.map(t => t.pedidos_count||0), 1);
 
   // Cards dos turnos
-  let html = `<div style="font-size:10px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:10px">RESULTADO — DISTRIBUIÇÃO POR TURNO</div>`;
+  let html = `<div style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:10px">RESULTADO — DISTRIBUIÇÃO POR TURNO</div>`;
   html += `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">`;
   plano.forEach((t,i) => {
     const ptsPorSep = t.separadores ? Math.round(t.pontuacao_total / t.separadores) : 0;
     html += `<div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid ${colors[i]};border-radius:8px;padding:12px">
       <div style="font-size:11px;font-weight:800;color:${colors[i]};margin-bottom:8px;letter-spacing:.5px">${t.nome.toUpperCase()}</div>
       <div style="font-size:22px;font-weight:900;color:var(--text);line-height:1">${t.pedidos_count}</div>
-      <div style="font-size:9px;color:var(--text3);margin-bottom:8px">pedidos</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">pedidos</div>
       <div style="font-size:13px;font-weight:700;color:var(--text)">${t.itens_total||0} itens</div>
-      <div style="font-size:9px;color:var(--text3);margin-bottom:6px">${t.pontuacao_total} pts · ${t.separadores} sep</div>
-      <div style="font-size:10px;font-weight:700;color:var(--text2)">${ptsPorSep} pts/sep</div>
-      <div style="font-size:9px;color:var(--text3)">~${t.ruas_media} ruas/ped · ${t.skus_media} SKUs/ped</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px">${t.pontuacao_total} pts · ${t.separadores} sep</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text2)">${ptsPorSep} pts/sep</div>
+      <div style="font-size:11px;color:var(--text3)">~${t.ruas_media} ruas/ped · ${t.skus_media} SKUs/ped</div>
     </div>`;
   });
   html += `</div>`;
@@ -3114,7 +3114,7 @@ function renderResultadoTurnos(data) {
     html += `<details style="margin-bottom:6px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;overflow:hidden">
       <summary style="padding:10px 14px;cursor:pointer;font-size:12px;font-weight:700;color:${colors[i]};list-style:none;display:flex;align-items:center;justify-content:space-between">
         <span>${t.nome} — ${t.pedidos_count} pedidos</span>
-        <span style="font-size:10px;font-weight:400;color:var(--text3)">clique para ver</span>
+        <span style="font-size:11px;font-weight:400;color:var(--text3)">clique para ver</span>
       </summary>
       <div style="padding:8px 14px 12px;font-size:11px;color:var(--text2);line-height:1.8">${t.pedidos.join(', ') || '—'}</div>
     </details>`;
@@ -3252,13 +3252,13 @@ async function distManualBuscar() {
       <table style="width:100%;border-collapse:collapse;font-size:12px">
         <thead>
           <tr style="background:var(--surface2)">
-            <th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">PEDIDO</th>
-            <th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">CLIENTE</th>
-            <th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">ITENS</th>
-            <th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">SKUs</th>
-            <th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">⏱ TEMPO EST.</th>
-            <th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">HORÁRIO</th>
-            <th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">ATRIBUIR PARA</th>
+            <th style="padding:8px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">PEDIDO</th>
+            <th style="padding:8px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">CLIENTE</th>
+            <th style="padding:8px 10px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">ITENS</th>
+            <th style="padding:8px 10px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">SKUs</th>
+            <th style="padding:8px 10px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">⏱ TEMPO EST.</th>
+            <th style="padding:8px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">HORÁRIO</th>
+            <th style="padding:8px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">ATRIBUIR PARA</th>
             <th style="padding:8px 4px"></th>
           </tr>
         </thead>
@@ -3412,7 +3412,7 @@ function imprimirPedidosDistribuicao() {
       h2 { font-size: 15px; margin-bottom: 4px; }
       p.sub { font-size: 11px; color: #666; margin-bottom: 14px; }
       table { width: 100%; border-collapse: collapse; }
-      th { background: #f0f0f0; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 6px 10px; border: 1px solid #ccc; text-align: left; letter-spacing: .5px; }
+      th { background: #f0f0f0; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 6px 10px; border: 1px solid #ccc; text-align: left; letter-spacing: .5px; }
       td { padding: 6px 10px; border: 1px solid #ddd; font-size: 12px; }
       tr:nth-child(even) td { background: #f9f9f9; }
       @media print { body { margin: 8px; } }
@@ -3455,8 +3455,8 @@ async function calcularDistribuicao() {
     const turnoAtivo = _turnoAtivoDistribuicao;
     let html = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       <span style="font-size:11px;font-weight:700;color:${_modoPrime?'var(--amber)':'var(--accent)'};letter-spacing:1px">${_modoPrime?'RESULTADO PRIME':'RESULTADO DA DISTRIBUIÇÃO'}</span>
-      <span style="font-size:9px;font-weight:700;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:var(--text2);letter-spacing:.5px">${cenarioUsado}</span>
-      ${turnoAtivo ? `<span style="font-size:9px;font-weight:700;background:rgba(79,70,229,.15);border:1px solid rgba(79,70,229,.4);border-radius:4px;padding:2px 7px;color:var(--accent);letter-spacing:.5px">TURNO ${turnoLabel[turnoAtivo]||turnoAtivo}</span>` : ''}
+      <span style="font-size:11px;font-weight:700;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:var(--text2);letter-spacing:.5px">${cenarioUsado}</span>
+      ${turnoAtivo ? `<span style="font-size:11px;font-weight:700;background:rgba(79,70,229,.15);border:1px solid rgba(79,70,229,.4);border-radius:4px;padding:2px 7px;color:var(--accent);letter-spacing:.5px">TURNO ${turnoLabel[turnoAtivo]||turnoAtivo}</span>` : ''}
     </div>`;
     if (turnoAtivo) {
       html += `<div style="background:rgba(79,70,229,.08);border:1px solid rgba(79,70,229,.25);border-left:3px solid var(--accent);border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:11px;color:var(--accent)">
@@ -3478,11 +3478,11 @@ async function calcularDistribuicao() {
       const desvioPed  = avgPedidos > 0 ? Math.abs(pedidosTotais - avgPedidos) / avgPedidos : 0;
       const corPed     = desvioPed < 0.08 ? 'var(--green)' : desvioPed < 0.2 ? 'var(--amber)' : 'var(--red)';
       const infoPrevia = (item.pontuacao_ja||0) > 0
-        ? `<div style="font-size:10px;color:var(--text3);margin-top:2px">+${Math.round(ptsNovos)} pts novos · já tinha ${Math.round(item.pontuacao_ja)} pts</div>` : '';
+        ? `<div style="font-size:11px;color:var(--text3);margin-top:2px">+${Math.round(ptsNovos)} pts novos · já tinha ${Math.round(item.pontuacao_ja)} pts</div>` : '';
       html += `<tr>
         <td style="font-weight:700;color:var(--text)">${item.separador_nome}</td>
         <td style="color:var(--green);font-weight:700">${item.pedidos.length}</td>
-        <td style="font-family:'Space Mono',monospace;color:${corPed};font-size:13px;font-weight:800">${pedidosTotais}${pedidosTotais<65?` <span style="font-size:9px;color:var(--text3);font-weight:400">(falta ${65-pedidosTotais} p/ mín.)</span>`:''}</td>
+        <td style="font-family:'Space Mono',monospace;color:${corPed};font-size:13px;font-weight:800">${pedidosTotais}${pedidosTotais<65?` <span style="font-size:11px;color:var(--text3);font-weight:400">(falta ${65-pedidosTotais} p/ mín.)</span>`:''}</td>
         <td style="font-weight:800;font-size:14px;color:var(--green)">${item.itens_total||0} itens</td>
         <td><span style="font-family:'Space Mono',monospace;color:${corCarga};font-size:11px;font-weight:700">${ptsTotais} pts</span>${infoPrevia}</td>
         <td style="font-size:11px;color:var(--text3);max-width:220px">${item.pedidos.slice(0,12).join(', ')}${item.pedidos.length>12 ? ` <span style="color:var(--text2);font-weight:700">e mais ${item.pedidos.length-12}</span>` : ''}</td>

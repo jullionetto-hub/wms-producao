@@ -16,51 +16,9 @@ function _kpiUrlComFiltro() {
   return s ? `/kpis?${s}` : '/kpis';
 }
 
-async function carregarGraficoPizzaStatus() {
-  const kpi = await apiFetch(_kpiUrlComFiltro());
-  const canvas = document.getElementById('grafico-pizza-status');
-  if (!canvas || !kpi) return;
-  _destroyChart('pizza-status');
-  const pendentes  = parseInt(kpi.pendentes)    || 0;
-  const separando  = parseInt(kpi.em_separacao) || 0;
-  const concluidos = parseInt(kpi.concluidos_hoje) || 0;
-  _charts['pizza-status'] = new Chart(canvas, {
-    type: 'doughnut',
-    data: {
-      labels: ['Pendentes', 'Separando', 'Concluídos'],
-      datasets: [{ data: [pendentes, separando, concluidos],
-        backgroundColor: [_corToken('--info'),_corToken('--amber'),_corToken('--green')],
-        borderWidth: 2, borderColor: '#fff' }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: true,
-      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } } }
-    }
-  });
-}
-
-async function carregarGraficoPizzaReposicao() {
-  const kpi = await apiFetch(_kpiUrlComFiltro());
-  const canvas = document.getElementById('grafico-pizza-reposicao');
-  if (!canvas || !kpi) return;
-  _destroyChart('pizza-reposicao');
-  const pendente   = parseInt(kpi.reposicao_pendente)  || 0;
-  const concluida  = parseInt(kpi.reposicao_concluida) || 0;
-  const naoEnc     = parseInt(kpi.nao_encontrados_hoje)|| 0;
-  _charts['pizza-reposicao'] = new Chart(canvas, {
-    type: 'doughnut',
-    data: {
-      labels: ['Pendente', 'Concluída', 'Não encontrado'],
-      datasets: [{ data: [pendente, concluida, naoEnc],
-        backgroundColor: [_corToken('--amber'),_corToken('--green'),_corToken('--red')],
-        borderWidth: 2, borderColor: '#fff' }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: true,
-      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } } }
-    }
-  });
-}
+// As pizzas "Status dos pedidos" e "Situação da reposição" foram removidas do
+// Dashboard: repetiam os números dos cards do pipeline (e tinham borda branca
+// sobre o fundo escuro).
 
 // Lê uma cor de token do CSS (Chart.js precisa da cor resolvida, não "var(--x)").
 function _corToken(nome) {
@@ -116,10 +74,10 @@ async function carregarGraficoBarrasHoras() {
     data: {
       labels: rows.map(r => `${r.hora}h`),
       datasets: [
-        { label: 'Separação', data: rows.map(r => Number(r.separacao)), backgroundColor: _corToken('--accent'), borderRadius: 4, borderSkipped: false },
-        { label: 'Checkout',  data: rows.map(r => Number(r.checkout)),  backgroundColor: _corToken('--green'),  borderRadius: 4, borderSkipped: false },
-        { label: 'Embalagem', data: rows.map(r => Number(r.embalagem)), backgroundColor: _corToken('--amber'),  borderRadius: 4, borderSkipped: false },
-        { label: 'Reposição', data: rows.map(r => Number(r.reposicao)), backgroundColor: _corToken('--indigo'), borderRadius: 4, borderSkipped: false },
+        { label: 'Separação', data: rows.map(r => Number(r.separacao)), backgroundColor: _corToken('--etapa-sep'), borderRadius: 4, borderSkipped: false },
+        { label: 'Checkout',  data: rows.map(r => Number(r.checkout)),  backgroundColor: _corToken('--etapa-ck'),  borderRadius: 4, borderSkipped: false },
+        { label: 'Embalagem', data: rows.map(r => Number(r.embalagem)), backgroundColor: _corToken('--etapa-emb'), borderRadius: 4, borderSkipped: false },
+        { label: 'Reposição', data: rows.map(r => Number(r.reposicao)), backgroundColor: _corToken('--etapa-rep'), borderRadius: 4, borderSkipped: false },
         { label: 'Meta (total/h)', data: metaData, type: 'line', borderColor: _corToken('--red'), backgroundColor: _corToken('--red'),
           borderWidth: 2, borderDash: [5,3], pointRadius: 0, tension: 0, spanGaps: false },
       ]
@@ -138,27 +96,29 @@ async function carregarGraficoFunil() {
   const canvas = document.getElementById('grafico-funil');
   if (!canvas || !kpi) return;
   _destroyChart('funil');
-  const labels = ['Importados', 'Separados', 'Embalados', 'Checkout'];
+  // Ordem do fluxo real: Separação → Checkout → Embalagem
+  const labels = ['Importados', 'Separados', 'Checkout', 'Embalados'];
   const valores = [
     parseInt(kpi.importados_hoje)   || 0,
     parseInt(kpi.concluidos_hoje)   || 0,
-    parseInt(kpi.embalagem_hoje)    || 0,
     parseInt(kpi.checkout_hoje)     || 0,
+    parseInt(kpi.embalagem_hoje)    || 0,
   ];
   _charts['funil'] = new Chart(canvas, {
     type: 'bar',
     data: {
       labels,
       datasets: [{ label: 'Pedidos', data: valores,
-        backgroundColor: [_corToken('--indigo'),_corToken('--green'),_corToken('--amber'),_corToken('--info')],
+        backgroundColor: [_corToken('--text3'),_corToken('--etapa-sep'),_corToken('--etapa-ck'),_corToken('--etapa-emb')],
         borderRadius: 6, borderSkipped: false }]
     },
     options: {
+      indexAxis: 'y',
       responsive: true, maintainAspectRatio: true,
       plugins: { legend: { display: false },
         tooltip: { callbacks: { label: ctx => ` ${ctx.raw} pedidos` } } },
-      scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } },
-                x: { ticks: { font: { size: 12, weight: '600' } } } }
+      scales: { x: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 12 }, color: _corToken('--text3') }, grid: { color: _corToken('--border') } },
+                y: { ticks: { font: { size: 13, weight: '600' }, color: _corToken('--text2') }, grid: { display: false } } }
     }
   });
 }
@@ -487,7 +447,7 @@ async function abrirDetalheRuaMapa(rua) {
 
   const secao = (titulo, itens, linhaFn, vazio) => `
     <div style="margin-bottom:16px">
-      <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">${titulo.toUpperCase()} (${itens.length})</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:8px">${titulo.toUpperCase()} (${itens.length})</div>
       ${itens.length ? itens.map(linhaFn).join('') : `<div style="font-size:12px;color:var(--text3)">${vazio}</div>`}
     </div>`;
 
@@ -562,7 +522,7 @@ async function carregarOperacao() {
           const agora = new Date();
           agora.setMinutes(agora.getMinutes() + minRestantes);
           const hFim = agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
-          prevTxt.textContent = `Velocidade atual: ${(velPorMin*60).toFixed(1)} pedidos/hora · Previsão de conclusão: ${hFim} (em ~${hRestantes}h ${mRestantes}min)`;
+          prevTxt.innerHTML = `Ritmo da separação <b>${(velPorMin*60).toFixed(1).replace('.',',')} pedidos/h</b> &nbsp;·&nbsp; Previsão de conclusão do lote <b>${hFim}</b> (em ~${hRestantes}h ${mRestantes}min)`;
           prevEl.style.display = 'block';
         }
       }
@@ -612,7 +572,7 @@ async function carregarOperacao() {
               <div style="display:flex;align-items:center;gap:8px">
                 <div style="width:8px;height:8px;border-radius:50%;background:${statusColor};flex-shrink:0"></div>
                 <span style="font-size:13px;font-weight:600;color:var(--text)">${s.nome}</span>
-                <span style="font-size:10px;color:${statusColor};font-weight:600">${statusTxt}</span>
+                <span style="font-size:11px;color:${statusColor};font-weight:600">${statusTxt}</span>
               </div>
               <span style="font-size:11px;color:var(--text3)">${pct_sep}%</span>
             </div>
@@ -681,8 +641,7 @@ async function carregarDashboard() {
   await carregarTimeline();
   await atualizarBadgeRep();
   carregarRankingGeral();
-  carregarGraficoPizzaStatus();
-  carregarGraficoPizzaReposicao();
+  carregarGargaloDashboard();
   carregarGraficoBarrasHoras();
   carregarGraficoFunil();
   atualizarBadgeLiberacao();
@@ -714,10 +673,10 @@ async function carregarRankingGeral() {
     }
 
     const areas = [
-      { key:'separadores', label:'Separação', cor:'var(--accent)', metrica:'pedidos'    },
-      { key:'checkout',    label:'Checkout',  cor:'var(--accent)', metrica:'checkouts'  },
-      { key:'embalagem',   label:'Embalagem', cor:'var(--accent)', metrica:'embalagens' },
-      { key:'repositores', label:'Reposição', cor:'var(--accent)', metrica:'repostos'   },
+      { key:'separadores', label:'Separação', cor:'var(--etapa-sep)', metrica:'pedidos'    },
+      { key:'checkout',    label:'Checkout',  cor:'var(--etapa-ck)',  metrica:'checkouts'  },
+      { key:'embalagem',   label:'Embalagem', cor:'var(--etapa-emb)', metrica:'embalagens' },
+      { key:'repositores', label:'Reposição', cor:'var(--etapa-rep)', metrica:'repostos'   },
     ];
     const medalhas = ['1º','2º','3º'];
 
@@ -736,7 +695,7 @@ async function carregarRankingGeral() {
               </div>
               <div style="text-align:right;flex-shrink:0">
                 <div style="font-size:16px;font-weight:800;color:${area.cor}">${r.total}</div>
-                ${area.key==='separadores'&&r.itens?`<div style="font-size:9px;color:var(--text3)">${r.itens} itens</div>`:''}
+                ${area.key==='separadores'&&r.itens?`<div style="font-size:11px;color:var(--text3)">${r.itens} itens</div>`:''}
               </div>
             </div>`).join('')
         : `<div style="color:var(--text3);text-align:center;padding:16px 8px;font-size:12px">Sem dados no período</div>`;
@@ -760,6 +719,7 @@ function iniciarAutoRefreshOperacao() {
     if (!pagDash?.classList.contains('ativa')) return;
     // Sempre atualiza KPIs (ficam no topo, visíveis em todas as abas)
     carregarKPIs();
+    carregarGargaloDashboard();
     // Atualiza dados de operação (contadores separando/pendente/concluído)
     const tabOpPanel = document.getElementById('dtab-operacao');
     if (!tabOpPanel || tabOpPanel.style.display !== 'none') {
@@ -1017,75 +977,65 @@ function renderDashPipeline() {
   const repNaoEnc = parseInt(kpi.nao_encontrados_hoje || 0);
   const repTotal  = parseInt(kpi.total_faltas_hoje    || 0);
 
+  // Cada card: número grande = concluídos, "de N" = total da etapa, barra por
+  // status (claridade) e as mesmas linhas em todos (andamento, pendentes,
+  // extras da etapa). A cor da etapa fica só no marcador do título.
   const cards = [
-    { label: 'Separação', cor: 'var(--accent)',
-      main: fmtN(sepConcluido), sub: 'pedidos concluídos',
-      progresso: { concluido: sepConcluido, andamento: sepSeparando, pendente: sepPendente },
-      kpis: [
-        { lbl: 'Total Pedidos',  val: fmtN(sepTotal) },
-        { lbl: 'Em Separação',   val: fmtN(sepSeparando) },
-        { lbl: 'Pendentes',      val: fmtN(sepPendente) },
-        { lbl: 'Total Itens',    val: fmtN(sepItens) },
-      ]},
-    { label: 'Checkout', cor: 'var(--accent)',
-      main: fmtN(ckConc), sub: 'checkouts concluídos',
-      progresso: { concluido: ckConc, andamento: ckEmCk, pendente: ckFila },
-      kpis: [
-        { lbl: 'Total Checkout', val: fmtN(ckFila + ckEmCk + ckConc) },
-        { lbl: 'Em Checkout',    val: fmtN(ckEmCk) },
-        { lbl: 'Pendentes',      val: fmtN(ckFila) },
-        { lbl: 'Total Itens',    val: fmtN(ckItens) },
-      ]},
-    { label: 'Embalagem', cor: 'var(--accent)',
-      main: fmtN(embConc), sub: 'pedidos embalados',
-      progresso: { concluido: embConc, andamento: embalando, pendente: embPend },
-      kpis: [
-        { lbl: 'Emb. Pendente',  val: fmtN(embPend) },
-        { lbl: 'Embalando',      val: fmtN(embalando) },
-        { lbl: 'Embalados',      val: fmtN(embConc) },
-        { lbl: 'Total Itens',    val: fmtN(embItens) },
-      ]},
-    { label: 'Reposição', cor: 'var(--accent)',
-      main: fmtN(repConc), sub: 'reposições resolvidas',
-      progresso: { concluido: repConc, andamento: repNaoEnc, pendente: repPend },
-      kpis: [
-        { lbl: 'Total Reposição', val: fmtN(repTotal) },
-        { lbl: 'Pendentes',       val: fmtN(repPend) },
-        { lbl: 'Não Encontrados', val: fmtN(repNaoEnc) },
-        { lbl: 'Encontrados',     val: fmtN(repConc) },
-      ]},
+    { key: 'separacao', label: 'Separação', cor: 'var(--etapa-sep)', unid: 'pedidos',
+      concluido: sepConcluido, total: sepTotal,
+      linhas: [ ['Em separação', sepSeparando], ['Pendentes', sepPendente] ],
+      extras: [ ['Total de itens', sepItens] ],
+      barra: { concluido: sepConcluido, andamento: sepSeparando, pendente: sepPendente } },
+    { key: 'checkout', label: 'Checkout', cor: 'var(--etapa-ck)', unid: 'pedidos',
+      concluido: ckConc, total: ckFila + ckEmCk + ckConc,
+      linhas: [ ['Em checkout', ckEmCk], ['Pendentes', ckFila] ],
+      extras: [ ['Total de itens', ckItens] ],
+      barra: { concluido: ckConc, andamento: ckEmCk, pendente: ckFila } },
+    { key: 'embalagem', label: 'Embalagem', cor: 'var(--etapa-emb)', unid: 'pedidos',
+      concluido: embConc, total: embPend + embalando + embConc,
+      linhas: [ ['Embalando', embalando], ['Pendentes', embPend] ],
+      extras: [ ['Total de itens', embItens] ],
+      barra: { concluido: embConc, andamento: embalando, pendente: embPend } },
+    // Reposição não tem "em andamento": não encontrados ficam numa linha
+    // própria, e não mais disfarçados de "andamento" na barra.
+    { key: 'reposicao', label: 'Reposição', cor: 'var(--etapa-rep)', unid: 'reposições', apoio: true,
+      concluido: repConc, total: repTotal || (repConc + repPend + repNaoEnc),
+      linhas: [ ['Pendentes', repPend] ],
+      extras: [ ['Encontrados', repConc], ['Não encontrados', repNaoEnc, repNaoEnc > 0] ],
+      barra: { concluido: repConc, andamento: 0, pendente: repPend + repNaoEnc } },
   ];
 
+  const gargalo = window._dashGargaloProc || null;
   wrap.innerHTML = cards.map(c => {
-    const { concluido, andamento, pendente } = c.progresso;
+    const { concluido, andamento, pendente } = c.barra;
     const totalProg = concluido + andamento + pendente;
-    const pct = n => totalProg > 0 ? Math.round(n / totalProg * 100) : 0;
+    const pctBar = n => totalProg > 0 ? (n / totalProg * 100) : 0;
+    const pct = c.total > 0 ? Math.round(c.concluido / c.total * 100) : 0;
+    const ehGargalo = gargalo === c.key;
+    const vazio = c.total === 0;
     return `
-    <div class="pipeline-card" style="border-top:3px solid ${c.cor}">
+    <div class="pipeline-card${ehGargalo ? ' gargalo' : ''}">
       <div class="pipeline-card-top">
         <div class="pipeline-card-hd">
           <span class="pipeline-card-dot" style="background:${c.cor}"></span>
           <span class="pipeline-card-label">${c.label}</span>
+          ${c.apoio ? '<span style="font-size:12px;color:var(--text3)">apoio</span>' : ''}
+          ${ehGargalo ? '<span class="pipeline-card-tag">Gargalo</span>' : ''}
         </div>
-        <div class="pipeline-card-value">${c.main}</div>
-        <div class="pipeline-card-sub">${c.sub}</div>
+        ${vazio ? '' : `<div style="display:flex;align-items:baseline;flex-wrap:wrap">
+          <span class="pipeline-card-value">${fmtN(c.concluido)}</span>
+          <span class="pipeline-card-sub">de ${fmtN(c.total)} ${c.unid} · ${pct}%</span>
+        </div>`}
       </div>
-      <div class="pipeline-card-progress" title="${concluido} concluído · ${andamento} em andamento · ${pendente} pendente">
-        ${concluido > 0 ? `<span class="pipeline-card-progress-seg" style="width:${pct(concluido)}%;background:var(--green)"></span>` : ''}
-        ${andamento > 0 ? `<span class="pipeline-card-progress-seg" style="width:${pct(andamento)}%;background:${c.cor}"></span>` : ''}
+      ${vazio ? `<div class="pipeline-card-vazio">Sem movimento no período.</div>` : `
+      <div class="pipeline-card-progress" role="img" aria-label="${concluido} concluído, ${andamento} em andamento, ${pendente} pendente">
+        ${concluido > 0 ? `<span class="pipeline-card-progress-seg" style="width:${pctBar(concluido)}%;background:var(--status-concluido)"></span>` : ''}
+        ${andamento > 0 ? `<span class="pipeline-card-progress-seg" style="width:${pctBar(andamento)}%;background:var(--status-andamento)"></span>` : ''}
       </div>
-      <div class="pipeline-card-progress-legend">
-        <span><i style="background:var(--green)"></i>${fmtN(concluido)} concluído</span>
-        <span><i style="background:${c.cor}"></i>${fmtN(andamento)} andamento</span>
-        <span><i style="background:var(--border)"></i>${fmtN(pendente)} pendente</span>
-      </div>
-      <div class="pipeline-card-kpis">
-        ${c.kpis.map(k => `
-          <div class="pipeline-card-kpi">
-            <div class="pipeline-card-kpi-lbl">${k.lbl}</div>
-            <div class="pipeline-card-kpi-val">${k.val}</div>
-          </div>`).join('')}
-      </div>
+      <div class="pipeline-card-rows">
+        ${c.linhas.map(([l, v]) => `<div class="pipeline-card-row"><span>${l}</span><b>${fmtN(v)}</b></div>`).join('')}
+        ${c.extras.map(([l, v, alerta], i) => `<div class="pipeline-card-row${i === 0 ? ' sep' : ''}${alerta ? ' alerta' : ''}"><span>${l}</span><b>${fmtN(v)}</b></div>`).join('')}
+      </div>`}
     </div>`;
   }).join('');
 
@@ -1115,13 +1065,16 @@ function renderAlertasGargalos() {
     .filter(p => p._horas != null && p._horas > _SLA_HORAS)
     .sort((a,b) => b._horas - a._horas);
 
+  const hd = document.getElementById('dash-alertas-hd');
   if (!travados.length) {
-    wrap.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text3);font-size:12px">Nenhum pedido acima do SLA de ${_SLA_HORAS}h no momento.</div>`;
+    if (hd) { hd.textContent = 'Pedidos acima do SLA'; hd.style.color = ''; }
+    wrap.innerHTML = `<div class="dash-ok"><i class="ti ti-circle-check" aria-hidden="true" style="color:var(--green);font-size:18px"></i>Nenhum pedido acima do SLA de ${_SLA_HORAS}h no momento.</div>`;
     return;
   }
   const piores = travados.slice(0, 8);
+  if (hd) { hd.textContent = `${travados.length} pedido(s) acima do SLA de ${_SLA_HORAS}h`; hd.style.color = 'var(--amber)'; }
   wrap.innerHTML = `
-    <div style="font-size:11px;color:var(--amber);font-weight:700;margin-bottom:10px">${travados.length} pedido(s) acima do SLA de ${_SLA_HORAS}h</div>
+    ${travados.length > piores.length ? `<div style="font-size:12px;color:var(--text3);margin-bottom:8px">Mostrando os ${piores.length} mais antigos.</div>` : ''}
     <div class="alerta-lista">
       ${piores.map(p => `
         <div class="alerta-item" onclick="irParaPedidoDashboard('${p.numero_pedido}')">
@@ -1132,6 +1085,30 @@ function renderAlertasGargalos() {
           <div class="alerta-item-tempo">${p._horas.toFixed(1)}h</div>
         </div>`).join('')}
     </div>`;
+}
+
+// Gargalo do Control Tower (GET /control-tower) mostrado no topo do Dashboard
+// e marcado no card da etapa. Mesma regra/dados do Control Tower — nada é
+// recalculado aqui.
+async function carregarGargaloDashboard() {
+  const el = document.getElementById('dash-gargalo');
+  if (!el) return;
+  try {
+    const res = await fetch(`${API}/control-tower`, { credentials:'include' });
+    const data = res.ok ? await res.json() : null;
+    const g = data && data.gargalo;
+    const antes = window._dashGargaloProc || null;
+    window._dashGargaloProc = g ? g.processo : null;
+    el.innerHTML = g ? `
+      <div class="dash-gargalo">
+        <i class="ti ti-alert-triangle" aria-hidden="true" style="color:var(--red);font-size:16px"></i>
+        <span class="tit">GARGALO</span>
+        <b>${CT_LABEL[g.processo] || g.processo}</b>
+        <span class="mot">${g.motivo || ''}</span>
+        <a onclick="irPara('control-tower', document.querySelector('.mi[onclick*=control-tower]'))" style="cursor:pointer;font-weight:700;font-size:13px;color:var(--text)">Abrir Control Tower →</a>
+      </div>` : '';
+    if (antes !== window._dashGargaloProc) renderDashPipeline();
+  } catch(e) { console.warn('carregarGargaloDashboard:', e); }
 }
 
 /* ══════════════════════════════════════════
@@ -1196,7 +1173,7 @@ async function carregarControlTower() {
             <i class="ti ${CT_ICON[p.processo]||'ti-circle'}" aria-hidden="true" style="color:var(--text3)"></i>
             ${CT_LABEL[p.processo]||p.processo}
           </div>
-          <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${sit.cor}22;color:${sit.cor}">${sit.label}</span>
+          <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:${sit.cor}22;color:${sit.cor}">${sit.label}</span>
         </div>
         <div style="font-size:22px;font-weight:800;color:var(--text);line-height:1">${p.producao_atual_h}<span style="font-size:11px;font-weight:600;color:var(--text3)"> itens/h</span></div>
         <div style="font-size:11px;color:var(--text3);margin-top:2px">Necessário: ${p.necessario_h} itens/h · <span style="color:${gapCor};font-weight:700">${gapTxt}</span></div>
@@ -1241,7 +1218,7 @@ async function carregarHoraAHora() {
             <i class="ti ${HH_ICON[k]}" aria-hidden="true" style="color:var(--text3)"></i>
             ${HH_LABEL[k]}
           </div>
-          <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${sit.cor}22;color:${sit.cor}">${sit.label}</span>
+          <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:${sit.cor}22;color:${sit.cor}">${sit.label}</span>
         </div>
         <div style="font-size:22px;font-weight:800;color:var(--text);line-height:1">${fmt(p.realizado)}</div>
         <div style="font-size:11px;color:var(--text3);margin-top:2px">Meta do turno: ${p.meta > 0 ? fmt(p.meta) : 'não configurada'}${p.pct_meta!=null?` (${p.pct_meta}%)`:''}</div>
@@ -1457,7 +1434,7 @@ async function carregarSimulador() {
           <div style="font-size:20px;font-weight:800;color:var(--accent)">${p.pessoas_simuladas} pessoa(s) <span style="font-size:12px;font-weight:600;color:var(--text3)">→ ${p.producao_simulada_h} itens/h</span></div>
         </div>
         <div style="margin-left:auto;text-align:right">
-          <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${sit.cor}22;color:${sit.cor}">${sit.label}</span>
+          <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:${sit.cor}22;color:${sit.cor}">${sit.label}</span>
           <div style="font-size:11px;color:var(--text3);margin-top:4px">Previsão: <b style="color:var(--text2)">${_ctFmtMin(p.tempo_estimado_min)}</b> · Restante: <b style="color:var(--text2)">${p.volume_restante} itens</b></div>
         </div>
       </div>`;
@@ -1542,7 +1519,7 @@ async function carregarProdutividade() {
       <td style="color:var(--amber)">${d.mes||0}</td>
       <td style="color:var(--accent)">${d.total_ano||0}</td>
       <td style="min-width:100px">
-        <div style="font-size:10px;color:var(--text3)">${d.hoje||0} pedidos</div>
+        <div style="font-size:11px;color:var(--text3)">${d.hoje||0} pedidos</div>
         <div class="prod-bar"><div class="prod-bar-fill" style="width:${Math.round(((d.hoje||0)/max)*100)}%"></div></div>
       </td>
       <td><span class="pill ${d.status}">${d.status}</span></td>
@@ -1571,7 +1548,7 @@ async function carregarTimeline() {
         <div class="tl-dot ${p.status}"></div>
         <div style="flex:1">
           <div class="tl-titulo">Pedido #${p.numero_pedido}</div>
-          <div class="tl-sub">${p.separador_nome||'Sem usuário'} &nbsp;•&nbsp; <span class="pill ${p.status}" style="font-size:9px;padding:2px 7px">${p.status}</span> &nbsp;•&nbsp; ${p.total_itens||p.itens||0} itens &nbsp;•&nbsp; ${formatarData(p.data_pedido)}</div>
+          <div class="tl-sub">${p.separador_nome||'Sem usuário'} &nbsp;•&nbsp; <span class="pill ${p.status}" style="font-size:11px;padding:2px 7px">${p.status}</span> &nbsp;•&nbsp; ${p.total_itens||p.itens||0} itens &nbsp;•&nbsp; ${formatarData(p.data_pedido)}</div>
         </div>
       </div>`).join('');
   } catch(e) { console.warn(e); }
@@ -1771,7 +1748,7 @@ async function carregarPerformance() {
         tempoBody = `<div style="padding:12px 14px">
           <div style="background:var(--surface2);border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:10px">
             <div>
-              <div style="font-size:9px;color:var(--text3);font-weight:700;letter-spacing:.5px">TEMPO LOGADO</div>
+              <div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.5px">TEMPO LOGADO</div>
               <div style="font-size:15px;font-weight:800;color:var(--text)">${min > 0 ? _horasStr(min) : '—'}</div>
             </div>
           </div>
@@ -1785,7 +1762,7 @@ async function carregarPerformance() {
         <div style="padding:18px 18px 14px">
           <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
             <span style="width:8px;height:8px;border-radius:50%;background:${cor};flex-shrink:0;display:inline-block"></span>
-            <span style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1.5px">${area.label.toUpperCase()}</span>
+            <span style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1.5px">${area.label.toUpperCase()}</span>
           </div>
           <div style="font-size:42px;font-weight:800;color:var(--text);line-height:1;letter-spacing:-1px">${ag.atividades}</div>
           <div style="font-size:11px;color:var(--text2);margin-top:4px">${LABELS[p]}</div>
@@ -1962,7 +1939,7 @@ async function carregarPerformanceDetalhe(ini, fim, filtPerfil, filtColab) {
           // ── badge de tentativa ──
           const tentCor = TENTCor[p.numero_tentativa] || 'var(--text3)';
           const tentBadge = p.numero_tentativa
-            ? `<span style="background:${tentCor}22;color:${tentCor};border:1px solid ${tentCor}55;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;white-space:nowrap">${p.numero_tentativa}</span>`
+            ? `<span style="background:${tentCor}22;color:${tentCor};border:1px solid ${tentCor}55;font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;white-space:nowrap">${p.numero_tentativa}</span>`
             : '—';
           // ── resultado ──
           const resCor   = RESCor[p.resultado_tentativa]   || 'var(--text3)';
@@ -2282,7 +2259,7 @@ async function gerarRelatorioColaborador(nomeColab) {
 
         <!-- HEADER -->
         <div style="background:var(--surface2);border-top:4px solid var(--accent);border-radius:12px 12px 0 0;padding:20px 24px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3)">RELATÓRIO DE DESEMPENHO · SEPARAÇÃO</div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text3)">RELATÓRIO DE DESEMPENHO · SEPARAÇÃO</div>
           <div style="font-size:22px;font-weight:900;margin-top:4px;color:var(--text)">${nomeColab}</div>
           <div style="display:flex;gap:16px;margin-top:6px;font-size:12px;color:var(--text2)">
             <span>${nomesMes[parseInt(mes)]} de ${ano}</span>
@@ -2304,13 +2281,13 @@ async function gerarRelatorioColaborador(nomeColab) {
               ['REPOSIÇÕES', `${totalReps} (${pctRep}%)`, pctRep<=15 ? 'var(--green)' : pctRep<=30 ? 'var(--amber)' : 'var(--red)'],
             ].map(([l,v,c]) => `<div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)">
               <div style="font-size:20px;font-weight:900;color:${c}">${v}</div>
-              <div style="font-size:9px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:2px">${l}</div>
+              <div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:2px">${l}</div>
             </div>`).join('')}
           </div>
 
           <!-- DIFICULDADE -->
           <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid var(--border)">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">DIFICULDADE DOS PEDIDOS (PONTUAÇÃO POR CORREDOR)</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">DIFICULDADE DOS PEDIDOS (PONTUAÇÃO POR CORREDOR)</div>
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
               <div style="flex:1">
                 <div style="height:10px;background:var(--border);border-radius:5px;overflow:hidden">
@@ -2325,12 +2302,12 @@ async function gerarRelatorioColaborador(nomeColab) {
               <span>Total: <b style="color:var(--text)">${totalPontuacao} pts</b></span>
               ${tempoMin!==null?`<span>T.min: <b style="color:var(--green)">${Math.round(tempoMin)}min</b></span><span>T.max: <b style="color:var(--red)">${Math.round(tempoMax)}min</b></span>`:''}
             </div>
-            <div style="font-size:10px;color:var(--text3);margin-top:6px">Pontuação considera peso dos corredores (longe do início = mais pontos) e volume de itens.</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:6px">Pontuação considera peso dos corredores (longe do início = mais pontos) e volume de itens.</div>
           </div>
 
           <!-- DISTRIBUIÇÃO DE TEMPO -->
           ${comTempo > 0 ? `<div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid var(--border)">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">DISTRIBUIÇÃO DE VELOCIDADE (${comTempo} pedidos com tempo calculado)</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">DISTRIBUIÇÃO DE VELOCIDADE (${comTempo} pedidos com tempo calculado)</div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
               ${[
                 ['RÁPIDO','< 15min', rapido, pctR, 'var(--green)'],
@@ -2338,19 +2315,19 @@ async function gerarRelatorioColaborador(nomeColab) {
                 ['LENTO','> 30min', lento, pctL, 'var(--red)'],
               ].map(([l,r,n,pct,c]) => `<div style="text-align:center;background:var(--surface);border-radius:8px;padding:10px;border:1px solid var(--border)">
                 <div style="font-size:18px;font-weight:900;color:${c}">${n}</div>
-                <div style="font-size:9px;font-weight:700;color:${c}">${pct}%</div>
-                <div style="font-size:10px;color:var(--text3);font-weight:600;margin-top:2px">${l}</div>
-                <div style="font-size:9px;color:var(--text3)">${r}</div>
+                <div style="font-size:11px;font-weight:700;color:${c}">${pct}%</div>
+                <div style="font-size:11px;color:var(--text3);font-weight:600;margin-top:2px">${l}</div>
+                <div style="font-size:11px;color:var(--text3)">${r}</div>
               </div>`).join('')}
             </div>
           </div>` : ''}
 
           <!-- TABELA DE PEDIDOS -->
           <div style="margin-bottom:14px">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">DETALHAMENTO POR PEDIDO</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">DETALHAMENTO POR PEDIDO</div>
             <div style="overflow-x:auto;border-radius:8px;border:1px solid var(--border)">
               <table style="width:100%;border-collapse:collapse;font-size:12px">
-                <thead><tr style="background:var(--surface2);font-size:10px;font-weight:700;color:var(--text3)">
+                <thead><tr style="background:var(--surface2);font-size:11px;font-weight:700;color:var(--text3)">
                   <th style="padding:7px 8px;text-align:left">PEDIDO</th>
                   <th style="padding:7px 8px">DATA</th>
                   <th style="padding:7px 8px">INÍCIO</th>
@@ -2368,11 +2345,11 @@ async function gerarRelatorioColaborador(nomeColab) {
 
           <!-- ANÁLISE -->
           ${pontosBons.length ? `<div style="margin-bottom:10px">
-            <div style="font-size:10px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:6px">PONTOS POSITIVOS</div>
+            <div style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:6px">PONTOS POSITIVOS</div>
             ${pontosBons.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(87,185,129,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--green)">• ${p}</div>`).join('')}
           </div>` : ''}
           ${melhorar.length ? `<div>
-            <div style="font-size:10px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:6px">PONTOS A MELHORAR</div>
+            <div style="font-size:11px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:6px">PONTOS A MELHORAR</div>
             ${melhorar.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(224,168,62,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--amber)">• ${p}</div>`).join('')}
           </div>` : ''}
 
@@ -2426,7 +2403,7 @@ async function gerarRelatorioColaborador(nomeColab) {
 
       html = `<div style="font-family:'DM Sans',sans-serif;max-width:780px;margin:0 auto">
         <div style="background:var(--surface2);border-top:4px solid var(--accent);border-radius:12px 12px 0 0;padding:20px 24px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3)">RELATÓRIO DE DESEMPENHO · CHECKOUT</div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text3)">RELATÓRIO DE DESEMPENHO · CHECKOUT</div>
           <div style="font-size:22px;font-weight:900;margin-top:4px;color:var(--text)">${nomeColab}</div>
           <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--text2)">
             <span>${nomesMes[parseInt(mes)]} de ${ano}</span>
@@ -2444,21 +2421,21 @@ async function gerarRelatorioColaborador(nomeColab) {
               ['MAIS RÁPIDO', tempoMin !== null ? fmtTck(tempoMin) : '—', 'var(--green)'],
               ['MAIS LENTO', tempoMax !== null ? fmtTck(tempoMax) : '—', tempoMax > 10 ? 'var(--red)' : 'var(--amber)'],
               ['RITMO', ckHora ? ckHora+' CK/h' : '—', 'var(--indigo)'],
-            ].map(([l,v,c])=>`<div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)"><div style="font-size:20px;font-weight:900;color:${c}">${v}</div><div style="font-size:9px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:2px">${l}</div></div>`).join('')}
+            ].map(([l,v,c])=>`<div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)"><div style="font-size:20px;font-weight:900;color:${c}">${v}</div><div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:2px">${l}</div></div>`).join('')}
           </div>
 
           ${comTempo > 0 ? `<div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid var(--border)">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">DISTRIBUIÇÃO DE VELOCIDADE (${comTempo} checkouts com tempo)</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">DISTRIBUIÇÃO DE VELOCIDADE (${comTempo} checkouts com tempo)</div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-              ${[['RÁPIDO','≤ 3min',rapido,pctR,'var(--green)'],['NORMAL','3–10min',normal,pctN,'var(--info)'],['LENTO','> 10min',lento,pctL,'var(--red)']].map(([l,r,n,p2,c])=>`<div style="text-align:center;background:var(--surface);border-radius:8px;padding:10px;border:1px solid var(--border)"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:9px;font-weight:700;color:${c}">${p2}%</div><div style="font-size:10px;color:var(--text3);font-weight:600;margin-top:2px">${l}</div><div style="font-size:9px;color:var(--text3)">${r}</div></div>`).join('')}
+              ${[['RÁPIDO','≤ 3min',rapido,pctR,'var(--green)'],['NORMAL','3–10min',normal,pctN,'var(--info)'],['LENTO','> 10min',lento,pctL,'var(--red)']].map(([l,r,n,p2,c])=>`<div style="text-align:center;background:var(--surface);border-radius:8px;padding:10px;border:1px solid var(--border)"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:11px;font-weight:700;color:${c}">${p2}%</div><div style="font-size:11px;color:var(--text3);font-weight:600;margin-top:2px">${l}</div><div style="font-size:11px;color:var(--text3)">${r}</div></div>`).join('')}
             </div>
           </div>` : ''}
 
           <div style="margin-bottom:14px">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">DETALHAMENTO POR PEDIDO</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">DETALHAMENTO POR PEDIDO</div>
             <div style="overflow-x:auto;border-radius:8px;border:1px solid var(--border)">
               <table style="width:100%;border-collapse:collapse;font-size:12px">
-                <thead><tr style="background:var(--surface2);font-size:10px;font-weight:700;color:var(--text3)">
+                <thead><tr style="background:var(--surface2);font-size:11px;font-weight:700;color:var(--text3)">
                   <th style="padding:7px 8px;text-align:left">PEDIDO</th><th style="padding:7px 8px">DATA</th>
                   <th style="padding:7px 8px">ENTRADA FILA</th><th style="padding:7px 8px">INÍCIO</th>
                   <th style="padding:7px 8px">FIM</th><th style="padding:7px 8px">T. REAL</th><th style="padding:7px 8px">ITENS</th>
@@ -2467,8 +2444,8 @@ async function gerarRelatorioColaborador(nomeColab) {
             </div>
           </div>
 
-          ${pontosBons.length?`<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:6px">PONTOS POSITIVOS</div>${pontosBons.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(87,185,129,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--green)">• ${p}</div>`).join('')}</div>`:''}
-          ${melhorar.length?`<div><div style="font-size:10px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:6px">PONTOS A MELHORAR</div>${melhorar.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(224,168,62,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--amber)">• ${p}</div>`).join('')}</div>`:''}
+          ${pontosBons.length?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:6px">PONTOS POSITIVOS</div>${pontosBons.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(87,185,129,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--green)">• ${p}</div>`).join('')}</div>`:''}
+          ${melhorar.length?`<div><div style="font-size:11px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:6px">PONTOS A MELHORAR</div>${melhorar.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(224,168,62,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--amber)">• ${p}</div>`).join('')}</div>`:''}
         </div>
       </div>`;
 
@@ -2518,13 +2495,13 @@ async function gerarRelatorioColaborador(nomeColab) {
           <td style="padding:5px 8px;text-align:center;font-size:11px">${p.embalado_em||'—'}</td>
           <td style="padding:5px 8px;text-align:center;font-weight:700;color:${tClr}">${fmtTe(tCol)}</td>
           <td style="padding:5px 8px;text-align:center;font-size:12px;color:var(--accent)">${p.total_itens||0}</td>
-          <td style="padding:5px 8px;font-size:10px;color:var(--text3);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.transportadora||''}">${p.transportadora||'—'}</td>
+          <td style="padding:5px 8px;font-size:11px;color:var(--text3);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.transportadora||''}">${p.transportadora||'—'}</td>
         </tr>`;
       }).join('');
 
       html = `<div style="font-family:'DM Sans',sans-serif;max-width:780px;margin:0 auto">
         <div style="background:var(--surface2);border-top:4px solid var(--accent);border-radius:12px 12px 0 0;padding:20px 24px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3)">RELATÓRIO DE DESEMPENHO · EMBALAGEM</div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text3)">RELATÓRIO DE DESEMPENHO · EMBALAGEM</div>
           <div style="font-size:22px;font-weight:900;margin-top:4px;color:var(--text)">${nomeColab}</div>
           <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--text2)">
             <span>${nomesMes[parseInt(mes)]} de ${ano}</span>
@@ -2542,28 +2519,28 @@ async function gerarRelatorioColaborador(nomeColab) {
               ['MAIS RÁPIDO', tempoMin !== null ? fmtTe(tempoMin) : '—', 'var(--green)'],
               ['MAIS LENTO', tempoMax !== null ? fmtTe(tempoMax) : '—', tempoMax > 15 ? 'var(--red)' : 'var(--amber)'],
               ['RITMO', embHora ? embHora+' emb/h' : '—', 'var(--indigo)'],
-            ].map(([l,v,c])=>`<div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)"><div style="font-size:20px;font-weight:900;color:${c}">${v}</div><div style="font-size:9px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:2px">${l}</div></div>`).join('')}
+            ].map(([l,v,c])=>`<div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)"><div style="font-size:20px;font-weight:900;color:${c}">${v}</div><div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:2px">${l}</div></div>`).join('')}
           </div>
 
           ${comTempo > 0 ? `<div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid var(--border)">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">DISTRIBUIÇÃO DE VELOCIDADE (${comTempo} embalagens com tempo)</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:10px">DISTRIBUIÇÃO DE VELOCIDADE (${comTempo} embalagens com tempo)</div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-              ${[['RÁPIDO','≤ 5min',rapido,pctR,'var(--green)'],['NORMAL','5–15min',normal,pctN,'var(--info)'],['LENTO','> 15min',lento,pctL,'var(--red)']].map(([l,r,n,p2,c])=>`<div style="text-align:center;background:var(--surface);border-radius:8px;padding:10px;border:1px solid var(--border)"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:9px;font-weight:700;color:${c}">${p2}%</div><div style="font-size:10px;color:var(--text3);font-weight:600;margin-top:2px">${l}</div><div style="font-size:9px;color:var(--text3)">${r}</div></div>`).join('')}
+              ${[['RÁPIDO','≤ 5min',rapido,pctR,'var(--green)'],['NORMAL','5–15min',normal,pctN,'var(--info)'],['LENTO','> 15min',lento,pctL,'var(--red)']].map(([l,r,n,p2,c])=>`<div style="text-align:center;background:var(--surface);border-radius:8px;padding:10px;border:1px solid var(--border)"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:11px;font-weight:700;color:${c}">${p2}%</div><div style="font-size:11px;color:var(--text3);font-weight:600;margin-top:2px">${l}</div><div style="font-size:11px;color:var(--text3)">${r}</div></div>`).join('')}
             </div>
           </div>` : ''}
 
           ${topTransp.length ? `<div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid var(--border)">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">TOP TRANSPORTADORAS</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">TOP TRANSPORTADORAS</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
-              ${topTransp.map(([t,n])=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;text-align:center"><div style="font-size:16px;font-weight:900;color:var(--accent)">${n}</div><div style="font-size:9px;color:var(--text3);font-weight:700;margin-top:1px">${t}</div></div>`).join('')}
+              ${topTransp.map(([t,n])=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;text-align:center"><div style="font-size:16px;font-weight:900;color:var(--accent)">${n}</div><div style="font-size:11px;color:var(--text3);font-weight:700;margin-top:1px">${t}</div></div>`).join('')}
             </div>
           </div>` : ''}
 
           <div style="margin-bottom:14px">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">DETALHAMENTO POR PEDIDO</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">DETALHAMENTO POR PEDIDO</div>
             <div style="overflow-x:auto;border-radius:8px;border:1px solid var(--border)">
               <table style="width:100%;border-collapse:collapse;font-size:12px">
-                <thead><tr style="background:var(--surface2);font-size:10px;font-weight:700;color:var(--text3)">
+                <thead><tr style="background:var(--surface2);font-size:11px;font-weight:700;color:var(--text3)">
                   <th style="padding:7px 8px;text-align:left">PEDIDO</th><th style="padding:7px 8px">DATA</th>
                   <th style="padding:7px 8px">FILA (CK)</th><th style="padding:7px 8px">INÍCIO EMB.</th>
                   <th style="padding:7px 8px">FIM</th><th style="padding:7px 8px">TEMPO</th>
@@ -2573,8 +2550,8 @@ async function gerarRelatorioColaborador(nomeColab) {
             </div>
           </div>
 
-          ${pontosBons.length?`<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:6px">PONTOS POSITIVOS</div>${pontosBons.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(87,185,129,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--green)">• ${p}</div>`).join('')}</div>`:''}
-          ${melhorar.length?`<div><div style="font-size:10px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:6px">PONTOS A MELHORAR</div>${melhorar.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(224,168,62,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--amber)">• ${p}</div>`).join('')}</div>`:''}
+          ${pontosBons.length?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:6px">PONTOS POSITIVOS</div>${pontosBons.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(87,185,129,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--green)">• ${p}</div>`).join('')}</div>`:''}
+          ${melhorar.length?`<div><div style="font-size:11px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:6px">PONTOS A MELHORAR</div>${melhorar.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(224,168,62,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--amber)">• ${p}</div>`).join('')}</div>`:''}
         </div>
       </div>`;
 
@@ -2610,10 +2587,10 @@ async function gerarRelatorioColaborador(nomeColab) {
           <td style="padding:5px 8px;font-family:monospace;font-size:11px;font-weight:700">${p.numero_pedido}</td>
           <td style="padding:5px 8px;font-size:11px;color:var(--text3)">${fmtData(p.data_pedido)}</td>
           <td style="padding:5px 8px;text-align:center;font-size:11px;color:var(--text3)">${p.hora_aviso||'—'}</td>
-          <td style="padding:5px 8px;text-align:center;font-size:10px">${p.numero_tentativa||'—'}</td>
+          <td style="padding:5px 8px;text-align:center;font-size:11px">${p.numero_tentativa||'—'}</td>
           <td style="padding:5px 8px;text-align:center;font-size:12px;font-weight:700;color:${resClr}">${resLbl}</td>
-          <td style="padding:5px 8px;font-family:monospace;font-size:10px;color:var(--red)">${p.codigo||'—'}</td>
-          <td style="padding:5px 8px;font-size:10px;color:var(--text);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.descricao||''}">${p.descricao||'—'}</td>
+          <td style="padding:5px 8px;font-family:monospace;font-size:11px;color:var(--red)">${p.codigo||'—'}</td>
+          <td style="padding:5px 8px;font-size:11px;color:var(--text);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.descricao||''}">${p.descricao||'—'}</td>
           <td style="padding:5px 8px;text-align:center">${p.quantidade||0}</td>
           <td style="padding:5px 8px;text-align:center;font-weight:700;color:${tClr}">${tCol !== null ? tCol+'min' : '—'}</td>
         </tr>`;
@@ -2621,7 +2598,7 @@ async function gerarRelatorioColaborador(nomeColab) {
 
       html = `<div style="font-family:'DM Sans',sans-serif;max-width:820px;margin:0 auto">
         <div style="background:var(--surface2);border-top:4px solid var(--accent);border-radius:12px 12px 0 0;padding:20px 24px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text3)">RELATÓRIO DE DESEMPENHO · REPOSIÇÃO</div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text3)">RELATÓRIO DE DESEMPENHO · REPOSIÇÃO</div>
           <div style="font-size:22px;font-weight:900;margin-top:4px;color:var(--text)">${nomeColab}</div>
           <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--text2)">
             <span>${nomesMes[parseInt(mes)]} de ${ano}</span>
@@ -2639,11 +2616,11 @@ async function gerarRelatorioColaborador(nomeColab) {
               ['TAXA RESOLUÇÃO', taxa !== null ? taxa+'%' : '—', taxaClr],
               ['TEMPO MÉDIO', mediaRep !== null ? mediaRep.toFixed(1)+'min' : '—', mediaRep !== null && mediaRep <= 20 ? 'var(--green)' : 'var(--amber)'],
               ['DIAS ATIVOS', Object.keys(diasMap).length, 'var(--accent)'],
-            ].map(([l,v,c])=>`<div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)"><div style="font-size:20px;font-weight:900;color:${c}">${v}</div><div style="font-size:9px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:2px">${l}</div></div>`).join('')}
+            ].map(([l,v,c])=>`<div style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)"><div style="font-size:20px;font-weight:900;color:${c}">${v}</div><div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.5px;margin-top:2px">${l}</div></div>`).join('')}
           </div>
 
           ${taxa !== null ? `<div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid var(--border)">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">TAXA DE RESOLUÇÃO</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">TAXA DE RESOLUÇÃO</div>
             <div style="display:flex;align-items:center;gap:12px">
               <div style="flex:1;height:12px;background:var(--border);border-radius:6px;overflow:hidden">
                 <div style="height:100%;width:${taxa}%;background:${taxaClr};border-radius:6px"></div>
@@ -2658,10 +2635,10 @@ async function gerarRelatorioColaborador(nomeColab) {
           </div>` : ''}
 
           <div style="margin-bottom:14px">
-            <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">DETALHAMENTO POR AVISO</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:8px">DETALHAMENTO POR AVISO</div>
             <div style="overflow-x:auto;border-radius:8px;border:1px solid var(--border)">
               <table style="width:100%;border-collapse:collapse;font-size:12px">
-                <thead><tr style="background:var(--surface2);font-size:10px;font-weight:700;color:var(--text3)">
+                <thead><tr style="background:var(--surface2);font-size:11px;font-weight:700;color:var(--text3)">
                   <th style="padding:7px 8px;text-align:left">PEDIDO</th><th style="padding:7px 8px">DATA</th>
                   <th style="padding:7px 8px">AVISO</th><th style="padding:7px 8px">TENT.</th><th style="padding:7px 8px">RESULT.</th>
                   <th style="padding:7px 8px;text-align:left">CÓDIGO</th><th style="padding:7px 8px;text-align:left">DESCRIÇÃO</th>
@@ -2671,8 +2648,8 @@ async function gerarRelatorioColaborador(nomeColab) {
             </div>
           </div>
 
-          ${pontosBons.length?`<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:6px">PONTOS POSITIVOS</div>${pontosBons.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(87,185,129,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--green)">• ${p}</div>`).join('')}</div>`:''}
-          ${melhorar.length?`<div><div style="font-size:10px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:6px">PONTOS A MELHORAR</div>${melhorar.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(224,168,62,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--amber)">• ${p}</div>`).join('')}</div>`:''}
+          ${pontosBons.length?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:6px">PONTOS POSITIVOS</div>${pontosBons.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(87,185,129,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--green)">• ${p}</div>`).join('')}</div>`:''}
+          ${melhorar.length?`<div><div style="font-size:11px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:6px">PONTOS A MELHORAR</div>${melhorar.map(p=>`<div style="font-size:12px;color:var(--text);padding:6px 10px;background:rgba(224,168,62,.1);border-radius:6px;margin-bottom:4px;border-left:3px solid var(--amber)">• ${p}</div>`).join('')}</div>`:''}
         </div>
       </div>`;
 
@@ -2900,11 +2877,11 @@ function renderRelAnalitico(d) {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px">
         <div style="background:rgba(255,255,255,.6);border-radius:8px;padding:5px 6px">
-          <div style="font-size:9px;color:${b.cor};font-weight:700;letter-spacing:.3px">Pedidos</div>
+          <div style="font-size:11px;color:${b.cor};font-weight:700;letter-spacing:.3px">Pedidos</div>
           <div style="font-size:15px;font-weight:800;color:${b.cor}">${fmtN(b.ped)}</div>
         </div>
         <div style="background:rgba(255,255,255,.6);border-radius:8px;padding:5px 6px">
-          <div style="font-size:9px;color:${b.cor};font-weight:700;letter-spacing:.3px">Itens</div>
+          <div style="font-size:11px;color:${b.cor};font-weight:700;letter-spacing:.3px">Itens</div>
           <div style="font-size:15px;font-weight:800;color:${b.cor}">${fmtN(b.itens)}</div>
         </div>
       </div>
@@ -2921,11 +2898,11 @@ function renderRelAnalitico(d) {
       </div>
       <div style="text-align:right;flex-shrink:0">
         <div style="font-size:20px;font-weight:800;color:${rankColors[i]||'var(--text3)'}">${fmtN(t.pedidos)}</div>
-        <div style="font-size:10px;color:var(--text3)">pedidos</div>
+        <div style="font-size:11px;color:var(--text3)">pedidos</div>
       </div>
       <div style="text-align:right;flex-shrink:0">
         <div style="font-size:14px;font-weight:700;color:var(--text2)">${fmtN(t.pontuacao)}</div>
-        <div style="font-size:10px;color:var(--text3)">pontos</div>
+        <div style="font-size:11px;color:var(--text3)">pontos</div>
       </div>
     </div>`).join('');
 
@@ -2938,11 +2915,11 @@ function renderRelAnalitico(d) {
       <div style="display:flex;gap:12px;justify-content:center;margin-top:10px">
         <div style="background:rgba(87,185,129,.15);border-radius:8px;padding:6px 14px;text-align:center">
           <div style="font-size:16px;font-weight:700;color:var(--green)">${fmtN(d.sla.dentro)}</div>
-          <div style="font-size:10px;color:var(--green)">Dentro do SLA</div>
+          <div style="font-size:11px;color:var(--green)">Dentro do SLA</div>
         </div>
         <div style="background:rgba(201,82,79,.15);border-radius:8px;padding:6px 14px;text-align:center">
           <div style="font-size:16px;font-weight:700;color:var(--red)">${fmtN(d.sla.fora)}</div>
-          <div style="font-size:10px;color:var(--red)">Fora do SLA</div>
+          <div style="font-size:11px;color:var(--red)">Fora do SLA</div>
         </div>
       </div>
     </div>`;
@@ -2954,7 +2931,7 @@ function renderRelAnalitico(d) {
         ${d.por_hora.map(h=>`
           <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
             <div style="width:100%;background:var(--accent);border-radius:3px 3px 0 0;height:${Math.round((h.total/maxH)*50)+4}px;min-height:4px" title="${h.hora}h: ${h.total}"></div>
-            <div style="font-size:8px;color:var(--text3)">${h.hora}</div>
+            <div style="font-size:11px;color:var(--text3)">${h.hora}</div>
           </div>`).join('')}
        </div>`
     : '<div style="color:var(--text3);font-size:13px;text-align:center;padding:20px">Sem dados</div>';
@@ -2986,7 +2963,7 @@ function renderRelAnalitico(d) {
       </div>
       <div style="overflow-x:auto">
         <table style="width:100%;border-collapse:collapse">
-          <thead><tr style="background:var(--surface2)">${headers.map(h=>`<th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;white-space:nowrap">${h}</th>`).join('')}</tr></thead>
+          <thead><tr style="background:var(--surface2)">${headers.map(h=>`<th style="padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;white-space:nowrap">${h}</th>`).join('')}</tr></thead>
           <tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}" style="text-align:center;padding:24px;color:var(--text3);font-size:13px">Sem colaboradores neste período</td></tr>`}</tbody>
         </table>
       </div>
@@ -2998,7 +2975,7 @@ function renderRelAnalitico(d) {
   const sepAreaRows = sepColabs.map(c => {
     const ritmo = c.tempo_medio>0 ? `~${Math.round(60/c.tempo_medio)}/h` : '—';
     return mkRow([
-      mkCell(`<div style="font-weight:700;font-size:13px;color:var(--text)">${c.nome}</div>${c.turno?`<div style="font-size:10px;color:var(--text3)">${turno_icn[c.turno]||''} ${c.turno}</div>`:''}`),
+      mkCell(`<div style="font-weight:700;font-size:13px;color:var(--text)">${c.nome}</div>${c.turno?`<div style="font-size:11px;color:var(--text3)">${turno_icn[c.turno]||''} ${c.turno}</div>`:''}`),
       mkCell(`<span style="font-size:15px;font-weight:800;color:var(--accent)">${fmtN(c.pedidos)}</span>`),
       mkCell(`<span style="font-size:13px;color:var(--text2)">${fmtN(c.itens)}</span>`),
       mkCell(`<span style="font-size:13px;color:var(--text2)">${fmtN(c.pontuacao)}</span>`),
@@ -3058,9 +3035,9 @@ function renderRelAnalitico(d) {
         <div style="display:flex;align-items:flex-end;gap:4px;height:80px;padding:8px 0 4px">
           ${d.por_dia.map(x=>`
             <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
-              <div style="font-size:9px;font-weight:700;color:var(--text2)">${x.total}</div>
+              <div style="font-size:11px;font-weight:700;color:var(--text2)">${x.total}</div>
               <div style="width:100%;background:var(--accent);border-radius:3px 3px 0 0;height:${Math.round((x.total/maxD)*55)+4}px;min-height:4px"></div>
-              <div style="font-size:8px;color:var(--text3)">${x.data.slice(8)+'/'+(x.data.slice(5,7))}</div>
+              <div style="font-size:11px;color:var(--text3)">${x.data.slice(8)+'/'+(x.data.slice(5,7))}</div>
             </div>`).join('')}
         </div>
       </div>`;
