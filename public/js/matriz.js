@@ -18,6 +18,7 @@ let _mzCargos = [];
 let _mzIncentivo = null;
 let _mzCarreira = null;
 let _mzPainelColabId = null;
+let _mzPainelTurno = 'Todos';
 let _mzCarregado = {
   colaboradores: false, raci: false, feedbacks: false, classificacoes: false,
   ausencias: false, bancoHoras: false, ferias: false, cargos: false, incentivo: false, carreira: false,
@@ -84,7 +85,7 @@ async function mzRodarMigracao() {
       <div style="background:rgba(22,163,74,.12);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--green)">
         Migração concluída! Rode "Conferir contagens" pra validar antes de mexer no Railway.
       </div>
-      <pre style="font-size:10.5px;color:var(--text3);margin-top:8px;white-space:pre-wrap;overflow-x:auto">${pfEsc(JSON.stringify(r, null, 2))}</pre>`;
+      <pre style="font-size:11px;color:var(--text3);margin-top:8px;white-space:pre-wrap;overflow-x:auto">${pfEsc(JSON.stringify(r, null, 2))}</pre>`;
     toast('Migração concluída!','sucesso');
   } catch(e) {
     out.innerHTML = `<div style="background:rgba(220,38,38,.12);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--red)">Erro na migração: ${pfEsc(e.message)}</div>`;
@@ -108,7 +109,7 @@ async function mzConferirMigracao() {
     const tudoOk = Object.values(r).every(v => v.origem === v.wms);
     out.innerHTML = `
       <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px">
-        <thead><tr style="background:var(--surface)"><th style="padding:6px 10px;text-align:left;font-size:9px;color:var(--text3)">TABELA</th><th style="padding:6px 10px;font-size:9px;color:var(--text3)">ORIGEM</th><th style="padding:6px 10px;font-size:9px;color:var(--text3)">WMS</th><th style="padding:6px 10px;font-size:9px;color:var(--text3)">STATUS</th></tr></thead>
+        <thead><tr style="background:var(--surface)"><th style="padding:6px 10px;text-align:left;font-size:11px;color:var(--text3)">TABELA</th><th style="padding:6px 10px;font-size:11px;color:var(--text3)">ORIGEM</th><th style="padding:6px 10px;font-size:11px;color:var(--text3)">WMS</th><th style="padding:6px 10px;font-size:11px;color:var(--text3)">STATUS</th></tr></thead>
         <tbody>${linhas}</tbody>
       </table>
       <div style="margin-top:10px;font-size:12px;font-weight:700;color:${tudoOk?'var(--green)':'var(--red)'}">
@@ -201,20 +202,20 @@ function mzAbrirColaborador(id, turnoDefault) {
     <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px;max-width:440px;width:100%">
       <div style="font-weight:900;font-size:15px;margin-bottom:14px">${editando?'Editar':'Novo'} colaborador</div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">NOME</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">NOME</label>
           <input id="mzc-nome" value="${editando?pfEsc(c.nome):''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
         <div style="display:flex;gap:10px">
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">CARGO</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">CARGO</label>
             <input id="mzc-cargo" value="${editando?pfEsc(c.cargo||''):''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-          <div style="width:140px"><label style="font-size:10px;font-weight:700;color:var(--text3)">NÍVEL</label>
+          <div style="width:140px"><label style="font-size:11px;font-weight:700;color:var(--text3)">NÍVEL</label>
             <select id="mzc-tier" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px">
               ${Object.entries(MZ_TIER_LABEL).map(([v,l])=>`<option value="${v}" ${editando&&c.tier===v?'selected':''}>${l}</option>`).join('')}
             </select></div>
         </div>
         <div style="display:flex;gap:10px">
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">ÁREA</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">ÁREA</label>
             <input id="mzc-area" value="${editando?pfEsc(c.area||''):''}" placeholder="Separação, Checkout..." style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-          <div style="width:140px"><label style="font-size:10px;font-weight:700;color:var(--text3)">TURNO</label>
+          <div style="width:140px"><label style="font-size:11px;font-weight:700;color:var(--text3)">TURNO</label>
             <select id="mzc-turno" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px">
               <option value="">—</option>
               <option value="1° Turno" ${turnoAtual==='1° Turno'?'selected':''}>1° Turno</option>
@@ -333,8 +334,8 @@ function _mzRenderRaci() {
     categoriaCardsHtml = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px">
       ${cards.map(c => `<div onclick="_mzRaciCategoriaFiltro='${c.nome.replace(/'/g,"\\'")}';_mzRenderRaci()" style="cursor:pointer;background:${c.nome===_mzRaciCategoriaFiltro?'var(--surface)':'var(--surface2)'};border:1px solid ${c.nome===_mzRaciCategoriaFiltro?'var(--text3)':'var(--border)'};border-radius:10px;padding:10px 12px">
         <div style="font-size:11px;font-weight:700;color:var(--text)">${pfEsc(c.nome)}</div>
-        <div style="font-size:18px;font-weight:800;color:var(--text);margin-top:2px">${c.count}<span style="font-size:10px;font-weight:600"> ativ.</span></div>
-        <div style="font-size:9.5px;color:var(--text3);margin-top:2px">${_mzBreakdownLabel(area,c.counts)}</div>
+        <div style="font-size:18px;font-weight:800;color:var(--text);margin-top:2px">${c.count}<span style="font-size:11px;font-weight:600"> ativ.</span></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${_mzBreakdownLabel(area,c.counts)}</div>
       </div>`).join('')}
     </div>`;
     categoriasVisiveis = (_mzRaciCategoriaFiltro==='Todas' ? categorias : categorias.filter(c=>c===_mzRaciCategoriaFiltro))
@@ -347,7 +348,7 @@ function _mzRenderRaci() {
 
   const papeisHtml = _mzColapsavel('_mzRaciPapeisAberto', _mzRaciPapeisAberto, 'Definição dos Papéis', `
     <table style="width:100%;border-collapse:collapse;font-size:12px">
-      <thead><tr style="background:var(--surface2)"><th style="padding:6px 10px;text-align:left;font-size:10px;color:var(--text3)">PAPEL</th><th style="padding:6px 10px;text-align:left;font-size:10px;color:var(--text3)">SIGNIFICADO</th></tr></thead>
+      <thead><tr style="background:var(--surface2)"><th style="padding:6px 10px;text-align:left;font-size:11px;color:var(--text3)">PAPEL</th><th style="padding:6px 10px;text-align:left;font-size:11px;color:var(--text3)">SIGNIFICADO</th></tr></thead>
       <tbody>${['Sim','Garante','Acompanha','Apoia','Executa','Não'].map(st => `<tr style="border-top:1px solid var(--border)"><td style="padding:6px 10px"><span style="width:9px;height:9px;border-radius:50%;background:${MZ_STATUS_COR[st]};display:inline-block;margin-right:6px"></span>${MZ_STATUS_ROTULO[st]}</td><td style="padding:6px 10px;color:var(--text2)">${MZ_STATUS_DESC[st]}</td></tr>`).join('')}</tbody>
     </table>`);
 
@@ -372,11 +373,11 @@ function _mzRenderRaci() {
     </div>
     <div style="font-weight:800;font-size:12px;margin-bottom:8px">Fluxo de Responsabilidade</div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
-      <div style="background:var(--surface2);border-radius:8px;padding:8px 16px;text-align:center"><b style="font-size:12px">Analista</b><div style="font-size:10.5px;color:var(--text3)">Execução do turno</div></div>
+      <div style="background:var(--surface2);border-radius:8px;padding:8px 16px;text-align:center"><b style="font-size:12px">Analista</b><div style="font-size:11px;color:var(--text3)">Execução do turno</div></div>
       <div style="font-size:14px;color:var(--text3)">↓</div>
-      <div style="background:var(--surface2);border-radius:8px;padding:8px 16px;text-align:center"><b style="font-size:12px">Coordenador</b><div style="font-size:10.5px;color:var(--text3)">Garantia da operação</div></div>
+      <div style="background:var(--surface2);border-radius:8px;padding:8px 16px;text-align:center"><b style="font-size:12px">Coordenador</b><div style="font-size:11px;color:var(--text3)">Garantia da operação</div></div>
       <div style="font-size:14px;color:var(--text3)">↓</div>
-      <div style="background:var(--surface2);border-radius:8px;padding:8px 16px;text-align:center"><b style="font-size:12px">Gerente</b><div style="font-size:10.5px;color:var(--text3)">Resultado + estratégia + evolução</div></div>
+      <div style="background:var(--surface2);border-radius:8px;padding:8px 16px;text-align:center"><b style="font-size:12px">Gerente</b><div style="font-size:11px;color:var(--text3)">Resultado + estratégia + evolução</div></div>
     </div>`);
 
   const dot = (atividadeId, roleId, statusAtual) => {
@@ -387,7 +388,7 @@ function _mzRenderRaci() {
         ${MZ_STATUS_OPCOES.map(o => `<option value="${o}" ${statusAtual===o?'selected':''}>${o}</option>`).join('')}
       </select>`;
     }
-    return `<span style="font-size:10.5px;font-weight:700;color:${cor}">${statusAtual==='Sim'?'Responsável':(statusAtual||'—')}</span>`;
+    return `<span style="font-size:11px;font-weight:700;color:${cor}">${statusAtual==='Sim'?'Responsável':(statusAtual||'—')}</span>`;
   };
 
   const colspanTotal = area.roles.length + 3 + (podeEditar?1:0);
@@ -398,9 +399,9 @@ function _mzRenderRaci() {
     return `<tr style="border-top:1px solid var(--border)">
       <td style="padding:6px 10px;font-weight:600">${pfEsc(at.nome)}${at.sugestao?`<span title="${pfEsc(at.sugestao)}" style="margin-left:4px;cursor:help">💡</span>`:''}</td>
       ${area.roles.map(r => `<td style="padding:4px 8px;text-align:center">${dot(at.id, r.id, statusByRole[r.id])}</td>`).join('')}
-      <td style="padding:6px 10px;font-size:10.5px;color:var(--text2)">${pfEsc(diretos)}</td>
-      <td style="padding:6px 10px;font-size:10.5px;color:var(--text2)">${pfEsc(garantidores)}</td>
-      ${podeEditar?`<td style="padding:6px 10px;text-align:right"><button class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:10px;color:var(--red);border-color:var(--red)" onclick="mzExcluirAtividade(${at.id})">excluir</button></td>`:''}
+      <td style="padding:6px 10px;font-size:11px;color:var(--text2)">${pfEsc(diretos)}</td>
+      <td style="padding:6px 10px;font-size:11px;color:var(--text2)">${pfEsc(garantidores)}</td>
+      ${podeEditar?`<td style="padding:6px 10px;text-align:right"><button class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:11px;color:var(--red);border-color:var(--red)" onclick="mzExcluirAtividade(${at.id})">excluir</button></td>`:''}
     </tr>`;
   }).join('');
 
@@ -409,7 +410,7 @@ function _mzRenderRaci() {
   if (categoriasVisiveis) {
     categoriasVisiveis.forEach(cat => {
       const counts = _mzContarResponsaveisPorPapel(area, cat.rows);
-      tbodyHtml += `<tr style="border-top:1.5px solid var(--border);background:var(--surface2)"><td colspan="${colspanTotal}" style="padding:6px 10px;font-weight:800;font-size:11px">${pfEsc(cat.nome)} <span style="font-weight:400;color:var(--text3);font-size:10px">${_mzBreakdownLabel(area,counts)}</span></td></tr>`;
+      tbodyHtml += `<tr style="border-top:1.5px solid var(--border);background:var(--surface2)"><td colspan="${colspanTotal}" style="padding:6px 10px;font-weight:800;font-size:11px">${pfEsc(cat.nome)} <span style="font-weight:400;color:var(--text3);font-size:11px">${_mzBreakdownLabel(area,counts)}</span></td></tr>`;
       tbodyHtml += renderRowsHtml(cat.rows);
       todasAsAtividades = todasAsAtividades.concat(cat.rows);
     });
@@ -422,7 +423,7 @@ function _mzRenderRaci() {
   const summaryBar = `<div style="display:grid;grid-template-columns:repeat(${area.roles.length},1fr);gap:8px;padding:12px 16px;border-top:1px solid var(--border)">
     ${area.roles.map(role => {
       const simCount = todasAsAtividades.filter(a => _mzStatusByRole(a)[role.id]==='Sim').length;
-      return `<div><div style="font-size:10px;font-weight:800;color:var(--text3)">${pfEsc(role.nome)}</div><div style="font-size:13px;font-weight:800;margin-top:2px">${simCount}<span style="font-size:9.5px;color:var(--text3);font-weight:400"> / ${todasAsAtividades.length} sob resp. direta</span></div></div>`;
+      return `<div><div style="font-size:11px;font-weight:800;color:var(--text3)">${pfEsc(role.nome)}</div><div style="font-size:13px;font-weight:800;margin-top:2px">${simCount}<span style="font-size:11px;color:var(--text3);font-weight:400"> / ${todasAsAtividades.length} sob resp. direta</span></div></div>`;
     }).join('')}
   </div>`;
 
@@ -441,10 +442,10 @@ function _mzRenderRaci() {
     <div class="card" style="padding:0;overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:11.5px;min-width:${300+area.roles.length*110}px">
         <thead><tr style="background:var(--surface2)">
-          <th style="padding:6px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);min-width:200px">ATIVIDADE</th>
-          ${area.roles.map(r => `<th style="padding:6px 10px;text-align:center;font-size:10px;font-weight:800;color:var(--text3);min-width:110px">${pfEsc(r.nome)}</th>`).join('')}
-          <th style="padding:6px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">RESPONSÁVEL DIRETO</th>
-          <th style="padding:6px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">GARANTE</th>
+          <th style="padding:6px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);min-width:200px">ATIVIDADE</th>
+          ${area.roles.map(r => `<th style="padding:6px 10px;text-align:center;font-size:11px;font-weight:800;color:var(--text3);min-width:110px">${pfEsc(r.nome)}</th>`).join('')}
+          <th style="padding:6px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">RESPONSÁVEL DIRETO</th>
+          <th style="padding:6px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">GARANTE</th>
           ${podeEditar?'<th style="padding:6px 10px"></th>':''}
         </tr></thead>
         <tbody>${tbodyHtml || `<tr><td colspan="${colspanTotal}" style="text-align:center;color:var(--text3);padding:14px">Sem atividades nessa área</td></tr>`}</tbody>
@@ -488,9 +489,9 @@ function mzAbrirNovaAreaRaci() {
     <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px;max-width:400px;width:100%">
       <div style="font-weight:900;font-size:15px;margin-bottom:14px">Nova área</div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">NOME DA ÁREA</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">NOME DA ÁREA</label>
           <input id="mzra-nome" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">PAPÉIS (um por linha, ex: Gerente)</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">PAPÉIS (um por linha, ex: Gerente)</label>
           <textarea id="mzra-roles" style="width:100%;min-height:80px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box"></textarea></div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px">
@@ -528,14 +529,14 @@ function mzAbrirNovaAtividade(areaId) {
     <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto">
       <div style="font-weight:900;font-size:15px;margin-bottom:14px">Nova atividade — ${pfEsc(area.nome)}</div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">CATEGORIA</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">CATEGORIA</label>
           <input id="mzat-categoria" list="mzat-categoria-list" placeholder="ex: Metas e Resultados" value="${_mzRaciCategoriaFiltro!=='Todas'?pfEsc(_mzRaciCategoriaFiltro):''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box">
           <datalist id="mzat-categoria-list">${categoriasExistentes.map(c=>`<option value="${pfEsc(c)}">`).join('')}</datalist></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">ATIVIDADE</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">ATIVIDADE</label>
           <input id="mzat-nome" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">SUGESTÃO (OPCIONAL)</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">SUGESTÃO (OPCIONAL)</label>
           <textarea id="mzat-sugestao" placeholder="Nota de melhoria futura, mostrada como dica 💡" style="width:100%;min-height:50px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box"></textarea></div>
-        ${area.roles.map(r => `<div><label style="font-size:10px;font-weight:700;color:var(--text3)">${pfEsc(r.nome)}</label>
+        ${area.roles.map(r => `<div><label style="font-size:11px;font-weight:700;color:var(--text3)">${pfEsc(r.nome)}</label>
           <select id="mzat-role-${r.id}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px">
             <option value="">—</option>
             ${MZ_STATUS_OPCOES.map(o=>`<option value="${o}">${o}</option>`).join('')}
@@ -591,26 +592,26 @@ function mzAbrirFeedback(id) {
       <div style="font-weight:900;font-size:15px;margin-bottom:14px">${editando?'Editar':'Novo'} feedback${col?` — ${pfEsc(col.nome)}`:''}</div>
       <div style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;gap:10px">
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">MÊS</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">MÊS</label>
             <input id="mzf-mes" placeholder="Agosto 2026" value="${pfEsc(v('mes'))}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">CARGO</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">CARGO</label>
             <input id="mzf-cargo" value="${editando?pfEsc(v('cargo_snapshot')):pfEsc(col?.cargo||'')}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">ÁREA</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">ÁREA</label>
             <input id="mzf-area" value="${editando?pfEsc(v('area_snapshot')):pfEsc(col?.area||'')}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
         </div>
 
-        <div style="font-size:10px;font-weight:800;color:var(--text3);margin-top:4px">1 — META X ENTREGUE</div>
+        <div style="font-size:11px;font-weight:800;color:var(--text3);margin-top:4px">1 — META X ENTREGUE</div>
         <div style="display:flex;gap:10px">
           <input id="mzf-meta" type="number" placeholder="Meta" value="${v('meta')}" style="flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box">
           <input id="mzf-entregue" type="number" placeholder="Entregue" value="${v('entregue')}" style="flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box">
         </div>
 
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">2 — PONTOS POSITIVOS</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">2 — PONTOS POSITIVOS</label>
           <textarea id="mzf-pos" style="width:100%;min-height:50px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${pfEsc(v('pontos_positivos'))}</textarea></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">3 — PONTOS CONSTRUTIVOS</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">3 — PONTOS CONSTRUTIVOS</label>
           <textarea id="mzf-cons" style="width:100%;min-height:50px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${pfEsc(v('pontos_construtivos'))}</textarea></div>
 
-        <div style="font-size:10px;font-weight:800;color:var(--text3);margin-top:4px">4 — ABSENTEÍSMO DO MÊS</div>
+        <div style="font-size:11px;font-weight:800;color:var(--text3);margin-top:4px">4 — ABSENTEÍSMO DO MÊS</div>
         <div style="display:flex;gap:10px">
           <input id="mzf-atrasos" type="number" placeholder="Atrasos (min)" value="${v('atrasos')}" style="flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box">
           <input id="mzf-faltas" type="number" placeholder="Faltas injust." value="${v('faltas_injustificadas')}" style="flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box">
@@ -618,15 +619,15 @@ function mzAbrirFeedback(id) {
         </div>
         <textarea id="mzf-absmes" placeholder="Detalhes (datas, minutos, ocorrências)" style="width:100%;min-height:40px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${pfEsc(v('absenteismo_mes'))}</textarea>
 
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">5 — RETORNO ANTECIPADO DO ALMOÇO</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">5 — RETORNO ANTECIPADO DO ALMOÇO</label>
           <textarea id="mzf-retorno" style="width:100%;min-height:40px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${pfEsc(v('retorno_antecipado'))}</textarea></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">6 — RECORRÊNCIA DE AUSÊNCIA</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">6 — RECORRÊNCIA DE AUSÊNCIA</label>
           <textarea id="mzf-recorrencia" style="width:100%;min-height:40px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${pfEsc(v('recorrencia_ausencia'))}</textarea></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">7 — OUTROS PONTOS</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">7 — OUTROS PONTOS</label>
           <textarea id="mzf-outros" style="width:100%;min-height:40px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${pfEsc(v('outros_pontos'))}</textarea></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">8 — SALDO DE BANCO DE HORAS</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">8 — SALDO DE BANCO DE HORAS</label>
           <input id="mzf-saldobh" value="${pfEsc(v('saldo_banco_horas'))}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">9 — COMBINADO DESTE MÊS</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">9 — COMBINADO DESTE MÊS</label>
           <textarea id="mzf-comb" style="width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${pfEsc(v('combinado_mes'))}</textarea></div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px">
@@ -731,7 +732,7 @@ function _mzRenderClassificacoes() {
         <span style="width:${y/total*100}%;background:var(--amber)"></span>
         <span style="width:${rC/total*100}%;background:var(--red)"></span>
       </div>
-      <div style="font-size:10px;color:var(--text3);margin-top:3px">${g} ótimo · ${y} mediano · ${rC} ruim</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:3px">${g} ótimo · ${y} mediano · ${rC} ruim</div>
     </div>`;
   }).join('');
 
@@ -776,10 +777,10 @@ function _mzRenderClassificacoes() {
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">COLABORADORES</div><div style="font-size:18px;font-weight:800;margin-top:4px">${rows.length}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">PERFIL PROBLEMA</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--red)">${ruins}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">PERFIL MEDIANO</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--amber)">${medianos}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">PERFIL ÓTIMO</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--green)">${otimos}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">COLABORADORES</div><div style="font-size:18px;font-weight:800;margin-top:4px">${rows.length}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">PERFIL PROBLEMA</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--red)">${ruins}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">PERFIL MEDIANO</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--amber)">${medianos}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">PERFIL ÓTIMO</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--green)">${otimos}</div></div>
     </div>
 
     <div class="card" style="margin-bottom:14px">${breakdownHtml}</div>
@@ -801,11 +802,11 @@ function _mzRenderClassificacoes() {
     <div class="card" style="padding:0;overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:12.5px">
         <thead><tr style="background:var(--surface2)">
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">COLABORADOR</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">TURNO</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">ABSENTEÍSMO</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">PERFORMANCE</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">COMPORTAMENTO</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">COLABORADOR</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">TURNO</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">ABSENTEÍSMO</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">PERFORMANCE</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">COMPORTAMENTO</th>
         </tr></thead>
         <tbody>${lista.map(r => `
           <tr style="border-top:1px solid var(--border)">
@@ -813,7 +814,7 @@ function _mzRenderClassificacoes() {
             <td style="padding:8px 12px;color:var(--text2)">${pfEsc(r.turno||'—')}</td>
             <td style="padding:8px 12px;text-align:center">${dot(r.colaborador_id,'absenteismo',r.abs)}</td>
             <td style="padding:8px 12px;text-align:center">${dot(r.colaborador_id,'performance',r.perf)}</td>
-            <td style="padding:8px 12px;text-align:center">${dot(r.colaborador_id,'comportamento',r.comp)} <button class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:10px;margin-left:4px" onclick="mzAbrirComportamento(${r.colaborador_id})">calcular</button></td>
+            <td style="padding:8px 12px;text-align:center">${dot(r.colaborador_id,'comportamento',r.comp)} <button class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:11px;margin-left:4px" onclick="mzAbrirComportamento(${r.colaborador_id})">calcular</button></td>
           </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">Nenhum colaborador</td></tr>`}
         </tbody>
       </table>
@@ -865,7 +866,7 @@ function _mzCriteriosClassificacaoHtml() {
     </div>
     <div style="font-weight:800;font-size:12px;margin-bottom:8px">Decisão</div>
     <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px">
-      <thead><tr style="background:var(--surface2)"><th style="padding:6px 10px;text-align:left;font-size:10px;color:var(--text3)">PERFIL</th><th style="padding:6px 10px;text-align:left;font-size:10px;color:var(--text3)">DECISÃO</th></tr></thead>
+      <thead><tr style="background:var(--surface2)"><th style="padding:6px 10px;text-align:left;font-size:11px;color:var(--text3)">PERFIL</th><th style="padding:6px 10px;text-align:left;font-size:11px;color:var(--text3)">DECISÃO</th></tr></thead>
       <tbody>
         <tr style="border-top:1px solid var(--border)"><td style="padding:6px 10px">🟢 🟢 🟢</td><td style="padding:6px 10px">Desenvolver / reconhecer</td></tr>
         <tr style="border-top:1px solid var(--border)"><td style="padding:6px 10px">🟢 🟡 🟡</td><td style="padding:6px 10px">Ajustar e acompanhar</td></tr>
@@ -919,7 +920,7 @@ function mzAbrirComportamento(colId) {
       <div style="display:flex;flex-direction:column;gap:8px">
         ${MZ_COMPORTAMENTO_ITENS.map(it => `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-            <label style="font-size:12px">${pfEsc(it.label)} <span style="color:var(--text3);font-size:10.5px">(peso ${it.peso>0?'+':''}${it.peso})</span></label>
+            <label style="font-size:12px">${pfEsc(it.label)} <span style="color:var(--text3);font-size:11px">(peso ${it.peso>0?'+':''}${it.peso})</span></label>
             <input id="mzcc-${it.key}" type="number" min="0" value="0" style="width:64px;padding:6px 8px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:12px;text-align:center">
           </div>`).join('')}
       </div>
@@ -1039,7 +1040,7 @@ function _mzRenderAusencias() {
           const pct = antes ? Math.round(((depois-antes)/antes)*100) : (depois>0?100:0);
           const melhorou = depois <= antes;
           return `<div style="background:var(--surface2);border-radius:10px;padding:10px 14px;min-width:140px">
-            <div style="font-size:10px;font-weight:800;color:var(--text3)">${pfEsc(t)}</div>
+            <div style="font-size:11px;font-weight:800;color:var(--text3)">${pfEsc(t)}</div>
             <div style="font-size:14px;font-weight:800;margin-top:2px">${antes}d → ${depois}d</div>
             <div style="font-size:11px;font-weight:700;color:${melhorou?'var(--green)':'var(--red)'};margin-top:2px">${melhorou?'▼':'▲'} ${Math.abs(pct)}% ${_mzAbreviaMes(periodoAnterior)}→${_mzAbreviaMes(_mzAusPeriodo)}</div>
           </div>`;
@@ -1070,10 +1071,10 @@ function _mzRenderAusencias() {
     </div>
     ${comparativoHtml}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">TOTAL DE REGISTROS</div><div style="font-size:18px;font-weight:800;margin-top:4px">${rows.length}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">JUSTIFICADAS</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--green)">${justificadas}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">PENDENTES DE JUSTIFICATIVA</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--amber)">${pendentes}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">NÃO JUSTIFICADAS</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--red)">${naoJust}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">TOTAL DE REGISTROS</div><div style="font-size:18px;font-weight:800;margin-top:4px">${rows.length}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">JUSTIFICADAS</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--green)">${justificadas}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">PENDENTES DE JUSTIFICATIVA</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--amber)">${pendentes}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">NÃO JUSTIFICADAS</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--red)">${naoJust}</div></div>
     </div>
     <div class="filter-grp" style="margin-bottom:14px">
       <span class="filter-lbl">Turno</span>
@@ -1091,21 +1092,21 @@ function _mzRenderAusencias() {
         <div class="card" style="padding:0;overflow-x:auto">
           <table style="width:100%;border-collapse:collapse;font-size:12px">
             <thead><tr style="background:var(--surface2)">
-              <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">COLABORADOR</th>
-              <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">DIAS</th>
-              <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">DATA</th>
-              <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">MOTIVO</th>
-              <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">STATUS</th>
+              <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">COLABORADOR</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">DIAS</th>
+              <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">DATA</th>
+              <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">MOTIVO</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">STATUS</th>
               <th style="padding:8px 12px"></th>
             </tr></thead>
             <tbody>${registros.map(r => {
               const st = _mzAusStatus(r.motivo);
               return `<tr style="border-top:1px solid var(--border)">
-                <td style="padding:8px 12px;font-weight:700">${pfEsc(r.nome)}${!r.ativo?' <span style="font-size:9px;color:var(--text3)">(desligado)</span>':''}</td>
+                <td style="padding:8px 12px;font-weight:700">${pfEsc(r.nome)}${!r.ativo?' <span style="font-size:11px;color:var(--text3)">(desligado)</span>':''}</td>
                 <td style="padding:8px 12px;text-align:center">${r.dias}</td>
                 <td style="padding:8px 12px;color:var(--text2)">${pfEsc(r.data||'—')}</td>
                 <td style="padding:8px 12px;color:var(--text2)">${pfEsc(r.motivo||'—')}</td>
-                <td style="padding:8px 12px;text-align:center"><span style="font-size:10px;font-weight:700;color:${st.cor}">${st.label}</span></td>
+                <td style="padding:8px 12px;text-align:center"><span style="font-size:11px;font-weight:700;color:${st.cor}">${st.label}</span></td>
                 <td style="padding:8px 12px;text-align:right;white-space:nowrap">
                   <button class="btn btn-outline btn-sm" onclick="mzAbrirAusencia(${r.id})">Editar</button>
                   <button class="btn btn-outline btn-sm" style="color:var(--red);border-color:var(--red)" onclick="mzExcluirAusencia(${r.id})">Excluir</button>
@@ -1130,17 +1131,17 @@ function mzAbrirAusencia(id) {
     <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px;max-width:420px;width:100%">
       <div style="font-weight:900;font-size:15px;margin-bottom:14px">${editando?'Editar':'Nova'} ausência</div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">COLABORADOR</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">COLABORADOR</label>
           <select id="mza-colab" ${editando?'disabled':''} style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px">${colOpts}</select></div>
         <div style="display:flex;gap:10px">
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">PERÍODO</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">PERÍODO</label>
             <input id="mza-periodo" placeholder="Agosto 2026" value="${editando?pfEsc(au.periodo_label):pfEsc(_mzAusPeriodo||'')}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-          <div style="width:80px"><label style="font-size:10px;font-weight:700;color:var(--text3)">DIAS</label>
+          <div style="width:80px"><label style="font-size:11px;font-weight:700;color:var(--text3)">DIAS</label>
             <input id="mza-dias" type="number" value="${editando?au.dias:1}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
         </div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">DATA(S)</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">DATA(S)</label>
           <input id="mza-data" placeholder="17/08 e 18/08" value="${editando?pfEsc(au.data||''):''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">MOTIVO</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">MOTIVO</label>
           <textarea id="mza-motivo" placeholder="ex: Falta, Atestado (CID: ...), Ainda não apresentou justificativa..." style="width:100%;min-height:60px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${editando?pfEsc(au.motivo||''):''}</textarea></div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px">
@@ -1245,10 +1246,10 @@ function _mzRenderBancoHoras() {
       <button class="btn btn-outline btn-sm" onclick="mzAbrirPeriodoBH()">Editar período</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px">
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">SALDO ${pfEsc(periodo.inicio_label||'INÍCIO')}</div><div style="font-size:18px;font-weight:800;margin-top:4px">${somaInicio.toLocaleString('pt-BR')}h</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">SALDO ${pfEsc(periodo.fim_label||'ATUAL')}</div><div style="font-size:18px;font-weight:800;margin-top:4px">${somaAtual.toLocaleString('pt-BR')}h</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">REDUÇÃO LÍQUIDA</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:${somaDelta<0?'var(--green)':somaDelta>0?'var(--red)':'var(--text)'}">${somaDelta.toLocaleString('pt-BR')}h</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">VARIAÇÃO DO PERÍODO</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:${somaDelta<0?'var(--green)':somaDelta>0?'var(--red)':'var(--text)'}">${pct}%</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">SALDO ${pfEsc(periodo.inicio_label||'INÍCIO')}</div><div style="font-size:18px;font-weight:800;margin-top:4px">${somaInicio.toLocaleString('pt-BR')}h</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">SALDO ${pfEsc(periodo.fim_label||'ATUAL')}</div><div style="font-size:18px;font-weight:800;margin-top:4px">${somaAtual.toLocaleString('pt-BR')}h</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">REDUÇÃO LÍQUIDA</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:${somaDelta<0?'var(--green)':somaDelta>0?'var(--red)':'var(--text)'}">${somaDelta.toLocaleString('pt-BR')}h</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">VARIAÇÃO DO PERÍODO</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:${somaDelta<0?'var(--green)':somaDelta>0?'var(--red)':'var(--text)'}">${pct}%</div></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
       ${tiers.map(t => {
@@ -1267,13 +1268,13 @@ function _mzRenderBancoHoras() {
     <div class="card" style="padding:0;overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:12.5px">
         <thead><tr style="background:var(--surface2)">
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">#</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">COLABORADOR</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">${pfEsc(periodo.inicio_label||'INÍCIO')}</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">${pfEsc(periodo.fim_label||'ATUAL')}</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">VARIAÇÃO</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">%</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">STATUS</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">#</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">COLABORADOR</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">${pfEsc(periodo.inicio_label||'INÍCIO')}</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">${pfEsc(periodo.fim_label||'ATUAL')}</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">VARIAÇÃO</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">%</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">STATUS</th>
           <th style="padding:8px 12px"></th>
         </tr></thead>
         <tbody>${lista.map((r,i) => {
@@ -1306,9 +1307,9 @@ function mzAbrirPeriodoBH() {
     <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px;max-width:360px;width:100%">
       <div style="font-weight:900;font-size:15px;margin-bottom:14px">Período do Banco de Horas</div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">RÓTULO DO INÍCIO</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">RÓTULO DO INÍCIO</label>
           <input id="mzbhp-inicio" placeholder="ex: Jan/Fev 2026" value="${pfEsc(periodo.inicio_label||'')}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">RÓTULO DO FIM</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">RÓTULO DO FIM</label>
           <input id="mzbhp-fim" placeholder="ex: Jun 2026" value="${pfEsc(periodo.fim_label||'')}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px">
@@ -1339,9 +1340,9 @@ function mzAbrirBancoHoras(colId) {
     <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px;max-width:360px;width:100%">
       <div style="font-weight:900;font-size:15px;margin-bottom:14px">Editar Banco de Horas — ${pfEsc(_mzColNome(colId))}</div>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">SALDO ATUAL (h)</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">SALDO ATUAL (h)</label>
           <input id="mzbh-saldo" type="number" value="${bh.saldo_atual||0}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">VARIAÇÃO DO PERÍODO (h)</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">VARIAÇÃO DO PERÍODO (h)</label>
           <input id="mzbh-delta" type="number" value="${bh.delta||0}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px">
@@ -1411,14 +1412,14 @@ function _mzRenderFerias() {
   if (_mzFeriasTurnoFiltro!=='Todos') lista = lista.filter(r=>r.turno===_mzFeriasTurnoFiltro);
 
   const pill = (label, ativo, onclick) => `<button onclick="${onclick}" class="rel-turno-btn${ativo?' ativo':''}">${pfEsc(label)}</button>`;
-  const fmtCell = p => p ? `<div>${fmtData(p.data_inicio)}<div style="font-size:10px;color:var(--text3)">${p.dias} dias</div></div>` : '<span style="color:var(--text3);font-size:11px">não programado</span>';
+  const fmtCell = p => p ? `<div>${fmtData(p.data_inicio)}<div style="font-size:11px;color:var(--text3)">${p.dias} dias</div></div>` : '<span style="color:var(--text3);font-size:11px">não programado</span>';
 
   cont.innerHTML = `
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px">
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">COLABORADORES</div><div style="font-size:18px;font-weight:800;margin-top:4px">${rows.length}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">PROGRAMAÇÃO COMPLETA</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--green)">${completos}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">LIMITE EM ATÉ 60 DIAS</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--amber)">${vencendo}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">LIMITE VENCIDO</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--red)">${vencidos}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">COLABORADORES</div><div style="font-size:18px;font-weight:800;margin-top:4px">${rows.length}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">PROGRAMAÇÃO COMPLETA</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--green)">${completos}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">LIMITE EM ATÉ 60 DIAS</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--amber)">${vencendo}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">LIMITE VENCIDO</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--red)">${vencidos}</div></div>
     </div>
     <div class="filter-toolbar" style="margin-bottom:14px">
       <div class="filter-grp">
@@ -1437,12 +1438,12 @@ function _mzRenderFerias() {
     <div class="card" style="padding:0;overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:12px">
         <thead><tr style="background:var(--surface2)">
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">COLABORADOR</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">TURNO</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">SETOR</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">LIMITE LEGAL</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">PERÍODO 1</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">PERÍODO 2</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">COLABORADOR</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">TURNO</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">SETOR</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">LIMITE LEGAL</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">PERÍODO 1</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">PERÍODO 2</th>
           <th style="padding:8px 12px"></th>
         </tr></thead>
         <tbody>${lista.map(r => `
@@ -1469,9 +1470,9 @@ function mzAbrirFerias(colId) {
   const campo = (tipo, label, def) => {
     const p = row[tipo];
     return `<div style="display:flex;gap:10px;align-items:flex-end">
-      <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">${label} — DATA</label>
+      <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">${label} — DATA</label>
         <input id="mzfr-${tipo}-data" type="date" value="${p?p.data_inicio:''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-      <div style="width:80px"><label style="font-size:10px;font-weight:700;color:var(--text3)">DIAS</label>
+      <div style="width:80px"><label style="font-size:11px;font-weight:700;color:var(--text3)">DIAS</label>
         <input id="mzfr-${tipo}-dias" type="number" value="${p?p.dias:def}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
     </div>`;
   };
@@ -1538,7 +1539,7 @@ function _mzRenderCargos() {
 }
 
 function _mzCargoCardHtml(c) {
-  const lista = (arr, titulo) => (arr && arr.length) ? `<div style="margin-top:10px"><div style="font-size:10px;font-weight:800;color:var(--text3);margin-bottom:4px">${titulo}</div><ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text2)">${arr.map(x=>`<li>${pfEsc(x)}</li>`).join('')}</ul></div>` : '';
+  const lista = (arr, titulo) => (arr && arr.length) ? `<div style="margin-top:10px"><div style="font-size:11px;font-weight:800;color:var(--text3);margin-bottom:4px">${titulo}</div><ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text2)">${arr.map(x=>`<li>${pfEsc(x)}</li>`).join('')}</ul></div>` : '';
   return `
     <div style="background:var(--surface2);border-radius:10px;overflow:hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer" onclick="mzToggleCargo(${c.id})">
@@ -1549,10 +1550,10 @@ function _mzCargoCardHtml(c) {
         <span id="mzcg-chevron-${c.id}" style="font-size:11px;color:var(--text3);transition:transform .2s ease">▾</span>
       </div>
       <div id="mzcg-body-${c.id}" style="display:none;padding:0 14px 14px">
-        ${c.descricao?`<div><div style="font-size:10px;font-weight:800;color:var(--text3);margin-bottom:4px">DESCRIÇÃO</div><p style="font-size:12px;color:var(--text2);margin:0">${pfEsc(c.descricao)}</p></div>`:''}
+        ${c.descricao?`<div><div style="font-size:11px;font-weight:800;color:var(--text3);margin-bottom:4px">DESCRIÇÃO</div><p style="font-size:12px;color:var(--text2);margin:0">${pfEsc(c.descricao)}</p></div>`:''}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
-          ${c.perfil?`<div><div style="font-size:10px;font-weight:800;color:var(--text3);margin-bottom:4px">PERFIL</div><p style="font-size:12px;color:var(--text2);margin:0">${pfEsc(c.perfil)}</p></div>`:''}
-          ${c.formacao?`<div><div style="font-size:10px;font-weight:800;color:var(--text3);margin-bottom:4px">FORMAÇÃO</div><p style="font-size:12px;color:var(--text2);margin:0">${pfEsc(c.formacao)}</p></div>`:''}
+          ${c.perfil?`<div><div style="font-size:11px;font-weight:800;color:var(--text3);margin-bottom:4px">PERFIL</div><p style="font-size:12px;color:var(--text2);margin:0">${pfEsc(c.perfil)}</p></div>`:''}
+          ${c.formacao?`<div><div style="font-size:11px;font-weight:800;color:var(--text3);margin-bottom:4px">FORMAÇÃO</div><p style="font-size:12px;color:var(--text2);margin:0">${pfEsc(c.formacao)}</p></div>`:''}
         </div>
         ${lista(c.funcoes,'FUNÇÕES DETALHADAS')}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -1560,7 +1561,7 @@ function _mzCargoCardHtml(c) {
           ${lista(c.comportamentais,'HABILIDADES COMPORTAMENTAIS')}
         </div>
         ${lista(c.atitudes,'ATITUDES ESPERADAS')}
-        ${(c.graduacoes&&c.graduacoes.length)?`<div style="margin-top:10px"><div style="font-size:10px;font-weight:800;color:var(--text3);margin-bottom:4px">GRADUAÇÕES</div><div style="display:flex;flex-wrap:wrap;gap:6px">${c.graduacoes.map(g=>`<span style="padding:4px 10px;border-radius:20px;background:var(--surface);font-size:11px">${pfEsc(c.cargo)} ${pfEsc(g)}</span>`).join('')}</div></div>`:''}
+        ${(c.graduacoes&&c.graduacoes.length)?`<div style="margin-top:10px"><div style="font-size:11px;font-weight:800;color:var(--text3);margin-bottom:4px">GRADUAÇÕES</div><div style="display:flex;flex-wrap:wrap;gap:6px">${c.graduacoes.map(g=>`<span style="padding:4px 10px;border-radius:20px;background:var(--surface);font-size:11px">${pfEsc(c.cargo)} ${pfEsc(g)}</span>`).join('')}</div></div>`:''}
         <div style="display:flex;gap:8px;margin-top:14px">
           <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();mzAbrirCargo(${c.id})">Editar</button>
           <button class="btn btn-outline btn-sm" style="color:var(--red);border-color:var(--red)" onclick="event.stopPropagation();mzExcluirCargo(${c.id})">Excluir</button>
@@ -1591,35 +1592,35 @@ function mzAbrirCargo(id) {
       <div style="font-weight:900;font-size:15px;margin-bottom:14px">${editando?'Editar':'Novo'} cargo</div>
       <div style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;gap:10px">
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">CARGO</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">CARGO</label>
             <input id="mzcg-cargo" value="${editando?pfEsc(c.cargo):''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">ÁREA</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">ÁREA</label>
             <input id="mzcg-area" value="${editando?pfEsc(c.area||''):''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
         </div>
         <div style="display:flex;gap:10px">
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">GESTOR</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">GESTOR</label>
             <input id="mzcg-gestor" value="${editando?pfEsc(c.gestor||''):''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">PERFIL</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">PERFIL</label>
             <input id="mzcg-perfil" value="${editando?pfEsc(c.perfil||''):''}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"></div>
         </div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">DESCRIÇÃO</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">DESCRIÇÃO</label>
           <textarea id="mzcg-descricao" style="width:100%;min-height:50px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${editando?pfEsc(c.descricao||''):''}</textarea></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">FORMAÇÃO</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">FORMAÇÃO</label>
           <textarea id="mzcg-formacao" style="width:100%;min-height:40px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${editando?pfEsc(c.formacao||''):''}</textarea></div>
-        <div style="font-size:10px;color:var(--text3);margin-top:4px">Campos abaixo: um item por linha.</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">Campos abaixo: um item por linha.</div>
         <div style="display:flex;gap:10px">
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">GRADUAÇÕES</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">GRADUAÇÕES</label>
             <textarea id="mzcg-graduacoes" style="width:100%;min-height:60px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${editando?pfEsc(arr(c.graduacoes)):''}</textarea></div>
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">FUNÇÕES</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">FUNÇÕES</label>
             <textarea id="mzcg-funcoes" style="width:100%;min-height:60px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${editando?pfEsc(arr(c.funcoes)):''}</textarea></div>
         </div>
         <div style="display:flex;gap:10px">
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">TÉCNICAS</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">TÉCNICAS</label>
             <textarea id="mzcg-tecnicas" style="width:100%;min-height:60px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${editando?pfEsc(arr(c.tecnicas)):''}</textarea></div>
-          <div style="flex:1"><label style="font-size:10px;font-weight:700;color:var(--text3)">COMPORTAMENTAIS</label>
+          <div style="flex:1"><label style="font-size:11px;font-weight:700;color:var(--text3)">COMPORTAMENTAIS</label>
             <textarea id="mzcg-comportamentais" style="width:100%;min-height:60px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${editando?pfEsc(arr(c.comportamentais)):''}</textarea></div>
         </div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--text3)">ATITUDES</label>
+        <div><label style="font-size:11px;font-weight:700;color:var(--text3)">ATITUDES</label>
           <textarea id="mzcg-atitudes" style="width:100%;min-height:50px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;resize:vertical;box-sizing:border-box">${editando?pfEsc(arr(c.atitudes)):''}</textarea></div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px">
@@ -1724,10 +1725,10 @@ function _mzRenderIncentivo() {
       <button class="btn btn-outline btn-sm" onclick="mzAbrirIncentivoConfig()">Editar pontuação</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">🏆 DESTAQUE</div><div style="font-size:18px;font-weight:800;margin-top:4px">${destaque}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">⭐ BOM</div><div style="font-size:18px;font-weight:800;margin-top:4px">${bom}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">👍 REGULAR</div><div style="font-size:18px;font-weight:800;margin-top:4px">${regular}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">📋 ATENÇÃO</div><div style="font-size:18px;font-weight:800;margin-top:4px">${atencao}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">🏆 DESTAQUE</div><div style="font-size:18px;font-weight:800;margin-top:4px">${destaque}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">⭐ BOM</div><div style="font-size:18px;font-weight:800;margin-top:4px">${bom}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">👍 REGULAR</div><div style="font-size:18px;font-weight:800;margin-top:4px">${regular}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">📋 ATENÇÃO</div><div style="font-size:18px;font-weight:800;margin-top:4px">${atencao}</div></div>
     </div>
     <div class="filter-grp" style="margin-bottom:14px">
       <span class="filter-lbl">Turno</span>
@@ -1738,11 +1739,11 @@ function _mzRenderIncentivo() {
     <div class="card" style="padding:0;overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:12.5px">
         <thead><tr style="background:var(--surface2)">
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">COLABORADOR</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">TURNO</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">PONTUAÇÃO</th>
-          <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">CLASSIFICAÇÃO</th>
-          <th style="padding:8px 12px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">BÔNUS</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">COLABORADOR</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">TURNO</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">PONTUAÇÃO</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">CLASSIFICAÇÃO</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">BÔNUS</th>
         </tr></thead>
         <tbody>${lista.map(r => {
           if (!r.calc) return `<tr style="border-top:1px solid var(--border)"><td style="padding:8px 12px;font-weight:700">${pfEsc(r.nome)}</td><td style="padding:8px 12px;color:var(--text2)">${pfEsc(r.turno||'—')}</td><td colspan="3" style="padding:8px 12px;text-align:center;color:var(--text3);font-size:11px">ciclo incompleto</td></tr>`;
@@ -1767,7 +1768,7 @@ function mzAbrirIncentivoConfig() {
   modal.onclick = e => { if (e.target === modal) modal.remove(); };
   const linha = (label, key) => `
     <div style="margin-bottom:10px">
-      <label style="font-size:10px;font-weight:700;color:var(--text3)">${label} — ÓTIMO / MEDIANO / RUIM</label>
+      <label style="font-size:11px;font-weight:700;color:var(--text3)">${label} — ÓTIMO / MEDIANO / RUIM</label>
       <div style="display:flex;gap:8px;margin-top:4px">
         <input id="mzin-${key}_green" type="number" value="${c[key+'_green']}" style="flex:1;padding:6px 8px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--green);font-weight:700;text-align:center">
         <input id="mzin-${key}_yellow" type="number" value="${c[key+'_yellow']}" style="flex:1;padding:6px 8px;border:1.5px solid var(--border);border-radius:6px;background:var(--surface);color:var(--amber);font-weight:700;text-align:center">
@@ -1843,9 +1844,9 @@ function _mzPlanoCarreiraHtml(col) {
   const atualJd = _mzFindJDCarreira(col.cargo, col.area);
   const box = (label, cargo, area, jd) => `
     <div style="flex:1;min-width:180px;background:var(--surface2);border-radius:10px;padding:10px 12px">
-      <div style="font-size:9px;font-weight:800;color:var(--text3)">${label}</div>
+      <div style="font-size:11px;font-weight:800;color:var(--text3)">${label}</div>
       <div style="font-weight:800;font-size:13px;margin-top:2px">${pfEsc(cargo)} — ${pfEsc(area)}</div>
-      ${jd && (jd.funcoes||[]).length ? `<ul style="margin:6px 0 0;padding-left:16px;font-size:11px;color:var(--text2)">${jd.funcoes.slice(0,3).map(f=>`<li>${pfEsc(f)}</li>`).join('')}</ul>` : '<div style="font-size:10.5px;color:var(--text3);margin-top:4px">Job description não cadastrado.</div>'}
+      ${jd && (jd.funcoes||[]).length ? `<ul style="margin:6px 0 0;padding-left:16px;font-size:11px;color:var(--text2)">${jd.funcoes.slice(0,3).map(f=>`<li>${pfEsc(f)}</li>`).join('')}</ul>` : '<div style="font-size:11px;color:var(--text3);margin-top:4px">Job description não cadastrado.</div>'}
     </div>`;
   if (!proximo) {
     return `<div style="display:flex;gap:10px;flex-wrap:wrap">${box('HOJE', col.cargo, col.area, atualJd)}</div>
@@ -1875,7 +1876,7 @@ function _mzRenderCarreira() {
         ${i<trilha.length-1?'<div style="flex:1;width:2px;background:var(--border);margin-top:4px"></div>':''}
       </div>
       <div class="card" style="margin-bottom:0;flex:1">
-        <div style="font-size:9px;font-weight:800;color:var(--text3)">NÍVEL ${i+1}</div>
+        <div style="font-size:11px;font-weight:800;color:var(--text3)">NÍVEL ${i+1}</div>
         <div style="font-weight:800;font-size:13px;margin-top:2px">${pfEsc(cargo)}</div>
         ${jd ? `${jd.descricao?`<div style="font-size:11.5px;color:var(--text2);margin-top:6px">${pfEsc(jd.descricao)}</div>`:''}${(jd.funcoes||[]).length?`<ul style="margin:6px 0 0;padding-left:16px;font-size:11px;color:var(--text2)">${jd.funcoes.slice(0,3).map(f=>`<li>${pfEsc(f)}</li>`).join('')}</ul>`:''}` : '<div style="font-size:11px;color:var(--text3);margin-top:6px">Job description ainda não cadastrado.</div>'}
       </div>
@@ -1886,7 +1887,7 @@ function _mzRenderCarreira() {
         <div style="width:10px;height:10px;border-radius:50%;background:var(--amber);flex-shrink:0"></div>
       </div>
       <div class="card" style="margin-bottom:0;flex:1;border-style:dashed;background:transparent">
-        <div style="font-size:9px;font-weight:800;color:var(--amber)">PRÓXIMO PASSO</div>
+        <div style="font-size:11px;font-weight:800;color:var(--amber)">PRÓXIMO PASSO</div>
         <div style="font-weight:800;font-size:14px;margin-top:2px">Coordenador de Logística → Gerente de Logística</div>
         <div style="font-size:11.5px;color:var(--text2);margin-top:6px">Ao chegar ao topo da trilha operacional, o crescimento passa a ser transversal — deixa de ser específico de uma área e passa a coordenar/gerenciar as quatro (Reposição, Separação, Checkout, Embalagem) ao mesmo tempo.</div>
       </div>
@@ -1978,10 +1979,10 @@ function _mzRenderOrganograma() {
   cont.innerHTML = `
     ${(gerente || coordenador || branches.length) ? `
     <div class="card" style="margin-bottom:14px;text-align:center">
-      ${gerente ? `<div style="display:inline-block;padding:10px 18px;border-radius:10px;background:var(--surface2);font-weight:800;font-size:13px">${pfEsc(gerente.nome)}<div style="font-size:10px;color:var(--text3);font-weight:600">${pfEsc(gerente.cargo||'')}</div></div>` : ''}
-      ${coordenador ? `<div style="margin:8px auto 0;display:inline-block;padding:10px 18px;border-radius:10px;background:var(--surface2);font-weight:800;font-size:13px">${pfEsc(coordenador.nome)}<div style="font-size:10px;color:var(--text3);font-weight:600">${pfEsc(coordenador.cargo||'')}</div></div>` : ''}
+      ${gerente ? `<div style="display:inline-block;padding:10px 18px;border-radius:10px;background:var(--surface2);font-weight:800;font-size:13px">${pfEsc(gerente.nome)}<div style="font-size:11px;color:var(--text3);font-weight:600">${pfEsc(gerente.cargo||'')}</div></div>` : ''}
+      ${coordenador ? `<div style="margin:8px auto 0;display:inline-block;padding:10px 18px;border-radius:10px;background:var(--surface2);font-weight:800;font-size:13px">${pfEsc(coordenador.nome)}<div style="font-size:11px;color:var(--text3);font-weight:600">${pfEsc(coordenador.cargo||'')}</div></div>` : ''}
       ${branches.length ? `<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px">
-        ${branches.map(b => `<div style="padding:8px 14px;border-radius:10px;background:var(--surface2);font-size:12px;font-weight:700;${b.vaga?'border:1.5px dashed var(--amber);color:var(--amber)':''}">${pfEsc(b.nome)}${b.vaga?' (vaga)':''}<div style="font-size:9px;color:var(--text3);font-weight:600">${pfEsc(b.cargo||'')}${b.turno?' · '+pfEsc(b.turno):''}</div></div>`).join('')}
+        ${branches.map(b => `<div style="padding:8px 14px;border-radius:10px;background:var(--surface2);font-size:12px;font-weight:700;${b.vaga?'border:1.5px dashed var(--amber);color:var(--amber)':''}">${pfEsc(b.nome)}${b.vaga?' (vaga)':''}<div style="font-size:11px;color:var(--text3);font-weight:600">${pfEsc(b.cargo||'')}${b.turno?' · '+pfEsc(b.turno):''}</div></div>`).join('')}
       </div>` : ''}
     </div>` : ''}
 
@@ -1997,8 +1998,8 @@ function _mzRenderOrganograma() {
             ${pessoas.map(p => `
               <div style="background:var(--surface2);border-radius:8px;padding:8px 10px">
                 <div style="font-weight:700;font-size:12px">${pfEsc(p.nome)}</div>
-                <div style="font-size:10.5px;color:var(--text3);margin-top:1px">${pfEsc(p.cargo||'')}</div>
-                <button class="btn btn-outline btn-sm" style="margin-top:6px;padding:3px 8px;font-size:10.5px" onclick="mzAbrirColaborador(${p.id})">Editar</button>
+                <div style="font-size:11px;color:var(--text3);margin-top:1px">${pfEsc(p.cargo||'')}</div>
+                <button class="btn btn-outline btn-sm" style="margin-top:6px;padding:3px 8px;font-size:11px" onclick="mzAbrirColaborador(${p.id})">Editar</button>
               </div>`).join('')}
           </div>
         </div>`).join('') || `<div class="card" style="text-align:center;color:var(--text3);padding:20px">Nenhum colaborador nesse turno</div>`}
@@ -2014,9 +2015,9 @@ function _mzRenderOrganograma() {
       <div class="card" style="padding:0;overflow-x:auto">
         <table style="width:100%;border-collapse:collapse;font-size:12.5px">
           <thead><tr style="background:var(--surface2)">
-            <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">NOME</th>
-            <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">CARGO</th>
-            <th style="padding:8px 12px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">TURNO</th>
+            <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">NOME</th>
+            <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">CARGO</th>
+            <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">TURNO</th>
             <th style="padding:8px 12px"></th>
           </tr></thead>
           <tbody>${desligados.map(c => `
@@ -2134,9 +2135,9 @@ function _mzFeedbackCardHtml(f, idx, arr) {
         <div style="font-weight:800;font-size:14.5px">${pfEsc(f.mes||'Sem data')}<span style="color:var(--text3);font-weight:500">${f.cargo_snapshot?` · ${pfEsc(f.cargo_snapshot)}`:''}${f.area_snapshot?` · ${pfEsc(f.area_snapshot)}`:''}</span></div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           ${chips}
-          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:10.5px" title="Copiar o feedback completo (colaborador, metas, atrasos, ausências e observações)" onclick="event.stopPropagation();mzCopiarFeedback(${f.id})">Copiar</button>
-          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:10.5px" onclick="event.stopPropagation();mzAbrirFeedback(${f.id})">Editar</button>
-          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:10.5px;color:var(--red);border-color:var(--red)" onclick="event.stopPropagation();mzExcluirFeedback(${f.id})">Excluir</button>
+          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px" title="Copiar o feedback completo (colaborador, metas, atrasos, ausências e observações)" onclick="event.stopPropagation();mzCopiarFeedback(${f.id})">Copiar</button>
+          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();mzAbrirFeedback(${f.id})">Editar</button>
+          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;color:var(--red);border-color:var(--red)" onclick="event.stopPropagation();mzExcluirFeedback(${f.id})">Excluir</button>
           <span id="mzfb-chevron-${f.id}" style="font-size:11px;color:var(--text3);transition:transform .2s ease;${aberto?'transform:rotate(180deg)':''}">▾</span>
         </div>
       </div>
@@ -2243,11 +2244,20 @@ function mzToggleFeedback(id) {
 
 function _mzRenderPainel() {
   const cont = document.getElementById('mz-conteudo');
-  const ativos = [..._mzColaboradores].filter(c=>c.ativo && c.tier!=='gerente' && c.tier!=='coordenador').sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
-  if (!_mzPainelColabId && ativos.length) _mzPainelColabId = ativos[0].id;
+  const todos = [..._mzColaboradores].filter(c=>c.ativo && c.tier!=='gerente' && c.tier!=='coordenador').sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  const turnosDisp = ['Todos', ...[...new Set(todos.map(c=>c.turno).filter(Boolean))].sort()];
+  const ativos = _mzPainelTurno==='Todos' ? todos : todos.filter(c=>c.turno===_mzPainelTurno);
+  if (ativos.length && !ativos.some(c=>c.id===_mzPainelColabId)) _mzPainelColabId = ativos[0].id;
+  if (!ativos.length) _mzPainelColabId = null;
   const opts = ativos.map(c => `<option value="${c.id}" ${c.id===_mzPainelColabId?'selected':''}>${pfEsc(c.nome)}</option>`).join('');
   cont.innerHTML = `
-    <div style="margin-bottom:14px">
+    <div style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div class="filter-grp">
+        <span class="filter-lbl">Turno</span>
+        <div class="turno-seg">
+          ${turnosDisp.map(t => `<button onclick="_mzPainelTurno='${t.replace(/'/g,"\\'")}';_mzRenderPainel()" class="rel-turno-btn${t===_mzPainelTurno?' ativo':''}">${pfEsc(t)}</button>`).join('')}
+        </div>
+      </div>
       <select onchange="_mzPainelColabId=parseInt(this.value);_mzRenderPainel()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;font-weight:700">${opts}</select>
     </div>
     <div id="mz-painel-corpo"></div>`;
@@ -2266,7 +2276,7 @@ function _mzRenderPainel() {
   const jd = _mzFindJDCarreira(c.cargo, c.area);
   const jdHtml = !jd
     ? '<div style="font-size:12px;color:var(--text3)">Nenhuma descrição de cargo cadastrada para este cargo.</div>'
-    : `${jd.descricao?`<p style="font-size:12px;color:var(--text2);margin:0 0 8px">${pfEsc(jd.descricao)}</p>`:''}${(jd.funcoes||[]).length?`<div style="font-size:10px;font-weight:800;color:var(--text3);margin-bottom:4px">FUNÇÕES</div><ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text2)">${jd.funcoes.map(f=>`<li>${pfEsc(f)}</li>`).join('')}</ul>`:''}`;
+    : `${jd.descricao?`<p style="font-size:12px;color:var(--text2);margin:0 0 8px">${pfEsc(jd.descricao)}</p>`:''}${(jd.funcoes||[]).length?`<div style="font-size:11px;font-weight:800;color:var(--text3);margin-bottom:4px">FUNÇÕES</div><ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text2)">${jd.funcoes.map(f=>`<li>${pfEsc(f)}</li>`).join('')}</ul>`:''}`;
   const planoCarreiraHtml = _mzPlanoCarreiraHtml(c);
 
   corpo.innerHTML = `
@@ -2277,16 +2287,16 @@ function _mzRenderPainel() {
           <div style="font-size:12px;color:var(--text3);margin-top:2px">${pfEsc(c.cargo||'—')} · ${pfEsc(c.area||'—')} · ${pfEsc(c.turno||'sem turno')}</div>
         </div>
         ${cls ? `<div style="display:flex;gap:14px;text-align:center">
-          <div>${dot(cls.absenteismo)}<div style="font-size:9px;color:var(--text3);margin-top:3px">ABSENT.</div></div>
-          <div>${dot(cls.performance)}<div style="font-size:9px;color:var(--text3);margin-top:3px">PERFORM.</div></div>
-          <div>${dot(cls.comportamento)}<div style="font-size:9px;color:var(--text3);margin-top:3px">COMPORT.</div></div>
+          <div>${dot(cls.absenteismo)}<div style="font-size:11px;color:var(--text3);margin-top:3px">ABSENT.</div></div>
+          <div>${dot(cls.performance)}<div style="font-size:11px;color:var(--text3);margin-top:3px">PERFORM.</div></div>
+          <div>${dot(cls.comportamento)}<div style="font-size:11px;color:var(--text3);margin-top:3px">COMPORT.</div></div>
         </div>` : '<span style="font-size:11px;color:var(--text3)">Sem classificação no período</span>'}
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px">
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">BANCO DE HORAS</div><div style="font-size:18px;font-weight:800;margin-top:4px">${bh?_mzFmtH(bh.saldo_atual||0):'—'}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">AUSÊNCIAS REGISTRADAS</div><div style="font-size:18px;font-weight:800;margin-top:4px">${aus.length}</div></div>
-      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:10px;color:var(--text3)">FEEDBACKS</div><div style="font-size:18px;font-weight:800;margin-top:4px">${fbs.length}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">BANCO DE HORAS</div><div style="font-size:18px;font-weight:800;margin-top:4px">${bh?_mzFmtH(bh.saldo_atual||0):'—'}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">AUSÊNCIAS REGISTRADAS</div><div style="font-size:18px;font-weight:800;margin-top:4px">${aus.length}</div></div>
+      <div class="tile" style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--text3)">FEEDBACKS</div><div style="font-size:18px;font-weight:800;margin-top:4px">${fbs.length}</div></div>
     </div>
     <div class="card" style="margin-bottom:12px">
       <div style="font-weight:800;font-size:12px;margin-bottom:8px">Férias</div>
@@ -2312,7 +2322,7 @@ function _mzRenderPainel() {
         <div style="font-weight:800;font-size:12px">Registro Mensal</div>
         <button class="btn btn-primary btn-sm" onclick="mzAbrirFeedback()">+ Novo feedback</button>
       </div>
-      <p style="font-size:10.5px;color:var(--text3);margin-bottom:10px;line-height:1.5">Regra de ouro: antes de cada nova conversa, releia o "Combinado deste mês" da linha anterior. Uma linha = uma conversa. O histórico se acumula mês a mês.</p>
+      <p style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5">Regra de ouro: antes de cada nova conversa, releia o "Combinado deste mês" da linha anterior. Uma linha = uma conversa. O histórico se acumula mês a mês.</p>
       ${ultimoFb ? `<div style="background:rgba(217,119,6,.12);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:11.5px">
         <b>📌 Combinado do último ciclo (${pfEsc(ultimoFb.mes||'—')}):</b> ${pfEsc(ultimoFb.combinado_mes || 'Nenhum combinado foi registrado no último ciclo.')}
       </div>` : ''}

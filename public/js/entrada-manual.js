@@ -67,7 +67,7 @@ async function carregarEntradaManualLotes() {
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">${statusChip}</div>
       </div>
       <div style="margin-top:10px">
-        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--text3);margin-bottom:4px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text3);margin-bottom:4px">
           <span>Progresso: ${l.itens_concluidos}/${l.total_itens} itens</span><span>${pct}%</span>
         </div>
         <div style="background:var(--surface2);border-radius:4px;height:6px;overflow:hidden">
@@ -201,11 +201,11 @@ function emRowHTML(it) {
         style="width:160px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:11px;outline:none">
     </td>
     <td style="padding:8px 10px;text-align:center">
-      <span style="background:${clr}22;color:${clr};border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800;white-space:nowrap">${emStatusLabel[it.status]||it.status}</span>
+      <span style="background:${clr}22;color:${clr};border-radius:20px;padding:3px 8px;font-size:11px;font-weight:800;white-space:nowrap">${emStatusLabel[it.status]||it.status}</span>
     </td>
     <td style="padding:8px 10px;text-align:center">
       <button id="em-btn-save-${it.id}" onclick="emSalvarItem(${it.id})"
-        style="background:var(--surface2);color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer">
+        style="background:var(--surface2);color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">
         Salvar
       </button>
     </td>
@@ -223,21 +223,21 @@ function emCardHTML(it) {
         <div style="font-family:monospace;font-size:11px;font-weight:800;color:var(--orange)">${it.codigo}</div>
         <div style="font-size:12px;color:var(--text);margin-top:2px;line-height:1.4">${it.descricao||'—'}</div>
       </div>
-      <span style="background:${clr}22;color:${clr};border-radius:20px;padding:3px 8px;font-size:9px;font-weight:800;flex-shrink:0;white-space:nowrap">${emStatusLabel[it.status]||it.status}</span>
+      <span style="background:${clr}22;color:${clr};border-radius:20px;padding:3px 8px;font-size:11px;font-weight:800;flex-shrink:0;white-space:nowrap">${emStatusLabel[it.status]||it.status}</span>
     </div>
     <div style="border-top:1px solid var(--border);padding:10px 14px">
       <div style="display:flex;gap:12px;margin-bottom:10px">
         <div style="flex:1">
-          <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px">ENDEREÇO</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px">ENDEREÇO</div>
           <div style="font-family:monospace;font-size:14px;font-weight:700;color:${endClr};background:var(--surface2);border-radius:8px;padding:8px 10px">${it.endereco||'—'}</div>
         </div>
         <div style="flex-shrink:0">
-          <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px">QTD ESP.</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px">QTD ESP.</div>
           <div style="font-size:18px;font-weight:900;color:var(--text);margin-top:6px">${it.quantidade_esperada}</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-        <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.5px">QTD ABASTECIDA</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px">QTD ABASTECIDA</div>
         <div style="display:flex;align-items:center;gap:0">
           <button onclick="emAjustarQtd(${it.id},-1,true)"
             style="width:36px;height:36px;border-radius:8px 0 0 8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:18px;font-weight:700;cursor:pointer">−</button>
@@ -249,7 +249,7 @@ function emCardHTML(it) {
         </div>
       </div>
       <div>
-        <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px">OBSERVAÇÃO</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px">OBSERVAÇÃO</div>
         <input id="em-mobs-${it.id}" type="text" value="${(it.obs||'').replace(/"/g,'&quot;')}" placeholder="Observação sobre o endereço..."
           style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;box-sizing:border-box">
       </div>
@@ -436,9 +436,9 @@ function emConfirmarQtd(codigo, qtd, esp, tipo = 'maior') {
         <div style="background:${bgCor};border:1.5px solid ${borda};border-radius:10px;padding:14px;margin-bottom:16px;text-align:center">
           <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:6px">${codigo}</div>
           <div style="display:flex;justify-content:center;gap:24px">
-            <div><div style="font-size:10px;color:var(--amber);font-weight:700">Esperado</div><div style="font-size:28px;font-weight:900;color:var(--amber)">${esp}</div></div>
+            <div><div style="font-size:11px;color:var(--amber);font-weight:700">Esperado</div><div style="font-size:28px;font-weight:900;color:var(--amber)">${esp}</div></div>
             <div style="font-size:24px;color:${borda};align-self:center">→</div>
-            <div><div style="font-size:10px;color:${cor};font-weight:700">Informado</div><div style="font-size:28px;font-weight:900;color:${cor}">${qtd}</div></div>
+            <div><div style="font-size:11px;color:${cor};font-weight:700">Informado</div><div style="font-size:28px;font-weight:900;color:${cor}">${qtd}</div></div>
           </div>
         </div>
         <div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:20px">${msg}</div>
@@ -639,10 +639,10 @@ function emMostrarPreview(itens, nomeArq) {
       <table style="width:100%;border-collapse:collapse;font-size:11px">
         <thead style="position:sticky;top:0;background:var(--surface2)">
           <tr style="border-bottom:1px solid var(--border)">
-            <th style="padding:6px 10px;text-align:left;font-size:9px;font-weight:800;color:var(--text3)">CÓDIGO</th>
-            <th style="padding:6px 10px;text-align:left;font-size:9px;font-weight:800;color:var(--text3)">DESCRIÇÃO</th>
-            <th style="padding:6px 10px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">QTD</th>
-            <th style="padding:6px 10px;text-align:left;font-size:9px;font-weight:800;color:var(--text3)">ENDEREÇO</th>
+            <th style="padding:6px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">CÓDIGO</th>
+            <th style="padding:6px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">DESCRIÇÃO</th>
+            <th style="padding:6px 10px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">QTD</th>
+            <th style="padding:6px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">ENDEREÇO</th>
           </tr>
         </thead>
         <tbody>
@@ -695,7 +695,7 @@ function emUploadZonaHTML() {
     
     <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">${isMobile ? 'Toque para selecionar o arquivo' : 'Clique ou arraste o arquivo aqui'}</div>
     <div style="font-size:11px;color:var(--text3)">Suporte: <b>.xlsx · .xls · .csv</b></div>
-    <div style="display:inline-block;margin-top:10px;background:var(--surface2);color:var(--accent);border-radius:20px;padding:4px 14px;font-size:10px;font-weight:700;border:1px solid var(--border)">
+    <div style="display:inline-block;margin-top:10px;background:var(--surface2);color:var(--accent);border-radius:20px;padding:4px 14px;font-size:11px;font-weight:700;border:1px solid var(--border)">
       Colunas: Código · Quant. · Descrição · Endereço
     </div>
     <input id="em-import-input" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="emProcessarArquivo(this)">
@@ -761,12 +761,12 @@ function renderizarPagEntradaManual(containerId) {
     <div id="em-sec-lotes">
       <div class="pg-title" style="margin-bottom:16px">
         Entrada Manual
-        <button onclick="emExportarCSV()" class="btn btn-outline btn-sm" style="float:right;margin-left:8px">Excel</button>
+        <button onclick="emExportarCSV()" class="btn btn-outline btn-sm" style="float:right;margin-left:8px"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
       </div>
 
       <!-- Upload + nome do lote -->
       <div class="card" style="margin-bottom:14px;padding:16px 18px">
-        <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.2px;margin-bottom:10px">Importar novo arquivo</div>
+        <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.2px;margin-bottom:10px">Importar novo arquivo</div>
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
           <input id="em-nome-lote" placeholder="Nome do lote (ex: 3R Import 28/05)" class="input"
             style="flex:1;min-width:180px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px">
@@ -778,12 +778,12 @@ function renderizarPagEntradaManual(containerId) {
       <div class="card" style="padding:12px 16px;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <div>
-            <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:3px">DE</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:3px">DE</div>
             <input id="em-filtro-ini" type="date" value="${primDia}" class="input"
               style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px">
           </div>
           <div>
-            <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:3px">ATÉ</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:3px">ATÉ</div>
             <input id="em-filtro-fim" type="date" value="${hoje}" class="input"
               style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px">
           </div>
@@ -808,14 +808,14 @@ function renderizarPagEntradaManual(containerId) {
           <div id="em-lote-titulo" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
         </div>
         <div style="display:flex;gap:8px;justify-content:flex-end">
-          <button onclick="emExportarCSV()" style="background:var(--green);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer">Excel</button>
+          <button onclick="emExportarCSV()" style="background:var(--green);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
           <button id="em-btn-salvar-tudo" onclick="emSalvarTudo()" style="background:var(--surface2);color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer">Salvar Tudo</button>
         </div>
       </div>
 
       <!-- Barra de progresso -->
       <div class="card" style="padding:12px 16px;margin-bottom:10px">
-        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--text3);margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text3);margin-bottom:6px">
           <span>Progresso</span><span id="em-progress-txt">0/0</span>
         </div>
         <div style="background:var(--surface2);border-radius:6px;height:8px;overflow:hidden;margin-bottom:10px">
@@ -825,7 +825,7 @@ function renderizarPagEntradaManual(containerId) {
           ${[['ti-circle','Pendentes','em-stat-pend','var(--text3)'],['ti-circle-check','Abastecidos','em-stat-abast','var(--green)'],['ti-alert-triangle','Parciais','em-stat-parc','var(--amber)'],['ti-x','Não enc.','em-stat-nenc','var(--red)']].map(([ic,lb,id,c])=>`
           <div style="background:var(--surface2);border-radius:8px;padding:8px;text-align:center;border:1px solid var(--border)">
             <div style="font-size:18px;font-weight:900;color:${c}" id="${id}">0</div>
-            <div style="font-size:8px;color:var(--text3);font-weight:700;letter-spacing:.2px"><i class="ti ${ic}" aria-hidden="true"></i> ${lb}</div>
+            <div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.2px"><i class="ti ${ic}" aria-hidden="true"></i> ${lb}</div>
           </div>`).join('')}
         </div>
       </div>
@@ -888,7 +888,7 @@ function renderizarPagEntradaManual(containerId) {
         <div id="bc-resultado"></div>
       </div>
       <div class="card" style="padding:14px 18px">
-        <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.2px;margin-bottom:8px">Importar catálogo de produtos (barras.xlsx)</div>
+        <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.2px;margin-bottom:8px">Importar catálogo de produtos (barras.xlsx)</div>
         <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Importe o arquivo barras.xlsx para habilitar a busca por código de barras. <span id="bc-total-produtos" style="color:var(--accent);font-weight:700"></span></div>
         <div id="bc-upload-zona">${catUploadZonaHTML()}</div>
       </div>
@@ -945,7 +945,7 @@ function catUploadZonaHTML() {
   <div style="border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer"
        onclick="catAbrirImport()" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
     <div style="font-size:12px;font-weight:700;color:var(--text)">Clique para importar barras.xlsx</div>
-    <div style="font-size:10px;color:var(--text3);margin-top:4px">Suporte: .xlsx · .xls · .csv</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px">Suporte: .xlsx · .xls · .csv</div>
     <input id="cat-import-input" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="catProcessarArquivo(this)">
   </div>`;
 }
@@ -1112,12 +1112,12 @@ function invRenderizarSessoes() {
 
     ${podeCriar ? `
     <div class="card" style="padding:16px 18px;margin-bottom:14px">
-      <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.2px;margin-bottom:10px">Criar novo inventário</div>
+      <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.2px;margin-bottom:10px">Criar novo inventário</div>
       <input id="inv-nome-novo" placeholder="Nome do inventário (ex: Inventário Geral Jul/2026)..."
         style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;outline:none;box-sizing:border-box;margin-bottom:10px">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <div style="flex:1;min-width:160px">
-          <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px">FILTRAR POR RUA (opcional)</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:4px">FILTRAR POR RUA (opcional)</div>
           <select id="inv-rua-criar" style="width:100%;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;outline:none">
             <option value="">Todos os produtos</option>
           </select>
@@ -1138,11 +1138,11 @@ function invRenderizarSessoes() {
     <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:14px">
       <button onclick="_invAbaAtual='andamento';invRenderizarSessoes()" style="${tabBtnStyle('andamento')}">
         Em andamento
-        <span style="background:var(--surface2);border-radius:20px;padding:1px 7px;font-size:10px;margin-left:5px">${sessAndamento.length}</span>
+        <span style="background:var(--surface2);border-radius:20px;padding:1px 7px;font-size:11px;margin-left:5px">${sessAndamento.length}</span>
       </button>
       <button onclick="_invAbaAtual='concluidos';invRenderizarSessoes()" style="${tabBtnStyle('concluidos')}">
         Realizados
-        <span style="background:var(--surface2);border-radius:20px;padding:1px 7px;font-size:10px;margin-left:5px">${sessConcluidos.length}</span>
+        <span style="background:var(--surface2);border-radius:20px;padding:1px 7px;font-size:11px;margin-left:5px">${sessConcluidos.length}</span>
       </button>
     </div>
 
@@ -1177,7 +1177,7 @@ function invSessaoCardHTML(s) {
             style="color:var(--accent);font-size:14px;cursor:pointer"><i class="ti ti-trash" aria-hidden="true"></i></span>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--text3);margin-bottom:4px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text3);margin-bottom:4px">
         <span>Contados: ${s.contados}/${s.total_itens}</span><span>${pct}%</span>
       </div>
       <div style="background:var(--surface2);border-radius:4px;height:6px;overflow:hidden">
@@ -1308,7 +1308,7 @@ function invRenderizarDashboard() {
         <span>${s.total_itens} produtos</span>
       </div>
 
-      <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--text3);margin-bottom:6px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text3);margin-bottom:6px">
         <span>Progresso da contagem</span><span>${s.contados||0} / ${s.total_itens} (${pct}%)</span>
       </div>
       <div style="background:var(--surface2);border-radius:8px;height:12px;overflow:hidden;margin-bottom:18px">
@@ -1319,7 +1319,7 @@ function invRenderizarDashboard() {
         ${[['○','Pendentes',stats.pendente,'var(--text3)'],['●','OK',stats.ok,'var(--green)'],['+','A mais',stats.aMais,'var(--orange)'],['-','A menos',stats.aMenos,'var(--red)'],[`${acuracia}%`,'Acurácia','','var(--info)']].map(([ic,lb,n,c])=>`
         <div style="background:var(--surface2);border-radius:10px;padding:12px 8px;text-align:center;border:1px solid var(--border)">
           <div style="font-size:${lb==='Acurácia'?'18px':'22px'};font-weight:900;color:${c}">${lb==='Acurácia'?ic:n}</div>
-          <div style="font-size:8px;color:var(--text3);font-weight:700;letter-spacing:.4px;margin-top:3px">${lb==='Acurácia'?'':ic+' '}${lb}</div>
+          <div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.4px;margin-top:3px">${lb==='Acurácia'?'':ic+' '}${lb}</div>
         </div>`).join('')}
       </div>
     </div>
@@ -1395,7 +1395,7 @@ function invRenderizarSessaoAtiva() {
     </div>
 
     <div class="card" style="padding:12px 16px;margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--text3);margin-bottom:6px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text3);margin-bottom:6px">
         <span>Contagem</span><span>${s.contados||0}/${s.total_itens} (${pct}%)</span>
       </div>
       <div style="background:var(--surface2);border-radius:6px;height:8px;overflow:hidden;margin-bottom:10px">
@@ -1405,7 +1405,7 @@ function invRenderizarSessaoAtiva() {
         ${[['○','Pendentes',stats.pendente,'var(--text3)'],['●','OK',stats.ok,'var(--green)'],['+','A mais',stats.aMais,'var(--orange)'],['-','A menos',stats.aMenos,'var(--red)'],[`${acuracia}%`,'Acurácia','','var(--info)']].map(([ic,lb,n,c])=>`
         <div style="background:var(--surface2);border-radius:8px;padding:8px;text-align:center;border:1px solid var(--border)">
           <div style="font-size:${lb==='Acurácia'?'16px':'18px'};font-weight:900;color:${c}">${lb==='Acurácia'?ic:n}</div>
-          <div style="font-size:8px;color:var(--text3);font-weight:700;letter-spacing:.5px">${lb==='Acurácia'?'':''+ic+' '}${lb}</div>
+          <div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.5px">${lb==='Acurácia'?'':''+ic+' '}${lb}</div>
         </div>`).join('')}
       </div>
     </div>
@@ -1487,11 +1487,11 @@ function invRowHTML(it, SL, SC) {
     </td>
     <td style="padding:8px 10px;text-align:center;font-weight:800;color:${difClr}">${difStr}</td>
     <td style="padding:8px 10px;text-align:center">
-      <span style="background:${clr}22;color:${clr};border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800;white-space:nowrap">${SL[it.status]||it.status}</span>
+      <span style="background:${clr}22;color:${clr};border-radius:20px;padding:3px 8px;font-size:11px;font-weight:800;white-space:nowrap">${SL[it.status]||it.status}</span>
     </td>
     <td style="padding:8px 10px;text-align:center">
       ${concluido ? '—' : `<button onclick="invSalvarContagem(${it.id})"
-        style="background:var(--surface2);color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer">Salvar</button>`}
+        style="background:var(--surface2);color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">Salvar</button>`}
     </td>
   </tr>`;
 }
@@ -1553,7 +1553,7 @@ function invMobileCardHTML(it, SL, SC) {
   <div id="inv-tr-${it.id}" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
       <span style="font-family:monospace;font-size:13px;font-weight:900;color:var(--orange)">${it.codigo}</span>
-      <span style="background:${clr}22;color:${clr};border-radius:20px;padding:3px 10px;font-size:10px;font-weight:800">${SL[it.status]||it.status}</span>
+      <span style="background:${clr}22;color:${clr};border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800">${SL[it.status]||it.status}</span>
     </div>
     <div style="font-size:13px;color:var(--text);line-height:1.4;margin-bottom:8px">${it.nome||'—'}</div>
     <div style="display:flex;gap:12px;font-size:11px;color:var(--text3);margin-bottom:10px;flex-wrap:wrap">
@@ -1606,14 +1606,14 @@ function invAbrirColetor() {
           style="width:100%;max-height:240px;object-fit:cover;display:block"></video>
         <div style="position:absolute;inset:0;border:2px solid var(--indigo);border-radius:14px;pointer-events:none"></div>
         <div style="position:absolute;top:50%;left:8%;right:8%;height:2px;background:var(--indigo);box-shadow:0 0 14px var(--indigo);animation:scanPulse 1.5s infinite;transform:translateY(-50%);pointer-events:none"></div>
-        <div id="coletor-cam-status" style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);padding:6px;text-align:center;font-size:10px;color:var(--text3)">
+        <div id="coletor-cam-status" style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);padding:6px;text-align:center;font-size:11px;color:var(--text3)">
           Aguardando câmera...
         </div>
       </div>
 
       <!-- INPUT MANUAL -->
       <div style="background:var(--surface);border-radius:12px;padding:12px;margin-bottom:12px">
-        <div style="font-size:9px;color:var(--text3);font-weight:700;letter-spacing:.2px;margin-bottom:6px">Ou digite / cole o código manualmente</div>
+        <div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.2px;margin-bottom:6px">Ou digite / cole o código manualmente</div>
         <div style="display:flex;gap:8px">
           <input id="coletor-scan-input" type="text" placeholder="Código do produto ou EAN..." inputmode="none"
             style="flex:1;padding:10px 12px;background:var(--surface2);border:2px solid var(--indigo);border-radius:8px;color:var(--text);font-size:14px;outline:none;box-sizing:border-box"
@@ -1625,7 +1625,7 @@ function invAbrirColetor() {
       <!-- ITEM ENCONTRADO -->
       <div id="coletor-item-card" style="display:none;background:var(--surface);border-radius:12px;padding:16px;margin-bottom:12px">
         <div id="coletor-item-info" style="margin-bottom:12px"></div>
-        <div style="font-size:9px;color:var(--text3);font-weight:700;letter-spacing:.2px;margin-bottom:6px">Quantidade contada</div>
+        <div style="font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.2px;margin-bottom:6px">Quantidade contada</div>
         <input id="coletor-qty-input" type="number" min="0" placeholder="0" inputmode="decimal"
           style="width:100%;padding:16px;background:var(--surface2);border:2px solid var(--green);border-radius:10px;color:var(--text);font-size:28px;font-weight:900;text-align:center;outline:none;box-sizing:border-box"
           onkeydown="if(event.key==='Enter'){invColetorSalvar()}">

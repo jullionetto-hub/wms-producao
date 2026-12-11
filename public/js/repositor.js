@@ -463,16 +463,16 @@ function renderCardRepSimples(a, modo) {
   const envioBdg = (() => {
     if (!envio) return '';
     if (/DRIVE|RETIRADA/i.test(envio))
-      return `<span style="background:rgba(201,82,79,.15);color:var(--red);border:1.5px solid rgba(201,82,79,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">Drive Thru</span>`;
+      return `<span style="background:rgba(201,82,79,.15);color:var(--red);border:1.5px solid rgba(201,82,79,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">Drive Thru</span>`;
     if (/PRIME/i.test(envio))
-      return `<span style="background:#FEF3C7;color:#92400E;border:1.5px solid #FCD34D;font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap"><i class="ti ti-star-filled" aria-hidden="true"></i> Prime</span>`;
+      return `<span style="background:#FEF3C7;color:#92400E;border:1.5px solid #FCD34D;font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap"><i class="ti ti-star-filled" aria-hidden="true"></i> Prime</span>`;
     if (/SEDEX/i.test(envio))
-      return `<span style="background:rgba(79,70,229,.15);color:#818CF8;border:1.5px solid rgba(79,70,229,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
+      return `<span style="background:rgba(79,70,229,.15);color:#818CF8;border:1.5px solid rgba(79,70,229,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
     if (/^PAC/i.test(envio))
-      return `<span style="background:rgba(87,185,129,.15);color:#4ADE80;border:1.5px solid rgba(87,185,129,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
+      return `<span style="background:rgba(87,185,129,.15);color:#4ADE80;border:1.5px solid rgba(87,185,129,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
     if (/MOTOBOY|MOTO/i.test(envio))
-      return `<span style="background:rgba(139,92,246,.15);color:#C4B5FD;border:1.5px solid rgba(139,92,246,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
-    return `<span style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
+      return `<span style="background:rgba(139,92,246,.15);color:#C4B5FD;border:1.5px solid rgba(139,92,246,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
+    return `<span style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
   })();
 
   // ── Parse tentativas ────────────────────────────────────────────────
@@ -485,7 +485,7 @@ function renderCardRepSimples(a, modo) {
   const _tentOrdinal = ['', '2ª', '3ª'];
   const _isUltima = _totalTent >= 2; // Noite = última chance
   const _tentBadge = _totalTent > 0 && sit === 'pendente'
-    ? `<span style="background:${_isUltima?'rgba(201,82,79,.15)':'rgba(79,70,229,.15)'};color:${_isUltima?'var(--red)':'#818CF8'};border:1px solid ${_isUltima?'rgba(201,82,79,.35)':'rgba(79,70,229,.35)'};font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap">
+    ? `<span style="background:${_isUltima?'rgba(201,82,79,.15)':'rgba(79,70,229,.15)'};color:${_isUltima?'var(--red)':'#818CF8'};border:1px solid ${_isUltima?'rgba(201,82,79,.35)':'rgba(79,70,229,.35)'};font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap">
         ${_isUltima?'Última tentativa':''+(_tentOrdinal[_totalTent]||(_totalTent+1)+'ª')+' tentativa'}
        </span>`
     : '';
@@ -494,8 +494,8 @@ function renderCardRepSimples(a, modo) {
   const _prevFailed = _tentArr.filter(t => t.resultado === 'nao_encontrado');
   const _histTentHtml = _prevFailed.length
     ? `<div style="margin-top:5px;padding:6px 9px;background:rgba(201,82,79,.1);border-radius:7px;border:1px solid rgba(201,82,79,.35)">
-        <div style="font-size:9px;font-weight:700;color:var(--red);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px">Tentativas anteriores</div>
-        ${_prevFailed.map(t => `<div style="font-size:10px;color:var(--red);margin-bottom:2px">${t.turno||'?'} · <strong>${t.repositor||'?'}</strong> · ${t.hora_inicio||'?'}${t.hora_fim?' → '+t.hora_fim:''}</div>`).join('')}
+        <div style="font-size:11px;font-weight:700;color:var(--red);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px">Tentativas anteriores</div>
+        ${_prevFailed.map(t => `<div style="font-size:11px;color:var(--red);margin-bottom:2px">${t.turno||'?'} · <strong>${t.repositor||'?'}</strong> · ${t.hora_inicio||'?'}${t.hora_fim?' → '+t.hora_fim:''}</div>`).join('')}
       </div>`
     : '';
 
@@ -508,7 +508,7 @@ function renderCardRepSimples(a, modo) {
       const _isUltima    = _totalTent >= 3;
       botoes = `
         <div style="padding:5px 9px 7px;border-top:1px solid var(--border)">
-          <div style="background:${_isUltima?'rgba(201,82,79,.1)':'rgba(79,70,229,.1)'};border:1px solid ${_isUltima?'rgba(201,82,79,.35)':'rgba(79,70,229,.35)'};border-radius:7px;padding:4px 8px;margin-bottom:5px;font-size:10px;color:${_isUltima?'var(--red)':'#818CF8'}">
+          <div style="background:${_isUltima?'rgba(201,82,79,.1)':'rgba(79,70,229,.1)'};border:1px solid ${_isUltima?'rgba(201,82,79,.35)':'rgba(79,70,229,.35)'};border-radius:7px;padding:4px 8px;margin-bottom:5px;font-size:11px;color:${_isUltima?'var(--red)':'#818CF8'}">
             <strong>${_quemBusca}</strong> está buscando${_isUltima?' · <span style="color:var(--red);font-weight:800">Última tentativa</span>':''}
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
@@ -531,7 +531,7 @@ function renderCardRepSimples(a, modo) {
         <div style="padding:7px 9px;border-top:1px solid var(--border)">
           <button onclick="iniciarBuscaRep(${a.id},'${nomeLogado}')"
             style="width:100%;padding:9px 10px;background:${_isUltima?'rgba(201,82,79,.15)':'rgba(79,70,229,.15)'};border:2px solid ${_isUltima?'var(--red)':'var(--accent)'};border-radius:8px;color:${_isUltima?'var(--red)':'#818CF8'};font-weight:700;font-size:12px;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:8px">
-            Iniciar Busca <span style="font-size:10px;opacity:.8;font-weight:600">${_tentLabel}</span>
+            Iniciar Busca <span style="font-size:11px;opacity:.8;font-weight:600">${_tentLabel}</span>
           </button>
           ${_histTentHtml}
         </div>`;
@@ -600,19 +600,19 @@ function renderCardRepSimples(a, modo) {
       <div style="padding:${compacto?'7px 9px':'10px 12px'} ${botoes?(compacto?'4':'6'):(compacto?'7':'10')}px">
         ${cabecalho}
         <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
-          ${a.numero_pedido?`<span style="background:var(--surface2);border-radius:6px;padding:2px 7px;font-size:10px;color:var(--text2);font-weight:600">${a.numero_pedido}</span>`:''}
-          ${a.separador_nome?`<span style="background:var(--surface2);border-radius:6px;padding:2px 7px;font-size:10px;color:var(--text2)">${a.separador_nome}</span>`:''}
+          ${a.numero_pedido?`<span style="background:var(--surface2);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--text2);font-weight:600">${a.numero_pedido}</span>`:''}
+          ${a.separador_nome?`<span style="background:var(--surface2);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--text2)">${a.separador_nome}</span>`:''}
           ${(a.qtd_encontrada > 0 && a.qtd_encontrada < qtd)
-            ? `<span style="background:rgba(251,146,60,.15);border:1.5px solid rgba(251,146,60,.4);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;color:var(--orange)">${a.qtd_encontrada}/${qtd} un</span>`
-            : `<span style="background:rgba(201,82,79,.15);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;color:var(--red)">${qtd} un</span>`
+            ? `<span style="background:rgba(251,146,60,.15);border:1.5px solid rgba(251,146,60,.4);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;color:var(--orange)">${a.qtd_encontrada}/${qtd} un</span>`
+            : `<span style="background:rgba(201,82,79,.15);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;color:var(--red)">${qtd} un</span>`
           }
           ${envioBdg}
-          ${a.endereco?`<span style="background:var(--surface2);border-radius:6px;padding:2px 7px;font-size:10px;color:var(--text3)">${a.endereco}</span>`:''}
+          ${a.endereco?`<span style="background:var(--surface2);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--text3)">${a.endereco}</span>`:''}
           ${_tentBadge}
-          ${compacto && a.hora_aviso ? `<span style="font-size:10px;color:var(--text3);margin-left:auto;white-space:nowrap">${a.hora_aviso}</span>` : ''}
+          ${compacto && a.hora_aviso ? `<span style="font-size:11px;color:var(--text3);margin-left:auto;white-space:nowrap">${a.hora_aviso}</span>` : ''}
         </div>
-        ${!compacto && a.quem_pegou && modo !== 'separar' ? `<div style="margin-top:4px;font-size:10px;color:var(--text3)"><strong style="color:var(--text2)">${a.quem_pegou}</strong></div>` : ''}
-        ${!compacto && a.hora_aviso?`<div style="margin-top:2px;font-size:10px;color:var(--text3)">${a.hora_aviso}${a.data_aviso?' · '+a.data_aviso:''}</div>`:''}
+        ${!compacto && a.quem_pegou && modo !== 'separar' ? `<div style="margin-top:4px;font-size:11px;color:var(--text3)"><strong style="color:var(--text2)">${a.quem_pegou}</strong></div>` : ''}
+        ${!compacto && a.hora_aviso?`<div style="margin-top:2px;font-size:11px;color:var(--text3)">${a.hora_aviso}${a.data_aviso?' · '+a.data_aviso:''}</div>`:''}
       </div>
       ${botoes}
     </div>`;
@@ -1011,16 +1011,16 @@ function renderCardMobile(a) {
   const envioBdg = (() => {
     if (!envio) return '';
     if (/DRIVE|RETIRADA/i.test(envio))
-      return `<span style="background:rgba(201,82,79,.15);color:var(--red);border:1.5px solid rgba(201,82,79,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">Drive Thru</span>`;
+      return `<span style="background:rgba(201,82,79,.15);color:var(--red);border:1.5px solid rgba(201,82,79,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">Drive Thru</span>`;
     if (/PRIME/i.test(envio))
-      return `<span style="background:#FEF3C7;color:#92400E;border:1.5px solid #FCD34D;font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap"><i class="ti ti-star-filled" aria-hidden="true"></i> Prime</span>`;
+      return `<span style="background:#FEF3C7;color:#92400E;border:1.5px solid #FCD34D;font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap"><i class="ti ti-star-filled" aria-hidden="true"></i> Prime</span>`;
     if (/SEDEX/i.test(envio))
-      return `<span style="background:rgba(79,70,229,.15);color:#818CF8;border:1.5px solid rgba(79,70,229,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
+      return `<span style="background:rgba(79,70,229,.15);color:#818CF8;border:1.5px solid rgba(79,70,229,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
     if (/^PAC/i.test(envio))
-      return `<span style="background:rgba(87,185,129,.15);color:#4ADE80;border:1.5px solid rgba(87,185,129,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
+      return `<span style="background:rgba(87,185,129,.15);color:#4ADE80;border:1.5px solid rgba(87,185,129,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
     if (/MOTOBOY|MOTO/i.test(envio))
-      return `<span style="background:rgba(139,92,246,.15);color:#C4B5FD;border:1.5px solid rgba(139,92,246,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
-    return `<span style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
+      return `<span style="background:rgba(139,92,246,.15);color:#C4B5FD;border:1.5px solid rgba(139,92,246,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
+    return `<span style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap">${envio}</span>`;
   })();
 
   // ── Progress stepper ──
@@ -1045,7 +1045,7 @@ function renderCardMobile(a) {
         const tc = done ? '#10b981' : active ? cor : 'var(--text3)';
         return `<div style="display:flex;align-items:flex-end;flex-shrink:0">
           <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
-            <span style="font-size:9px;color:${tc};font-weight:${active?'800':'500'};white-space:nowrap;line-height:1">${st.label}</span>
+            <span style="font-size:11px;color:${tc};font-weight:${active?'800':'500'};white-space:nowrap;line-height:1">${st.label}</span>
             <div style="width:${active?11:7}px;height:${active?11:7}px;border-radius:50%;background:${dc};${active?`outline:3px solid ${cor}44`:''};transition:all .2s"></div>
           </div>
           ${i<STEPS.length-1?`<div style="width:22px;height:1.5px;background:${done?'#10b981':'var(--border)'};margin-bottom:5px;flex-shrink:0"></div>`:''}
@@ -1054,7 +1054,7 @@ function renderCardMobile(a) {
       ${isFinal ? `<div style="display:flex;align-items:flex-end;flex-shrink:0">
         <div style="width:22px;height:1.5px;background:${cor};margin-bottom:5px"></div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
-          <span style="font-size:9px;color:${cor};font-weight:800;white-space:nowrap">${labelSituacao(sit).replace(/^[^\s]+\s/,'')}</span>
+          <span style="font-size:11px;color:${cor};font-weight:800;white-space:nowrap">${labelSituacao(sit).replace(/^[^\s]+\s/,'')}</span>
           <div style="width:11px;height:11px;border-radius:50%;background:${cor};outline:3px solid ${cor}44"></div>
         </div>
       </div>` : ''}
@@ -1063,12 +1063,12 @@ function renderCardMobile(a) {
   // ── Histórico ──
   const histHtml = hist.length ? `
     <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
-      <div style="font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px">Histórico</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px">Histórico</div>
       ${hist.map(h => `
         <div style="display:flex;align-items:center;gap:7px;padding:3px 0;font-size:11px">
-          <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text3);white-space:nowrap">${h.hora||'—'}</span>
+          <span style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text3);white-space:nowrap">${h.hora||'—'}</span>
           <span style="font-weight:600;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.usuario||'—'}</span>
-          <span style="font-size:10px;font-weight:700;color:${corSituacao(h.acao)};background:${corSituacao(h.acao)}18;padding:1px 8px;border-radius:20px;white-space:nowrap">${labelSituacao(h.acao)}</span>
+          <span style="font-size:11px;font-weight:700;color:${corSituacao(h.acao)};background:${corSituacao(h.acao)}18;padding:1px 8px;border-radius:20px;white-space:nowrap">${labelSituacao(h.acao)}</span>
         </div>`).join('')}
     </div>` : '';
 
@@ -1172,7 +1172,7 @@ function renderCardMobile(a) {
         <div style="display:flex;gap:10px;font-size:11px;color:var(--text3);align-items:center">
           ${a.separador_nome?`<span><strong style="color:var(--text2)">${a.separador_nome}</strong></span>`:''}
           ${a.hora_aviso?`<span>${a.hora_aviso}</span>`:''}
-          ${a.data_aviso?`<span style="font-size:10px">${fmtData(a.data_aviso)}</span>`:''}
+          ${a.data_aviso?`<span style="font-size:11px">${fmtData(a.data_aviso)}</span>`:''}
         </div>
         <!-- Stepper de etapas -->
         ${stepperHtml}
@@ -1393,8 +1393,8 @@ async function carregarTabelaReposicao() {
       try { hist = Array.isArray(a.historico) ? a.historico : (a.historico ? JSON.parse(a.historico) : []); } catch{}
       const histHtml = hist.length ? `
         <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)">
-          <div style="font-size:9px;font-weight:700;letter-spacing:1px;color:var(--text3);text-transform:uppercase;margin-bottom:3px">Histórico</div>
-          ${hist.map(h=>`<div style="display:flex;align-items:center;gap:5px;font-size:10px;margin-bottom:2px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--text3);text-transform:uppercase;margin-bottom:3px">Histórico</div>
+          ${hist.map(h=>`<div style="display:flex;align-items:center;gap:5px;font-size:11px;margin-bottom:2px">
             <span style="font-family:'Space Mono',monospace;color:var(--text3)">${h.hora||''}</span>
             <span style="font-weight:600;color:var(--text2)">${h.usuario||'—'}</span>
             <span style="color:${corSituacao(h.acao)};font-weight:700;background:${corSituacao(h.acao)}18;padding:0px 6px;border-radius:20px">${labelSituacao(h.acao)}</span>
@@ -1416,7 +1416,7 @@ async function carregarTabelaReposicao() {
           ${a.quem_pegou
             ? `<div style="display:flex;align-items:center;gap:4px">
                  <span style="font-size:12px;color:var(--text2);font-weight:600">${a.quem_pegou}</span>
-                 <button onclick="limparCampoPessoa(${a.id},'quem_pegou')" title="Limpar" style="font-size:10px;padding:1px 5px;background:transparent;border:1px solid var(--border);border-radius:4px;cursor:pointer;color:var(--text3)">✕</button>
+                 <button onclick="limparCampoPessoa(${a.id},'quem_pegou')" title="Limpar" style="font-size:11px;padding:1px 5px;background:transparent;border:1px solid var(--border);border-radius:4px;cursor:pointer;color:var(--text3)">✕</button>
                </div>`
             : `<select onchange="salvarCampoPessoa(${a.id},'quem_pegou',this.value)"
                  style="font-size:11px;padding:4px 6px;border:1.5px dashed var(--border);border-radius:6px;background:var(--surface);color:var(--text);max-width:130px">
@@ -1427,7 +1427,7 @@ async function carregarTabelaReposicao() {
           ${a.quem_guardou
             ? `<div style="display:flex;align-items:center;gap:4px">
                  <span style="font-size:12px;color:var(--text2);font-weight:600">${a.quem_guardou}</span>
-                 <button onclick="limparCampoPessoa(${a.id},'quem_guardou')" title="Limpar" style="font-size:10px;padding:1px 5px;background:transparent;border:1px solid var(--border);border-radius:4px;cursor:pointer;color:var(--text3)">✕</button>
+                 <button onclick="limparCampoPessoa(${a.id},'quem_guardou')" title="Limpar" style="font-size:11px;padding:1px 5px;background:transparent;border:1px solid var(--border);border-radius:4px;cursor:pointer;color:var(--text3)">✕</button>
                </div>`
             : (!['nao_encontrado','protocolo','devolucao'].includes(sit)
               ? `<select onchange="salvarCampoPessoa(${a.id},'quem_guardou',this.value,true)"
@@ -1440,9 +1440,9 @@ async function carregarTabelaReposicao() {
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:${hist.length?'4':'0'}px">
             <span style="font-size:12px;font-weight:700;color:${cor};background:${cor}18;padding:4px 10px;border-radius:20px;white-space:nowrap">${lbl}</span>
             ${!['protocolo','abastecido','nao_encontrado','devolucao','subiu'].includes(sit)
-              ? `<button onclick="marcarSituacaoDesk(${a.id},'subiu')" title="Subiu" style="font-size:10px;padding:3px 8px;border:1px solid #0ea5e9;border-radius:20px;background:transparent;color:#0ea5e9;cursor:pointer">⬆️ Subiu</button>
-                 <button onclick="marcarProtocolo(${a.id})" title="Protocolo" style="font-size:10px;padding:3px 8px;border:1px solid #6b7280;border-radius:20px;background:transparent;color:#6b7280;cursor:pointer">Proto</button>
-                 <button onclick="marcarSituacaoDesk(${a.id},'devolucao')" title="Devolução" style="font-size:10px;padding:3px 8px;border:1px solid #a855f7;border-radius:20px;background:transparent;color:#a855f7;cursor:pointer">↩️</button>`
+              ? `<button onclick="marcarSituacaoDesk(${a.id},'subiu')" title="Subiu" style="font-size:11px;padding:3px 8px;border:1px solid #0ea5e9;border-radius:20px;background:transparent;color:#0ea5e9;cursor:pointer">⬆️ Subiu</button>
+                 <button onclick="marcarProtocolo(${a.id})" title="Protocolo" style="font-size:11px;padding:3px 8px;border:1px solid #6b7280;border-radius:20px;background:transparent;color:#6b7280;cursor:pointer">Proto</button>
+                 <button onclick="marcarSituacaoDesk(${a.id},'devolucao')" title="Devolução" style="font-size:11px;padding:3px 8px;border:1px solid #a855f7;border-radius:20px;background:transparent;color:#a855f7;cursor:pointer">↩️</button>`
               : ''}
           </div>
           ${histHtml}
@@ -1452,7 +1452,7 @@ async function carregarTabelaReposicao() {
             onblur="salvarCampoAviso(${a.id},'obs',this.value)"
             style="width:100%;font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);box-sizing:border-box">
         </td>
-        <td style="padding:10px 12px;font-size:11px;color:var(--text3);white-space:nowrap">${a.hora_aviso||'—'}<br><span style="font-size:10px">${a.data_aviso||''}</span></td>
+        <td style="padding:10px 12px;font-size:11px;color:var(--text3);white-space:nowrap">${a.hora_aviso||'—'}<br><span style="font-size:11px">${a.data_aviso||''}</span></td>
       </tr>`;
     }).join('');
   } catch(e) {

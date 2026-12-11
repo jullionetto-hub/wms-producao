@@ -133,7 +133,7 @@ function renderizarPerformanceDash() {
         <div class="filter-actions">
           <button id="pf-btn-filtrar" onclick="pfFiltrarAtivo()" class="btn btn-primary btn-sm">Filtrar</button>
           <button class="btn-icon-outline" title="Limpar filtros" onclick="pfInicializar()"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-          <button onclick="pfExportarExcel()" style="background:var(--surface2);color:var(--green);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer">Excel</button>
+          <button onclick="pfExportarExcel()" style="background:var(--surface2);color:var(--green);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer"><i class="ti ti-download" aria-hidden="true"></i> Exportar Excel</button>
           <button onclick="pfAbrirAnalisePdf()" style="background:var(--surface2);color:var(--red);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer"><i class="ti ti-file-text" aria-hidden="true"></i> Análise PDF</button>
         </div>
         <span id="pf-filtro-info" style="margin-left:8px;font-size:11px;color:var(--text3);align-self:center"></span>
@@ -161,18 +161,18 @@ function renderizarPerformanceDash() {
 
       <!-- Pedidos por colaborador (full width) -->
       <div class="card" style="padding:16px 18px;margin-bottom:16px">
-        <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">Pedidos por colaborador</div>
+        <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">Pedidos por colaborador</div>
         <div style="position:relative;height:300px"><canvas id="pf-chart-pedidos"></canvas></div>
       </div>
 
       <!-- Itens + SKUs -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px" class="pf-grid-2">
         <div class="card" style="padding:16px 18px">
-          <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">Itens por colaborador</div>
+          <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">Itens por colaborador</div>
           <div style="position:relative;height:260px"><canvas id="pf-chart-itens"></canvas></div>
         </div>
         <div class="card" style="padding:16px 18px">
-          <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">SKUs POR COLABORADOR</div>
+          <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">SKUs POR COLABORADOR</div>
           <div style="position:relative;height:260px"><canvas id="pf-chart-skus"></canvas></div>
         </div>
       </div>
@@ -180,40 +180,40 @@ function renderizarPerformanceDash() {
       <!-- Reposições + Tempo médio -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px" class="pf-grid-2">
         <div class="card" style="padding:16px 18px">
-          <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">Reposições por colaborador</div>
+          <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">Reposições por colaborador</div>
           <div style="position:relative;height:260px"><canvas id="pf-chart-repos"></canvas></div>
         </div>
         <div class="card" style="padding:16px 18px">
-          <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px"><i class="ti ti-clock" aria-hidden="true"></i> Tempo médio por pedido (min)</div>
+          <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px"><i class="ti ti-clock" aria-hidden="true"></i> Tempo médio por pedido (min)</div>
           <div style="position:relative;height:260px"><canvas id="pf-chart-tempo"></canvas></div>
         </div>
       </div>
 
       <!-- Evolução diária -->
       <div id="pf-dia-wrap" class="card" style="padding:16px 18px;margin-bottom:20px">
-        <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">Evolução diária de pedidos</div>
+        <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px;margin-bottom:14px">Evolução diária de pedidos</div>
         <div style="position:relative;height:220px"><canvas id="pf-chart-dia"></canvas></div>
       </div>
 
       <!-- Ranking -->
       <div class="card" style="padding:0;overflow:hidden">
-        <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px;display:flex;align-items:center;gap:8px">
+        <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px;display:flex;align-items:center;gap:8px">
           RANKING DETALHADO
-          <span style="margin-left:auto;font-size:10px;font-weight:600;color:var(--text3)" id="pf-table-count"></span>
+          <span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--text3)" id="pf-table-count"></span>
         </div>
         <div style="overflow-x:auto">
           <table style="width:100%;border-collapse:collapse">
             <thead>
               <tr style="background:var(--surface2)">
-                <th style="padding:9px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">#</th>
-                <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">COLABORADOR</th>
-                <th style="padding:9px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">TURNO</th>
-                <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">PEDIDOS</th>
-                <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">ITENS</th>
-                <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">SKUs</th>
-                <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">REPOSIÇÕES</th>
-                <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">ITENS/PED</th>
-                <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">TEMPO MÉDIO</th>
+                <th style="padding:9px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">#</th>
+                <th style="padding:9px 14px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">COLABORADOR</th>
+                <th style="padding:9px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">TURNO</th>
+                <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">PEDIDOS</th>
+                <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">ITENS</th>
+                <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">SKUs</th>
+                <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">REPOSIÇÕES</th>
+                <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">ITENS/PED</th>
+                <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">TEMPO MÉDIO</th>
               </tr>
             </thead>
             <tbody id="pf-tbody"></tbody>
@@ -606,11 +606,11 @@ function pfRenderKPIs({ totPed, totItens, totSkus, totRep, tempoMed, tempoMin, t
       ${top6.map(r => {
         const pct = Math.round(r.itens / maxItens * 100);
         return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
-          <div style="width:20px;font-size:10px;font-weight:800;color:var(--text2);text-align:right;flex-shrink:0">${r.rua}</div>
+          <div style="width:20px;font-size:11px;font-weight:800;color:var(--text2);text-align:right;flex-shrink:0">${r.rua}</div>
           <div style="flex:1;background:var(--surface2);border-radius:3px;height:5px;overflow:hidden">
             <div style="width:${pct}%;background:var(--green);height:100%;border-radius:3px"></div>
           </div>
-          <div style="width:32px;font-size:9px;font-weight:600;color:var(--text3);text-align:right;flex-shrink:0">${r.itens}</div>
+          <div style="width:32px;font-size:11px;font-weight:600;color:var(--text3);text-align:right;flex-shrink:0">${r.itens}</div>
         </div>`;
       }).join('')}
     </div>` : '';
@@ -777,7 +777,7 @@ function pfRenderTabela(colab, totPed) {
     const ipd  = c.pedidos > 0 ? (c.itens/c.pedidos).toFixed(1) : '—';
     const cor  = pfCor(c.turno);
     return `<tr style="border-bottom:1px solid var(--border)">
-      <td style="padding:10px 12px;text-align:center;font-size:14px">${ICONS[i]||`<span style="font-size:10px;color:var(--text3);font-weight:700">${i+1}</span>`}</td>
+      <td style="padding:10px 12px;text-align:center;font-size:14px">${ICONS[i]||`<span style="font-size:11px;color:var(--text3);font-weight:700">${i+1}</span>`}</td>
       <td style="padding:10px 14px">
         <div style="font-weight:700;color:var(--text);font-size:13px">${pfEsc(c.nome)}</div>
         <div style="background:var(--surface2);border-radius:3px;height:4px;margin-top:5px;overflow:hidden">
@@ -785,7 +785,7 @@ function pfRenderTabela(colab, totPed) {
         </div>
       </td>
       <td style="padding:10px 12px;text-align:center">
-        <span style="background:${T_BG[c.turno]||'rgba(79,70,229,.12)'};color:${T_TXT[c.turno]||'var(--accent)'};border-radius:20px;padding:2px 10px;font-size:10px;font-weight:800">
+        <span style="background:${T_BG[c.turno]||'rgba(79,70,229,.12)'};color:${T_TXT[c.turno]||'var(--accent)'};border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800">
           ${PF_LABEL_TURNO[c.turno]||c.turno}
         </span>
       </td>
@@ -808,7 +808,7 @@ function pfRenderTabelaSetor(titulo, rows, temItens) {
   if (!filtrado.length) {
     return `
     <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
-      <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px">${titulo}</div>
+      <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px">${titulo}</div>
       <div style="padding:24px 18px;text-align:center;color:var(--text3);font-size:12px">Nenhum registro no período.</div>
     </div>`;
   }
@@ -817,19 +817,19 @@ function pfRenderTabelaSetor(titulo, rows, temItens) {
 
   return `
   <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
-    <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.8px;display:flex;align-items:center;gap:8px">
+    <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.8px;display:flex;align-items:center;gap:8px">
       ${titulo}
-      <span style="margin-left:auto;font-size:10px;font-weight:600;color:var(--text3)">${filtrado.length} colaborador(es) · ${pfFmtN(total)} concluídos</span>
+      <span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--text3)">${filtrado.length} colaborador(es) · ${pfFmtN(total)} concluídos</span>
     </div>
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse">
         <thead>
           <tr style="background:var(--surface2)">
-            <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">COLABORADOR</th>
-            <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">CONCLUÍDOS</th>
-            <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">PENDENTES</th>
-            ${temItens ? `<th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">ITENS</th>` : ''}
-            <th style="padding:9px 14px;text-align:right;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px">TEMPO MÉDIO</th>
+            <th style="padding:9px 14px;text-align:left;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">COLABORADOR</th>
+            <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">CONCLUÍDOS</th>
+            <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">PENDENTES</th>
+            ${temItens ? `<th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">ITENS</th>` : ''}
+            <th style="padding:9px 14px;text-align:right;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px">TEMPO MÉDIO</th>
           </tr>
         </thead>
         <tbody>
@@ -928,7 +928,7 @@ function pfRenderTiming(filtroNome) {
       style="display:flex;align-items:center;gap:6px;padding:9px 16px;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;
              background:${ativo ? a.cor+'1a' : 'var(--surface2)'};color:${ativo ? a.cor : 'var(--text3)'};border:1.5px solid ${ativo ? a.cor : 'transparent'}">
       <span>${a.label}</span>
-      <span style="background:${ativo ? a.cor+'22' : 'var(--border)'};color:${ativo ? a.cor : 'var(--text3)'};border-radius:20px;padding:1px 7px;font-size:10px;font-weight:800">${n}</span>
+      <span style="background:${ativo ? a.cor+'22' : 'var(--border)'};color:${ativo ? a.cor : 'var(--text3)'};border-radius:20px;padding:1px 7px;font-size:11px;font-weight:800">${n}</span>
     </button>`;
   }).join('');
 
@@ -959,7 +959,7 @@ function pfRenderTiming(filtroNome) {
           dados.filter(r=>['nao_encontrado','protocolo'].includes(r.resultado)).length,'color:var(--red)'] : null,
       ].filter(Boolean).map(([lbl,val,sty])=>`
         <div style="background:var(--surface2);border-radius:10px;padding:12px 14px">
-          <div style="font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.6px;margin-bottom:4px">${lbl}</div>
+          <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.6px;margin-bottom:4px">${lbl}</div>
           <div style="font-size:20px;font-weight:900;${sty}">${val}</div>
         </div>`).join('')}
     </div>`;
@@ -985,7 +985,7 @@ function pfRenderTiming(filtroNome) {
       <div style="font-size:13px;font-weight:700">Nenhum registro de ${abaAtual.label} no período</div>
     </div>`;
   } else {
-    const TH = `padding:8px 14px;font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;`;
+    const TH = `padding:8px 14px;font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;`;
 
     Object.entries(grupos).sort(([a],[b])=>a.localeCompare(b)).forEach(([nome, rows]) => {
       const nCom  = rows.filter(r=>r.duracao_min!=null).length;
@@ -1009,7 +1009,7 @@ function pfRenderTiming(filtroNome) {
           extraCells = `
             <td style="padding:8px 14px;text-align:center;font-size:13px">${resMap[r.resultado]||'?'}</td>
             <td style="padding:8px 14px;max-width:200px">
-              <div style="font-size:10px;font-weight:700;color:var(--text3)">${pfEsc(r.codigo||'')}</div>
+              <div style="font-size:11px;font-weight:700;color:var(--text3)">${pfEsc(r.codigo||'')}</div>
               <div style="font-size:11px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${pfEsc(r.descricao||'')}">${pfEsc((r.descricao||'').slice(0,35))}</div>
             </td>`;
         } else if (_pfTimingAba === 'separacao' || _pfTimingAba === 'checkout' || _pfTimingAba === 'embalagem') {
@@ -1407,7 +1407,7 @@ function pfAbrirAnalisePdf() {
       </tr>`).join('')}
     </table>
 
-    <div style="margin-top:28px;text-align:center;color:#999;font-size:10px">Gerado automaticamente pelo WMS Miess — análise baseada em regras simples sobre os dados do período, não substitui avaliação humana.</div>
+    <div style="margin-top:28px;text-align:center;color:#999;font-size:11px">Gerado automaticamente pelo WMS Miess — análise baseada em regras simples sobre os dados do período, não substitui avaliação humana.</div>
     <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
   </body></html>`;
 
@@ -1746,7 +1746,7 @@ function pfRenderPadroesUI(dados) {
       const sv = PF_NIVEL_INFO[s.nivel] || PF_NIVEL_INFO.ok;
       return `
         <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border)">
-          <span style="background:${sv.cor};color:#fff;border-radius:20px;padding:2px 10px;font-size:10px;font-weight:800;white-space:nowrap">${sv.label}</span>
+          <span style="background:${sv.cor};color:#fff;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;white-space:nowrap">${sv.label}</span>
           <span style="font-size:13px;color:var(--text);line-height:1.5">${pfEsc(s.texto)}</span>
         </div>`;
     }).join('');
@@ -1823,7 +1823,7 @@ async function pfCarregarMetas() {
       <div class="card" style="margin-bottom:16px;padding:0;overflow:hidden">
         <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
           <span style="font-size:14px;font-weight:900;color:var(--text)">${PF_PERFIL_LABEL[perfil]||perfil}</span>
-          <span style="font-size:10px;color:var(--text3)">Meta cheia: ${PF_PERFIL_META[perfil]??'—'} ${PF_PERFIL_UNIDADE[perfil]||''}/turno</span>
+          <span style="font-size:11px;color:var(--text3)">Meta cheia: ${PF_PERFIL_META[perfil]??'—'} ${PF_PERFIL_UNIDADE[perfil]||''}/turno</span>
         </div>
         <div style="padding:24px 18px;text-align:center;color:var(--text3);font-size:12px">Nenhuma sessão registrada neste perfil no período.</div>
       </div>`;
@@ -1843,12 +1843,12 @@ async function pfCarregarMetas() {
     <div class="card" style="margin-bottom:16px;padding:0;overflow:hidden">
       <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
         <span style="font-size:14px;font-weight:900;color:var(--text)">${PF_PERFIL_LABEL[perfil]||perfil}</span>
-        <span style="font-size:10px;color:var(--text3)">Meta cheia: ${rows[0].meta_cheia} ${PF_PERFIL_UNIDADE[perfil]||''}/turno</span>
+        <span style="font-size:11px;color:var(--text3)">Meta cheia: ${rows[0].meta_cheia} ${PF_PERFIL_UNIDADE[perfil]||''}/turno</span>
       </div>
 
       <!-- Resumo por colaborador -->
       <div style="padding:12px 18px;border-bottom:1px solid var(--border)">
-        <div style="font-size:9px;font-weight:800;color:var(--text3);letter-spacing:.5px;margin-bottom:10px">Resumo do período</div>
+        <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.5px;margin-bottom:10px">Resumo do período</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">
           ${Object.values(totais).map(t => {
             const pct = t.metaProp > 0 ? Math.round((t.realizado / t.metaProp) * 100) : null;
@@ -1858,9 +1858,9 @@ async function pfCarregarMetas() {
             <div style="background:var(--surface2);border-radius:10px;padding:10px 12px;border:1px solid var(--border)">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                 <div style="font-size:12px;font-weight:800;color:var(--text)">${t.nome}</div>
-                <span style="font-size:10px;color:var(--text3)">${PF_LABEL_TURNO[t.turno]||t.turno||'—'}</span>
+                <span style="font-size:11px;color:var(--text3)">${PF_LABEL_TURNO[t.turno]||t.turno||'—'}</span>
               </div>
-              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:4px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px">
                 <span><i class="ti ti-clock" aria-hidden="true"></i> ${fmtMin(t.minutos)}</span>
                 <span>Meta: <b style="color:var(--text)">${t.metaProp.toFixed(1)}</b> | Realiz.: <b style="color:${cor}">${t.realizado}</b></span>
               </div>
@@ -1878,13 +1878,13 @@ async function pfCarregarMetas() {
         <table style="width:100%;border-collapse:collapse;font-size:11px">
           <thead>
             <tr style="background:var(--surface2)">
-              <th style="padding:8px 12px;text-align:left;font-size:9px;font-weight:800;color:var(--text3)">DATA</th>
-              <th style="padding:8px 12px;text-align:left;font-size:9px;font-weight:800;color:var(--text3)">COLABORADOR</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">TURNO</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">LOGADO</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">META PROP.</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">REALIZADO</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">%</th>
+              <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">DATA</th>
+              <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">COLABORADOR</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">TURNO</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">LOGADO</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">META PROP.</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">REALIZADO</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">%</th>
             </tr>
           </thead>
           <tbody>
@@ -1904,7 +1904,7 @@ async function pfCarregarMetas() {
                     <div style="flex:1;background:var(--surface2);border-radius:3px;height:5px;overflow:hidden">
                       <div style="height:100%;width:${barW}%;background:${cor};border-radius:3px"></div>
                     </div>
-                    <span style="font-size:10px;font-weight:800;color:${cor};min-width:30px;text-align:right">${r.pct_atingido !== null ? r.pct_atingido+'%' : '—'}</span>
+                    <span style="font-size:11px;font-weight:800;color:${cor};min-width:30px;text-align:right">${r.pct_atingido !== null ? r.pct_atingido+'%' : '—'}</span>
                   </div>
                 </td>
               </tr>`;
@@ -2004,13 +2004,13 @@ async function pfCarregarRanking() {
         <table style="width:100%;border-collapse:collapse;font-size:11px">
           <thead>
             <tr style="background:var(--surface2)">
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">#</th>
-              <th style="padding:8px 12px;text-align:left;font-size:9px;font-weight:800;color:var(--text3)">COLABORADOR</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">% META</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">OCORRÊNCIAS</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">DESCONTO</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">NOTA</th>
-              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:800;color:var(--text3)">FAIXA</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">#</th>
+              <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">COLABORADOR</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">% META</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">OCORRÊNCIAS</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">DESCONTO</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">NOTA</th>
+              <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">FAIXA</th>
             </tr>
           </thead>
           <tbody>
@@ -2023,7 +2023,7 @@ async function pfCarregarRanking() {
               <td style="padding:7px 12px;text-align:center;color:${r.desconto ? 'var(--red)' : 'var(--text3)'}">${r.desconto ? '-' + r.desconto : '—'}</td>
               <td style="padding:7px 12px;text-align:center;font-weight:800;color:${r.faixaCor}">${r.nota}</td>
               <td style="padding:7px 12px;text-align:center">
-                <span style="background:${r.faixaCor}22;color:${r.faixaCor};border-radius:20px;padding:3px 10px;font-size:10px;font-weight:800">${r.faixa}</span>
+                <span style="background:${r.faixaCor}22;color:${r.faixaCor};border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800">${r.faixa}</span>
               </td>
             </tr>`).join('')}
           </tbody>
@@ -2404,7 +2404,7 @@ function pfRenderPedidoDetalhe(d) {
 
   const linha = (label, val, valCor) => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border)">
-      <span style="color:var(--text3);font-size:10px;font-weight:700;letter-spacing:.4px">${label}</span>
+      <span style="color:var(--text3);font-size:11px;font-weight:700;letter-spacing:.4px">${label}</span>
       <span style="color:${valCor||'var(--text)'};font-weight:600;font-size:12px">${val}</span>
     </div>`;
 
@@ -2426,12 +2426,12 @@ function pfRenderPedidoDetalhe(d) {
     ? '<div style="color:var(--text3);text-align:center;padding:12px 0;font-size:11px">Sem reposições</div>'
     : pfRenderAvisosReposicao(avisosRep) + rep.map(r => `
         <div style="padding:7px 8px;background:var(--surface2);border-radius:8px;margin-bottom:6px">
-          <div style="font-size:10px;font-weight:700;color:var(--text);margin-bottom:3px">${resMap[r.resultado]||'?'} ${pfEsc(r.codigo||'')} — ${pfEsc((r.descricao||'').slice(0,30))}</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:3px">${resMap[r.resultado]||'?'} ${pfEsc(r.codigo||'')} — ${pfEsc((r.descricao||'').slice(0,30))}</div>
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span style="font-size:11px;color:var(--text3)">${pfEsc(r.colaborador||'—')}</span>
             ${badgeDur(r.duracao_min)}
           </div>
-          <div style="font-size:10px;color:var(--text3);margin-top:2px">⏱ ${fmtHora(r.iniciado_em)} → ${fmtHora(r.concluido_em)}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">⏱ ${fmtHora(r.iniciado_em)} → ${fmtHora(r.concluido_em)}</div>
         </div>`).join('');
   const repTotalMin = rep.length ? rep.reduce((s,r) => s + (r.duracao_min||0), 0) || null : null;
   const repCard = etapaCard('','Reposição','', repCorpo, repTotalMin);
@@ -2481,10 +2481,10 @@ function pfRenderPedidoDetalhe(d) {
         <table style="width:100%;border-collapse:collapse">
           <thead>
             <tr style="background:var(--surface2)">
-              <th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">SKU</th>
-              <th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">ITEM</th>
-              <th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:800;color:var(--text3)">QTD</th>
-              <th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--text3)">ENDEREÇO</th>
+              <th style="padding:8px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">SKU</th>
+              <th style="padding:8px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">ITEM</th>
+              <th style="padding:8px 10px;text-align:center;font-size:11px;font-weight:800;color:var(--text3)">QTD</th>
+              <th style="padding:8px 10px;text-align:left;font-size:11px;font-weight:800;color:var(--text3)">ENDEREÇO</th>
             </tr>
           </thead>
           <tbody>
@@ -2499,16 +2499,16 @@ function pfRenderPedidoDetalhe(d) {
   const envioBdg = (() => {
     if (!envio) return '';
     if (/DRIVE|RETIRADA/i.test(envio))
-      return `<span style="background:rgba(201,82,79,.15);color:var(--red);border:1.5px solid rgba(201,82,79,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">Drive Thru</span>`;
+      return `<span style="background:rgba(201,82,79,.15);color:var(--red);border:1.5px solid rgba(201,82,79,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">Drive Thru</span>`;
     if (/PRIME/i.test(envio))
-      return `<span style="background:rgba(224,168,62,.15);color:var(--amber);border:1.5px solid rgba(224,168,62,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap"><i class="ti ti-star-filled" aria-hidden="true"></i> Prime</span>`;
+      return `<span style="background:rgba(224,168,62,.15);color:var(--amber);border:1.5px solid rgba(224,168,62,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap"><i class="ti ti-star-filled" aria-hidden="true"></i> Prime</span>`;
     if (/SEDEX/i.test(envio))
-      return `<span style="background:rgba(79,70,229,.15);color:#818CF8;border:1.5px solid rgba(79,70,229,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${pfEsc(envio)}</span>`;
+      return `<span style="background:rgba(79,70,229,.15);color:#818CF8;border:1.5px solid rgba(79,70,229,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${pfEsc(envio)}</span>`;
     if (/^PAC/i.test(envio))
-      return `<span style="background:rgba(87,185,129,.15);color:#4ADE80;border:1.5px solid rgba(87,185,129,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${pfEsc(envio)}</span>`;
+      return `<span style="background:rgba(87,185,129,.15);color:#4ADE80;border:1.5px solid rgba(87,185,129,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${pfEsc(envio)}</span>`;
     if (/MOTOBOY|MOTO/i.test(envio))
-      return `<span style="background:rgba(139,92,246,.15);color:#C4B5FD;border:1.5px solid rgba(139,92,246,.35);font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${pfEsc(envio)}</span>`;
-    return `<span style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap">${pfEsc(envio)}</span>`;
+      return `<span style="background:rgba(139,92,246,.15);color:#C4B5FD;border:1.5px solid rgba(139,92,246,.35);font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap">${pfEsc(envio)}</span>`;
+    return `<span style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap">${pfEsc(envio)}</span>`;
   })();
 
   return `
@@ -2556,7 +2556,7 @@ function pfRenderEtapasCheckout(et) {
   }).join('') : '';
   return `
     <div style="margin-top:10px">
-      <div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.4px;margin-bottom:5px">ONDE O TEMPO FOI</div>
+      <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.4px;margin-bottom:5px">ONDE O TEMPO FOI</div>
       ${barra ? `<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--surface2);margin-bottom:6px">${barra}</div>` : ''}
       ${partes.map(p => `
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0" title="${pfEsc(p.dica)}">
@@ -2585,11 +2585,11 @@ function pfRenderAvisosReposicao(avisos) {
     return `
       <div style="padding:7px 8px;background:${bg};${borda}border-radius:8px;margin-bottom:6px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px">
-          <span style="font-size:10px;font-weight:800;color:${cor}">${aberto ? '⚠ ' : ''}Aviso ${pfEsc(rotulo[a.status] || a.status || '')}</span>
-          ${idadeMin != null ? `<span style="font-size:10px;color:var(--text3)">há ${pfFmtTempo(idadeMin)}</span>` : ''}
+          <span style="font-size:11px;font-weight:800;color:${cor}">${aberto ? '⚠ ' : ''}Aviso ${pfEsc(rotulo[a.status] || a.status || '')}</span>
+          ${idadeMin != null ? `<span style="font-size:11px;color:var(--text3)">há ${pfFmtTempo(idadeMin)}</span>` : ''}
         </div>
-        <div style="font-size:10px;font-weight:700;color:var(--text)">${pfEsc(a.codigo || '')} — ${pfEsc((a.descricao || '').slice(0, 30))}</div>
-        <div style="font-size:10px;color:var(--text3);margin-top:2px">
+        <div style="font-size:11px;font-weight:700;color:var(--text)">${pfEsc(a.codigo || '')} — ${pfEsc((a.descricao || '').slice(0, 30))}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">
           avisado ${hm(a.hora_aviso)} ${dm(a.data_aviso)}${a.separador_nome ? ' por ' + pfEsc(a.separador_nome) : ''}${a.repositor ? ' · repositor ' + pfEsc(a.repositor) : ''}${a.hora_reposto ? ' · resolvido ' + hm(a.hora_reposto) : ''}
         </div>
       </div>`;
@@ -2613,7 +2613,7 @@ function pfRenderItensProblemaCheckout(lista) {
             <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:var(--text)">${pfEsc(it.codigo || '—')}</span>
             <span style="font-size:12px;color:var(--text2);margin-left:6px">${pfEsc(it.descricao || '—')}</span>
           </div>
-          <div style="text-align:right;flex-shrink:0;font-size:10px;color:var(--text3)">
+          <div style="text-align:right;flex-shrink:0;font-size:11px;color:var(--text3)">
             separado por <b style="color:var(--text2)">${pfEsc(it.separador_nome || '—')}</b> ·
             visto por ${pfEsc(it.operador_nome || '—')} às ${fmtHora(it.hora)}
           </div>

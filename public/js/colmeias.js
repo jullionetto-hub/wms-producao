@@ -57,29 +57,29 @@ function renderizarPagColmeias() {
       <div class="modal-hd">Nova Colmeia</div>
       <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:22px">
         <div>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">CÓDIGO DO PRODUTO</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">CÓDIGO DO PRODUTO</div>
           <input id="colmeia-codigo" placeholder="ex: MVELS8008" class="input" oninput="agendarBuscaProduto()" autocomplete="off"
             style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
           <div id="colmeia-codigo-info" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
         </div>
         <div>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">ENDEREÇO DA COLMEIA</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">ENDEREÇO DA COLMEIA</div>
           <input id="colmeia-endereco" placeholder="ex: Bancada 3 / Colmeia B12" class="input"
             style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
           <div style="font-size:11px;color:var(--text3);margin-top:4px">Onde essa colmeia fica fisicamente — pra identificar qual é qual.</div>
         </div>
         <div>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">DESCRIÇÃO (OPCIONAL)</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">DESCRIÇÃO (OPCIONAL)</div>
           <input id="colmeia-descricao" placeholder="ex: MyHoney Mel Estimulante 8ml" class="input"
             style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
         </div>
         <div>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">QUANTIDADE ABASTECIDA</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">QUANTIDADE ABASTECIDA</div>
           <input id="colmeia-quantidade" type="number" min="1" placeholder="ex: 485" class="input"
             style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
         </div>
         <div>
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">ESTOQUE MÍNIMO (ALERTA)</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">ESTOQUE MÍNIMO (ALERTA)</div>
           <input id="colmeia-minimo" type="number" min="0" placeholder="ex: 50" class="input"
             style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
           <div style="font-size:11px;color:var(--text3);margin-top:4px">Quando a sobra (abastecido menos pedidos) chegar a esse valor, a situação vira "Repor".</div>
@@ -115,7 +115,7 @@ function renderizarPagColmeias() {
       <div class="modal-hd">Abastecer colmeia</div>
       <div id="colmeia-abastecer-sub" class="modal-body" style="text-align:left;margin-bottom:12px"></div>
       <div style="margin-bottom:22px">
-        <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">QUANTIDADE A ADICIONAR</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">QUANTIDADE A ADICIONAR</div>
         <input id="colmeia-qtd-abastecer" type="number" min="1" placeholder="ex: 200" class="input"
           style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
       </div>
@@ -132,7 +132,7 @@ function renderizarPagColmeias() {
       <div class="modal-hd">Estoque mínimo</div>
       <div id="colmeia-minimo-sub" class="modal-body" style="text-align:left;margin-bottom:12px"></div>
       <div style="margin-bottom:22px">
-        <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">NOVO ESTOQUE MÍNIMO</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">NOVO ESTOQUE MÍNIMO</div>
         <input id="colmeia-novo-minimo" type="number" min="0" placeholder="ex: 50" class="input"
           style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
       </div>
@@ -149,7 +149,7 @@ function renderizarPagColmeias() {
       <div class="modal-hd">Endereço da colmeia</div>
       <div id="colmeia-endereco-sub" class="modal-body" style="text-align:left;margin-bottom:12px"></div>
       <div style="margin-bottom:22px">
-        <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">NOVO ENDEREÇO</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.3px;margin-bottom:4px">NOVO ENDEREÇO</div>
         <input id="colmeia-novo-endereco" placeholder="ex: Bancada 3 / Colmeia B12" class="input"
           style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px">
       </div>
@@ -251,7 +251,7 @@ function renderTabelaColmeias() {
       <td>${c.quantidade_total.toLocaleString('pt-BR')}</td>
       <td>${c.pendente > 0
         ? `<button onclick="abrirModalPendentes(${c.id})" class="btn btn-outline btn-sm" title="Ver os pedidos a sair" style="padding:3px 8px">${pedidos.toLocaleString('pt-BR')}</button>`
-        : pedidos.toLocaleString('pt-BR')}${c.consumido > 0 ? `<div style="font-size:10px;color:var(--text3)">${c.consumido.toLocaleString('pt-BR')} já saíram</div>` : ''}</td>
+        : pedidos.toLocaleString('pt-BR')}${c.consumido > 0 ? `<div style="font-size:11px;color:var(--text3)">${c.consumido.toLocaleString('pt-BR')} já saíram</div>` : ''}</td>
       <td style="font-weight:700;font-size:15px;color:${sit.cor}">${_sobra(c).toLocaleString('pt-BR')}</td>
       <td>
         <span style="color:var(--text3)">${c.estoque_minimo > 0 ? c.estoque_minimo.toLocaleString('pt-BR') : '—'}</span>

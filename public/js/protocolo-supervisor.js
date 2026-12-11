@@ -55,14 +55,14 @@ function renderCardProtocolo(a) {
           <div style="font-size:16px;font-weight:700;color:var(--text);font-family:'Space Mono',monospace;margin-bottom:2px">${a.codigo||'—'}</div>
           <div style="font-size:12px;color:var(--text2);line-height:1.4">${a.descricao||''}</div>
         </div>
-        <span style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(139,92,246,.15);color:var(--indigo);border:1px solid rgba(139,92,246,.35);flex-shrink:0;margin-left:10px">Protocolo</span>
+        <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(139,92,246,.15);color:var(--indigo);border:1px solid rgba(139,92,246,.35);flex-shrink:0;margin-left:10px">Protocolo</span>
       </div>
       <!-- Dados do pedido -->
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
         ${a.numero_pedido ? `<span style="background:var(--surface2);border-radius:8px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--text2)">Pedido #${a.numero_pedido}</span>` : ''}
         ${a.separador_nome ? `<span style="background:var(--surface2);border-radius:8px;padding:3px 10px;font-size:11px;color:var(--text2)">${a.separador_nome}</span>` : ''}
         ${a.quantidade ? `<span style="background:rgba(201,82,79,.15);border-radius:8px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--red)">${a.quantidade} un</span>` : ''}
-        ${a.endereco ? `<span style="background:var(--surface2);border-radius:8px;padding:3px 10px;font-size:10px;color:var(--text3)">${a.endereco}</span>` : ''}
+        ${a.endereco ? `<span style="background:var(--surface2);border-radius:8px;padding:3px 10px;font-size:11px;color:var(--text3)">${a.endereco}</span>` : ''}
       </div>
       <!-- Info repositor -->
       ${a.quem_pegou ? `<div style="font-size:11px;color:var(--text3);margin-bottom:10px">Registrado por: <strong style="color:var(--text2)">${a.quem_pegou}</strong>${a.hora_aviso ? ` às ${a.hora_aviso}` : ''}</div>` : ''}

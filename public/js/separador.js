@@ -274,7 +274,7 @@ async function abrirHistoricoLotes() {
           <span style="font-size:11px;color:var(--text3)">${l.total} pedido${l.total===1?'':'s'}</span>
         </div>
         ${l.pedidos.map((p,i) => `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:${i===0?'none':'1px solid var(--border)'}">
-          <span style="width:18px;height:18px;border-radius:5px;background:${_CX_CORES[i%_CX_CORES.length]};color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
+          <span style="width:18px;height:18px;border-radius:5px;background:${_CX_CORES[i%_CX_CORES.length]};color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
           <span style="font-size:12px;color:var(--text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">#${p.numero_pedido} · ${p.cliente||'—'}</span>
           <span style="font-size:11px;color:var(--text3);flex-shrink:0">${p.total_itens||p.itens||0} itens</span>
         </div>`).join('')}
@@ -315,7 +315,7 @@ function verDetalhePedidoLote(cx) {
     return `<div style="background:${bg};border:1px solid var(--border);border-left:3px solid ${cor};border-radius:8px;padding:10px 12px;margin-bottom:8px">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px">
         <span style="font-size:13px;font-weight:600;color:var(--text)">${item.descricao||item.codigo||'—'}</span>
-        <span style="font-size:9px;font-weight:800;letter-spacing:.5px;color:${cor};flex-shrink:0">${label}</span>
+        <span style="font-size:11px;font-weight:800;letter-spacing:.5px;color:${cor};flex-shrink:0">${label}</span>
       </div>
       ${item.codigo ? `<div style="font-size:12px;font-weight:700;color:var(--accent);font-family:monospace;margin-bottom:2px">Cód: ${item.codigo}</div>` : ''}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
@@ -541,7 +541,7 @@ function _renderItensDaRuaModal(rua, itensDaRua, { mostrarPedido }) {
       return `<div style="background:${bg};border:1px solid var(--border);border-left:3px solid ${cor};border-radius:8px;padding:10px 12px;margin-bottom:8px">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px">
           <span style="font-size:13px;font-weight:600;color:var(--text)">${item.descricao||item.codigo||'—'}</span>
-          <span style="font-size:9px;font-weight:800;letter-spacing:.5px;color:${cor};flex-shrink:0">${label}</span>
+          <span style="font-size:11px;font-weight:800;letter-spacing:.5px;color:${cor};flex-shrink:0">${label}</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px">
           <div style="font-size:11px;color:var(--text3)">${item.codigo||'—'}${mostrarPedido ? ` · Pedido #${item.numero_pedido||'—'}` : ''}</div>
@@ -580,7 +580,7 @@ function _renderizarListaLote() {
     statsEl.innerHTML = stats.map(([lab,val]) => `
       <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 4px;text-align:center">
         <div style="font-size:15px;font-weight:800;color:var(--text);line-height:1.3">${val}</div>
-        <div style="font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">${lab}</div>
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">${lab}</div>
       </div>`).join('');
   }
 
@@ -604,7 +604,7 @@ function _renderizarListaLote() {
     return `<span onclick="verDetalhePedidoLote(${cx})" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 10px 3px 3px;border-radius:7px;white-space:nowrap;cursor:pointer;
         background:${completoP ? 'rgba(87,185,129,.12)' : 'var(--surface)'};
         border:1px solid ${completoP ? 'var(--green)' : 'var(--border)'}">
-        <span style="width:19px;height:19px;border-radius:5px;background:${cor};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">${completoP ? '✓' : cx}</span>
+        <span style="width:19px;height:19px;border-radius:5px;background:${cor};color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${completoP ? '✓' : cx}</span>
         <span style="color:${completoP ? 'var(--green)' : 'var(--text2)'}">#${p.numero_pedido} · ${feitosP}/${totalP}</span>
       </span>`;
   }).join('');
@@ -660,7 +660,7 @@ function _renderizarListaLote() {
 
   let html = `<div style="padding:12px 14px 4px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <span style="font-size:10px;font-weight:800;color:var(--accent);letter-spacing:1px">RUA ATUAL</span>
+      <span style="font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1px">RUA ATUAL</span>
     </div>
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
       <span style="font-family:'Space Mono',monospace;font-size:24px;font-weight:800;color:var(--text)">${rua}</span>
@@ -717,7 +717,7 @@ function _renderizarListaLote() {
         <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(79,70,229,.12);border:1px solid var(--accent);color:var(--accent);font-size:13px;font-weight:700;padding:7px 14px;border-radius:8px;margin-bottom:12px">
           PEGAR ${totalQty} UNIDADE${totalQty===1?'':'S'}
         </div>
-        <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:2px">DISTRIBUIÇÃO POR PEDIDO</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:2px">DISTRIBUIÇÃO POR PEDIDO</div>
         <div style="margin-bottom:${todosProc?'0':'12px'}">${distribHtml}</div>
         ${!todosProc ? `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
             <button onclick="verificarGrupoLote('${ids}')" style="padding:10px 0;border:1.5px solid var(--green);border-radius:8px;background:rgba(87,185,129,.12);color:var(--green);font-size:12px;font-weight:700;cursor:pointer">Encontrei tudo</button>
@@ -1124,7 +1124,7 @@ async function carregarFilaMobile() {
       lista.innerHTML = '<div style="color:#dc2626;text-align:center;padding:30px;font-size:13px;background:#fee2e2;border-radius:10px;margin:12px">Usuário não vinculado a um separador. Fale com o supervisor.</div>';
       return;
     }
-    if (!ordenadosMob.length) { lista.innerHTML = `<div style="color:var(--text3);text-align:center;padding:30px;font-size:13px">Nenhum pedido na fila<br><span style="font-size:10px;opacity:0.5">sep #${separadorAtual.id} · ${ativos.length} pedido(s) carregado(s)</span></div>`; return; }
+    if (!ordenadosMob.length) { lista.innerHTML = `<div style="color:var(--text3);text-align:center;padding:30px;font-size:13px">Nenhum pedido na fila<br><span style="font-size:11px;opacity:0.5">sep #${separadorAtual.id} · ${ativos.length} pedido(s) carregado(s)</span></div>`; return; }
 
     await carregarTaxaSeparacao();
 
@@ -1230,7 +1230,7 @@ async function carregarFilaMobile() {
               onclick="${acao}">${jaSeparando ? 'Continuar' : 'Separar só este'}</button>
           </div>`;
           }).join('')}
-          <div style="font-size:10px;color:var(--text3);margin-top:4px">${peds.some(p=>p.status==='pendente') ? 'O pedido sai deste lote e é separado sozinho.' : ''}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">${peds.some(p=>p.status==='pendente') ? 'O pedido sai deste lote e é separado sozinho.' : ''}</div>
         </div>
       </div>`;
     };
@@ -1313,7 +1313,7 @@ async function carregarFilaMobile() {
           <div style="font-size:20px;font-weight:800;color:${numColor};font-family:'Space Mono',monospace">#${p.numero_pedido}</div>
           <div style="display:flex;gap:6px;align-items:center">
             ${badgeTempoSep(p.total_itens||p.itens, p.pontuacao, p.itens)}
-            <span class="pill ${pillCls}" style="font-size:10px;${temReposto?'background:rgba(87,185,129,.15);color:var(--green);border-color:rgba(87,185,129,.4)':''}">${pillTxt}</span>
+            <span class="pill ${pillCls}" style="font-size:11px;${temReposto?'background:rgba(87,185,129,.15);color:var(--green);border-color:rgba(87,185,129,.4)':''}">${pillTxt}</span>
           </div>
         </div>
         <div style="display:flex;gap:10px;font-size:12px;color:var(--text2);flex-wrap:wrap;margin-bottom:4px">
@@ -1403,7 +1403,7 @@ async function carregarAguardandoMobile() {
       return `<div style="background:${bgColor};border:1px solid ${borderColor}44;border-left:3px solid ${borderColor};border-radius:10px;padding:14px;margin-bottom:10px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
           <span style="font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--text)">Pedido #${ped}</span>
-          <span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px;background:${borderColor}22;color:${labelColor};border:1px solid ${borderColor}66">${labelTxt}</span>
+          <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;background:${borderColor}22;color:${labelColor};border:1px solid ${borderColor}66">${labelTxt}</span>
         </div>
         ${itens.map(a => `
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:10px;margin-bottom:6px">
@@ -1561,7 +1561,7 @@ async function carregarFilaDesk() {
       return _filaDragWrap(p.id, `<div style="border:${bordWidth} solid ${bordColor};border-radius:12px;padding:12px 14px;margin-bottom:8px;background:${bgColor}">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
           <div style="font-size:20px;font-weight:800;color:${numColor};font-family:'Space Mono',monospace">#${p.numero_pedido}</div>
-          <span class="pill ${pillCls}" style="font-size:10px;${temReposto?'background:rgba(87,185,129,.15);color:var(--green);border-color:rgba(87,185,129,.4)':''}">${pillTxt}</span>
+          <span class="pill ${pillCls}" style="font-size:11px;${temReposto?'background:rgba(87,185,129,.15);color:var(--green);border-color:rgba(87,185,129,.4)':''}">${pillTxt}</span>
         </div>
         <div style="display:flex;gap:10px;font-size:12px;color:var(--text2);flex-wrap:wrap;margin-bottom:4px">
           <span><b style="color:var(--text)">${p.total_itens||p.itens||0} itens</b></span>
@@ -2115,7 +2115,7 @@ function renderChecklist(prefix) {
             ${item.colmeia_enderecos ? `<div style="font-size:11px;font-weight:600;color:var(--indigo);margin-top:2px">Também em: ${item.colmeia_enderecos}</div>` : ''}
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;margin-left:10px">
-            ${item.status!=='pendente'?`<span style="font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px;background:${cardAccent};color:#fff">${statusLabel}</span>`:''}
+            ${item.status!=='pendente'?`<span style="font-size:11px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px;background:${cardAccent};color:#fff">${statusLabel}</span>`:''}
             <span style="font-family:'Space Mono',monospace;font-size:28px;font-weight:800;color:var(--text);line-height:1">×${item.quantidade||1}</span>
           </div>
         </div>
@@ -2126,7 +2126,7 @@ function renderChecklist(prefix) {
         ${(item.status==='falta'||item.status==='parcial')&&avisoStatus==='subiu'&&(!(item.aviso_qtd_encontrada>0)||item.aviso_qtd_encontrada>=(item.quantidade||1))?`<div style="font-size:11px;font-weight:600;color:var(--info);margin-bottom:8px;padding:5px 8px;background:rgba(56,189,248,.12);border-radius:5px">⬆️ Repositor enviou o item — verifique na colmeia</div>`:``}
         ${(item.status==='falta'||item.status==='parcial')&&avisoStatus==='reposto'?`<div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:8px;padding:5px 8px;background:rgba(87,185,129,.12);border-radius:5px">Repositor confirmou reposição</div>`:``}
         ${(item.status==='falta'||item.status==='parcial')&&avisoStatus==='nao_encontrado'?`<div style="font-size:11px;font-weight:600;color:var(--indigo);margin-bottom:8px;padding:5px 8px;background:rgba(139,92,246,.12);border-radius:5px">Não localizado — aguardando supervisor liberar</div>`:``}
-        ${item.hora_verificado?`<div style="font-size:10px;color:#94A3B8;margin-bottom:8px">Verificado às ${item.hora_verificado}</div>`:''}
+        ${item.hora_verificado?`<div style="font-size:11px;color:#94A3B8;margin-bottom:8px">Verificado às ${item.hora_verificado}</div>`:''}
         <!-- Campo parcial -->
         <div class="parcial-wrap" id="${prefix}-pw-${item.id}" style="margin-bottom:8px">
           <label style="font-size:11px;color:var(--amber);font-weight:700">Qtde encontrada (de ${item.quantidade||1}):</label>
@@ -2170,7 +2170,7 @@ function renderChecklist(prefix) {
           <span style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--text)">${item.codigo||'—'}</span>
           <span style="font-size:12px;font-weight:700;color:var(--text);background:var(--surface2);padding:2px 8px;border-radius:5px;border:1px solid var(--border)">${item.endereco||'—'}</span>
           <span style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--text);background:var(--surface2);padding:2px 8px;border-radius:5px;border:1px solid var(--border)">×${item.quantidade||1}</span>
-          ${item.hora_verificado?`<span style="font-size:10px;color:var(--text3)">${item.hora_verificado}</span>`:''}
+          ${item.hora_verificado?`<span style="font-size:11px;color:var(--text3)">${item.hora_verificado}</span>`:''}
         </div>
         ${item.colmeia_enderecos ? `<div style="font-size:11px;font-weight:600;color:var(--indigo);margin-bottom:4px">Também em: ${item.colmeia_enderecos}</div>` : ''}
         <div style="font-size:12px;color:var(--text2);line-height:1.35">${item.descricao||'—'}</div>
@@ -2500,15 +2500,15 @@ async function carregarMeusStats() {
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 0">
           <div style="text-align:center;background:rgba(79,70,229,.12);border-radius:10px;padding:12px 8px">
             <div style="font-size:26px;font-weight:800;color:var(--accent)">${d.separacao.separados_hoje||0}</div>
-            <div style="font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:1px">Hoje</div>
+            <div style="font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:1px">Hoje</div>
           </div>
           <div style="text-align:center;background:rgba(87,185,129,.12);border-radius:10px;padding:12px 8px">
             <div style="font-size:26px;font-weight:800;color:var(--green)">${d.separacao.total_hoje||0}</div>
-            <div style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:1px">Recebidos</div>
+            <div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:1px">Recebidos</div>
           </div>
           <div style="text-align:center;background:var(--surface2);border-radius:10px;padding:12px 8px">
             <div style="font-size:26px;font-weight:800;color:var(--text)">${d.separacao.separados_total||0}</div>
-            <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Total</div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Total</div>
           </div>
         </div>`;
     } else if (d.perfil === 'repositor' && d.reposicao) {
@@ -2516,19 +2516,19 @@ async function carregarMeusStats() {
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:12px 0">
           <div style="text-align:center;background:rgba(87,185,129,.12);border-radius:10px;padding:10px 6px">
             <div style="font-size:22px;font-weight:800;color:var(--green)">${d.reposicao.resolvidos_hoje||0}</div>
-            <div style="font-size:9px;color:var(--green);text-transform:uppercase;letter-spacing:.5px">Resolvidas</div>
+            <div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.5px">Resolvidas</div>
           </div>
           <div style="text-align:center;background:rgba(201,82,79,.12);border-radius:10px;padding:10px 6px">
             <div style="font-size:22px;font-weight:800;color:var(--red)">${d.reposicao.nao_encontrados_hoje||0}</div>
-            <div style="font-size:9px;color:var(--red);text-transform:uppercase;letter-spacing:.5px">Nao encon.</div>
+            <div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.5px">Nao encon.</div>
           </div>
           <div style="text-align:center;background:rgba(224,168,62,.12);border-radius:10px;padding:10px 6px">
             <div style="font-size:22px;font-weight:800;color:var(--amber)">${d.reposicao.pendentes_hoje||0}</div>
-            <div style="font-size:9px;color:var(--amber);text-transform:uppercase;letter-spacing:.5px">Pendentes</div>
+            <div style="font-size:11px;color:var(--amber);text-transform:uppercase;letter-spacing:.5px">Pendentes</div>
           </div>
           <div style="text-align:center;background:var(--surface2);border-radius:10px;padding:10px 6px">
             <div style="font-size:22px;font-weight:800;color:var(--text)">${d.reposicao.avisos_hoje||0}</div>
-            <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Total</div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Total</div>
           </div>
         </div>`;
     } else if (d.perfil === 'checkout' && d.checkout) {
@@ -2536,15 +2536,15 @@ async function carregarMeusStats() {
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 0">
           <div style="text-align:center;background:rgba(139,92,246,.12);border-radius:10px;padding:12px 8px">
             <div style="font-size:26px;font-weight:800;color:var(--indigo)">${d.checkout.expedidos_hoje||0}</div>
-            <div style="font-size:9px;color:var(--indigo);text-transform:uppercase;letter-spacing:1px">Expedidas</div>
+            <div style="font-size:11px;color:var(--indigo);text-transform:uppercase;letter-spacing:1px">Expedidas</div>
           </div>
           <div style="text-align:center;background:var(--surface2);border-radius:10px;padding:12px 8px">
             <div style="font-size:26px;font-weight:800;color:var(--text)">${d.checkout.total_hoje||0}</div>
-            <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Recebidas</div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Recebidas</div>
           </div>
           <div style="text-align:center;background:rgba(224,168,62,.12);border-radius:10px;padding:12px 8px">
             <div style="font-size:26px;font-weight:800;color:var(--amber)">${d.checkout.pendentes||0}</div>
-            <div style="font-size:9px;color:var(--amber);text-transform:uppercase;letter-spacing:1px">Pendentes</div>
+            <div style="font-size:11px;color:var(--amber);text-transform:uppercase;letter-spacing:1px">Pendentes</div>
           </div>
         </div>`;
     }
